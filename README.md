@@ -38,8 +38,9 @@ L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza conn
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`, e metti lo stesso numero nella scritta **Versione** in fondo al menù di `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
+4. Controlla la scritta **Versione** in fondo al menù: dice quale versione stai giocando.
 
 ## Provare in locale
 

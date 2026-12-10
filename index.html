@@ -82,6 +82,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .cd{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(90px,18vw,200px);color:#ffcf4a;text-shadow:0 6px 0 #8a3b14,0 10px 30px #0009;pointer-events:none}
 .cd[hidden]{display:none}
 .rot{font-family:system-ui;font-size:14px;opacity:.85;margin-top:16px}
+.ver{font-family:system-ui,sans-serif;font-size:14px;opacity:.9;margin-top:14px;letter-spacing:.03em;text-shadow:0 1px 3px #000c}
 .modes{display:flex;gap:14px;justify-content:center;margin:0 0 22px}
 .mode{font:inherit;font-size:18px;color:#fff;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.3);border-radius:18px;padding:10px 10px 12px;width:150px;display:grid;gap:8px;cursor:pointer}
 .mode[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
@@ -109,6 +110,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     <button class="go" id="go">Partenza</button>
     <button class="menu" id="menu" hidden>Torna al menù</button>
     <div class="rot">Consiglio: ruota il tablet in orizzontale.</div>
+    <div class="ver">Versione 6</div><!-- keep in step with CACHE in sw.js (sterrato-v6) -->
   </div>
 </div>
 <div class="cd" id="cd" hidden></div>

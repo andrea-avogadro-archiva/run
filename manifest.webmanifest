@@ -1,0 +1,19 @@
+{
+  "name": "Sterrato - gioco di guida",
+  "short_name": "Sterrato",
+  "description": "Gioco di guida su strada sterrata, di giorno o di notte, con comandi touch per tablet.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#1b2a1a",
+  "theme_color": "#1b2a1a",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

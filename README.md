@@ -1,0 +1,57 @@
+# Sterrato
+
+Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno o di notte, con curve strette, fango e un guado da attraversare. Si può installare sulla schermata Home come un'app e funziona anche offline.
+
+## Contenuto del repository
+
+| File | A cosa serve |
+|---|---|
+| `index.html` | Il gioco completo (grafica, comandi, suoni) |
+| `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
+| `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
+| `icons/` | Icone dell'app (Home, Android, favicon) |
+| `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
+
+## Pubblicare con GitHub Pages
+
+1. Crea un nuovo repository su GitHub, per esempio `sterrato`. Può essere pubblico; con un piano gratuito GitHub Pages richiede un repository pubblico.
+2. Carica tutti i file di questa cartella nella radice del repository, mantenendo la cartella `icons/`:
+   ```bash
+   git init
+   git add .
+   git commit -m "Sterrato: prima versione"
+   git branch -M main
+   git remote add origin https://github.com/<tuo-utente>/sterrato.git
+   git push -u origin main
+   ```
+   In alternativa usa **Add file → Upload files** dalla pagina del repository.
+3. Vai su **Settings → Pages**. In **Build and deployment** scegli **Source: Deploy from a branch**, poi **Branch: main** e cartella **/ (root)**, e premi **Save**.
+4. Dopo uno o due minuti il gioco è online all'indirizzo `https://<tuo-utente>.github.io/sterrato/`.
+
+## Installare sul tablet
+
+- **iPad (Safari):** apri l'indirizzo, tocca **Condividi → Aggiungi alla schermata Home**.
+- **Android (Chrome):** apri l'indirizzo, tocca il menu **⋮ → Installa app** (o **Aggiungi a schermata Home**).
+
+L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza connessione.
+
+## Aggiornare il gioco
+
+1. Modifica i file e fai commit e push su `main`.
+2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
+
+## Provare in locale
+
+Il service worker funziona solo via `http://localhost` o `https`, non aprendo il file direttamente:
+
+```bash
+python3 -m http.server 8000
+```
+
+Poi apri `http://localhost:8000`.
+
+## Comandi
+
+- Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
+- Tastiera: frecce oppure W A S D, spazio per frenare, P o Esc per la pausa.

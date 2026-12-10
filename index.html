@@ -55,6 +55,9 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .pb.gas.on{background:rgba(80,210,100,.7)}
 .pb.brk{border-radius:22px;background:rgba(170,40,35,.55)}
 .pb.brk.on{background:rgba(235,70,60,.75)}
+.back{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:inherit;font-size:clamp(16px,2vw,22px);color:#3a1f08;background:#ffcf4a;border:0;border-radius:999px;padding:14px 26px;min-height:56px;box-shadow:0 4px 0 #8a3b14,0 6px 16px #0006;cursor:pointer;touch-action:none}
+.back:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #8a3b14}
+.back[hidden]{display:none}
 </style>
 <div class="ctl">
   <div class="pad">
@@ -66,6 +69,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     <button class="pb" id="bR" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
+<button class="back" id="bk" hidden>↩ In pista</button>
 
 <style>
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(15,22,12,.55);text-align:center;padding:20px}
@@ -324,6 +328,7 @@ function render(){
       ctx.globalAlpha=Math.min(1,s.fog*1.3);ctx.drawImage(sp.img,0,0,sp.img.width,sp.img.height-sp.img.height*cH/dh,dX,dY,dw,dh-cH)}}
   ctx.globalAlpha=1;car();
   if(night){ctx.globalCompositeOperation='source-atop';ctx.drawImage(mask,(w-mask.width)/2+tilt*w*.05,0);ctx.globalCompositeOperation='source-over';ctx=main;ctx.drawImage(layer,0,0);nightLights()}
+  const showBk=state==='run'&&!paused&&Math.abs(px)>BKOFF;if(BK.hidden===showBk)BK.hidden=!showBk;
   $('spd').textContent=Math.round(speed/MAX*160);$('tm').textContent=fmt(lapT);$('lap').textContent=lap;$('best').textContent=fmt(best)}
 
 // ---------- audio ----------
@@ -339,7 +344,11 @@ for(const id in map){const el=$(id),k=map[id];
   const off=()=>{key[k]=false;el.classList.remove('on')};
   el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,off))}
 const kmap={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'b'};
-addEventListener('keydown',e=>{if(kmap[e.code]){key[kmap[e.code]]=true;e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')togglePause()});
+// Back on track: shown when the car is well off the road, puts it back in the middle at a standstill
+const BK=$('bk'),BKOFF=1.2;
+function backOnTrack(){if(state!=='run'||paused)return;px=0;speed=0;slide=0;tilt=0;shake=.2}
+BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
+addEventListener('keydown',e=>{if(kmap[e.code]){key[kmap[e.code]]=true;e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')togglePause();if(e.code==='KeyR'&&Math.abs(px)>BKOFF)backOnTrack()});
 addEventListener('keyup',e=>{if(kmap[e.code])key[kmap[e.code]]=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{for(const k in key)key[k]=false});

@@ -55,6 +55,6 @@ Poi apri `http://localhost:8000`.
 ## Comandi
 
 - Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
-- Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.
+- Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.
 - Se esci di strada e finisci sull'erba compare il pulsante **↩ In pista**: riporta la macchina al centro della strada, da ferma.
 - Tastiera: frecce oppure W A S D, spazio per frenare, R per tornare in pista, P o Esc per la pausa.

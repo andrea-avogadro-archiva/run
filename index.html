@@ -55,13 +55,17 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .pb.gas.on{background:rgba(80,210,100,.7)}
 .pb.brk{border-radius:22px;background:rgba(170,40,35,.55)}
 .pb.brk.on{background:rgba(235,70,60,.75)}
-.back{position:fixed;left:50%;top:58%;transform:translateX(-50%);font:inherit;font-size:clamp(16px,2vw,22px);color:#3a1f08;background:#ffcf4a;border:0;border-radius:999px;padding:14px 26px;min-height:56px;box-shadow:0 4px 0 #8a3b14,0 6px 16px #0006;cursor:pointer;touch-action:none}
-.back:active{transform:translate(-50%,3px);box-shadow:0 1px 0 #8a3b14}
+.gascol{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(10px,1.6vw,16px)}
+.back{font:inherit;font-size:clamp(15px,1.9vw,20px);white-space:nowrap;color:#3a1f08;background:#ffcf4a;border:0;border-radius:999px;padding:12px 20px;min-height:52px;box-shadow:0 4px 0 #8a3b14,0 6px 16px #0006;cursor:pointer;touch-action:none}
+.back:active{transform:translateY(3px);box-shadow:0 1px 0 #8a3b14}
 .back[hidden]{display:none}
 </style>
 <div class="ctl">
   <div class="pad">
-    <button class="pb gas" id="bG" aria-label="Acceleratore">GAS</button>
+    <div class="gascol">
+      <button class="back" id="bk" hidden>↩ In pista</button>
+      <button class="pb gas" id="bG" aria-label="Acceleratore">GAS</button>
+    </div>
     <button class="pb brk" id="bB" aria-label="Freno">FRENO</button>
   </div>
   <div class="pad">
@@ -69,7 +73,6 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     <button class="pb" id="bR" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
-<button class="back" id="bk" hidden>↩ In pista</button>
 
 <style>
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(15,22,12,.55);text-align:center;padding:20px}
@@ -82,7 +85,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .cd{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(90px,18vw,200px);color:#ffcf4a;text-shadow:0 6px 0 #8a3b14,0 10px 30px #0009;pointer-events:none}
 .cd[hidden]{display:none}
 .rot{font-family:system-ui;font-size:14px;opacity:.85;margin-top:16px}
-.ver{font-family:system-ui,sans-serif;font-size:14px;opacity:.9;margin-top:14px;letter-spacing:.03em;text-shadow:0 1px 3px #000c}
+.card h1 .ver{font-size:.3em;margin-left:.3em;vertical-align:.15em;letter-spacing:.02em;text-shadow:0 2px 0 #8a3b14,0 4px 8px #0008}
 .modes{display:flex;gap:14px;justify-content:center;margin:0 0 22px}
 .mode{font:inherit;font-size:18px;color:#fff;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.3);border-radius:18px;padding:10px 10px 12px;width:150px;display:grid;gap:8px;cursor:pointer}
 .mode[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
@@ -101,7 +104,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>STERRATO</h1>
+    <h1>STERRATO<span class="ver">v.8</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v8) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -113,9 +116,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     </div>
     <button class="go" id="go">Partenza</button>
     <button class="menu" id="menu" hidden>Torna al menù</button>
-    <div class="rot">Consiglio: ruota il tablet in orizzontale.</div>
-    <div class="ver">Versione 7</div><!-- keep in step with CACHE in sw.js (sterrato-v7) -->
-  </div>
+    <div class="rot">Consiglio: ruota il tablet in orizzontale.</div>  </div>
 </div>
 <div class="cd" id="cd" hidden></div>
 

@@ -344,7 +344,7 @@ addEventListener('keyup',e=>{if(kmap[e.code])key[kmap[e.code]]=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{for(const k in key)key[k]=false});
 // Tilt steering: how far the screen's x axis dips below the horizon (works held upright or flat)
-const TILTMAX=22,TILTDZ=2.5,canTilt='DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches;
+const TILTMAX=22,TILTDZ=2.5,canTilt='DeviceOrientationEvent' in window&&navigator.maxTouchPoints>0;// also iPads with a trackpad
 try{useTilt=localStorage.getItem('sterrato-tilt')==='1'}catch(e){}
 let tiltNo=false;// motion permission refused (iOS): arrows stay visible until the sensor answers
 function showTilt(){const b=$('tiltB');b.setAttribute('aria-pressed',useTilt);
@@ -352,7 +352,10 @@ function showTilt(){const b=$('tiltB');b.setAttribute('aria-pressed',useTilt);
 function askTilt(){const D=window.DeviceOrientationEvent;if(!useTilt||!D||typeof D.requestPermission!=='function')return;
   D.requestPermission().then(r=>{tiltNo=r!=='granted';showTilt()}).catch(()=>{tiltNo=true;showTilt()})}
 addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;
-  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,o=screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:(window.orientation||0),a=o*Math.PI/180;
+  // window.orientation (device turned counter-clockwise = 90) means the same on iOS and Android;
+  // iPadOS counts screen.orientation.angle the other way round, which flipped the steering
+  const o=typeof window.orientation==='number'?window.orientation:screen.orientation&&screen.orientation.angle||0;
+  const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,a=o*Math.PI/180;
   // world "up" in device coordinates, then its component along the screen's x axis
   const ux=-Math.cos(b)*Math.sin(g),uy=Math.sin(b),sx=ux*Math.cos(a)-uy*Math.sin(a);
   const deg=Math.asin(Math.max(-1,Math.min(1,-sx)))*180/Math.PI;

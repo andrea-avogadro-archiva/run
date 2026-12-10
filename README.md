@@ -1,6 +1,6 @@
 # Sterrato
 
-Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno o di notte, con curve strette, fango e un guado da attraversare. Si può installare sulla schermata Home come un'app e funziona anche offline.
+Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno o di notte, con curve strette, fango, un guado da attraversare e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni) che cambiano posto a ogni giro. Si può installare sulla schermata Home come un'app e funziona anche offline.
 
 ## Contenuto del repository
 

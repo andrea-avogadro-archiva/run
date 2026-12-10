@@ -166,8 +166,21 @@ SP.reed=mk(90,150,g=>{g.lineCap='round';[[20,60,4],[34,30,-3],[48,45,2],[60,25,5
 SP.ford=mk(110,210,g=>{g.fillStyle='#6b4a2c';g.fillRect(50,80,10,130);g.fillStyle='#fff';g.fillRect(12,10,86,76);g.fillStyle='#1f5fb4';g.fillRect(17,15,76,66);
   g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';for(let r=0;r<3;r++){g.beginPath();for(let x=0;x<=56;x+=2){const y=32+r*16+Math.sin(x/56*Math.PI*2)*5;x?g.lineTo(27+x,y):g.moveTo(27+x,y)}g.stroke()}});
 SP.flag=mk(60,220,g=>{g.fillStyle='#ddd';g.fillRect(4,20,6,200);for(let r=0;r<4;r++)for(let c=0;c<5;c++){g.fillStyle=(r+c)%2?'#111':'#fff';g.fillRect(10+c*10,20+r*10,10,10)}});
+// road obstacles: hay bale, stack of tyres, oil drums (the boulder reuses the rock)
+const rrect=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+SP.hay=mk(220,140,g=>{rrect(g,6,20,208,118,12,'#c9952f');rrect(g,6,20,208,96,12,'#ddb04a');rrect(g,6,20,208,22,10,'#efcd6c');
+  g.strokeStyle='#b07f28';g.lineWidth=2;for(let k=0;k<70;k++){const x=14+(k*37)%192,y=48+(k*53)%80,a=Math.sin(k*2.3)*6;g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y+a);g.stroke()}
+  g.fillStyle='#7a4a1e';g.fillRect(58,20,6,118);g.fillRect(156,20,6,118)});
+SP.tyres=mk(170,180,g=>{for(let i=0;i<3;i++){const y=180-(i+1)*52;rrect(g,8,y,154,50,20,'#1b1b1b');rrect(g,16,y+5,138,10,5,'#3a3a3a');
+  g.fillStyle='#0e0e0e';for(let x=22;x<150;x+=16)g.fillRect(x,y+22,8,22)}
+  g.fillStyle='#2a2a2a';g.beginPath();g.ellipse(85,24,77,14,0,0,7);g.fill();g.fillStyle='#050505';g.beginPath();g.ellipse(85,24,40,7,0,0,7);g.fill()});
+function barrel(c,d){return mk(120,170,g=>{rrect(g,10,20,100,150,10,c);g.fillStyle='rgba(255,255,255,.18)';g.fillRect(20,26,14,138);
+  g.fillStyle=d;g.fillRect(10,58,100,8);g.fillRect(10,124,100,8);g.fillStyle='#f2f2f2';g.fillRect(10,82,100,22);
+  g.fillStyle=d;g.beginPath();g.ellipse(60,22,50,10,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(60,22,40,7,0,0,7);g.fill()})}
+SP.barrelR=barrel('#c63b2b','#8e2418');SP.barrelB=barrel('#2f62b0','#1d3f7a');SP.boulder=SP.rock;
 // world width in units, hit width in road half-widths (0 = no collision)
-const SIZE={pine:[650,.1],pine2:[560,.09],oak:[1100,.13],rock:[330,.24],bush:[440,0],signR:[260,.07],signL:[260,.07],chevR:[520,.3],chevL:[520,.3],reed:[300,0],ford:[280,.07],flag:[180,.05]};
+const SIZE={pine:[650,.1],pine2:[560,.09],oak:[1100,.13],rock:[330,.24],bush:[440,0],signR:[260,.07],signL:[260,.07],chevR:[520,.3],chevL:[520,.3],reed:[300,0],ford:[280,.07],flag:[180,.05],
+  hay:[400,.3],tyres:[300,.23],barrelR:[230,.17],barrelB:[230,.17],boulder:[440,.32]};
 
 // ---------- track ----------
 const segs=[],signs=[];
@@ -201,6 +214,19 @@ for(let i=F0;i<=F1;i++)for(const s of[-1,1])if(rnd()<.55)put(i,'reed',s*(1.15+rn
 for(const s of[-1,1]){put(F0-4,'rock',s*1.2);put(F1+4,'rock',s*1.25);put(F0-6,'pine',s*1.8);put(F1+6,'oak',s*2)}
 put(F0-22,'ford',1.3);
 
+// ---------- surprise obstacles ----------
+// 0..3 per lap at random spots, re-rolled every lap with Math.random (rnd() would reshuffle the scenery).
+// They start beyond the draw distance so they never pop up in view, keep clear of the ford and the mud,
+// and stay within |off| <= OBOFF so there is always room to drive around them.
+const OBS=['boulder','hay','tyres','barrelR','barrelB'],OBOFF=.65,OBGAP=100;
+let obsAt=[];
+const obsFree=i=>!(i>=F0-30&&i<=F1+15)&&!MUDS.some(([m,l])=>i>=m-12&&i<=m+l+12)&&!obsAt.some(j=>Math.abs(j-i)<OBGAP);
+function clearObs(){for(const i of obsAt)segs[i].sprites=segs[i].sprites.filter(s=>!s.ob);obsAt=[]}
+function spawnObs(){clearObs();const r=Math.random(),n=r<.15?0:r<.5?1:r<.8?2:3;
+  for(let t=0;obsAt.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i))continue;
+    const name=OBS[Math.floor(Math.random()*OBS.length)];
+    segs[i].sprites.push({img:SP[name],w:SIZE[name][0],hit:SIZE[name][1],off:(Math.random()*2-1)*OBOFF,ob:true});obsAt.push(i)}}
+
 // ---------- state ----------
 let clock=0,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
 let useTilt=false,tiltOK=false,steerT=0,steerS=0;// tilt steering: enabled, sensor alive, raw and smoothed value (-1..1)
@@ -217,7 +243,7 @@ function update(dt){
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;state='run'}else $('cd').hidden=false}
   const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp;
   pos+=dt*speed;
-  if(pos>=LEN){pos-=LEN;if(run){if(best==null||lapT<best){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}lap++;lapT=0}}
+  if(pos>=LEN){pos-=LEN;if(run){if(best==null||lapT<best){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}lap++;lapT=0;spawnObs()}}
   if(run)lapT+=dt;
   steerS+=((useTilt&&tiltOK?steerT:0)-steerS)*Math.min(1,dt*12);
   const st=run?(key.l?-1:key.r?1:steerS):0,grip=inMud?.55:1;px+=dx*grip*st;
@@ -230,8 +256,12 @@ function update(dt){
   if(inM&&!inMud&&speed>MAX*.2){shake=.15;slide=(Math.random()<.5?-1:1)*(.4+Math.random()*.5);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
   inMud=inM;if(inM){if(speed>MAX*.5)speed+=OFFDEC*.7*dt;px+=slide*dt*sp*1.6;if(Math.random()<dt*2)slide=-slide*(.6+Math.random()*.6);dirt=Math.min(1,dirt+dt*sp*.9)}else slide*=.9;
   if(inW)dirt=Math.max(0,dirt-dt*.8);
-  if(off){if(speed>OFFLIM)speed+=OFFDEC*dt;
-    for(const s of ps.sprites)if(s.hit&&Math.abs(px-s.off)<(PW+s.hit)/2){speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}}
+  if(off&&speed>OFFLIM)speed+=OFFDEC*dt;
+  // scenery is only hit off the road; road obstacles (ob) anywhere. After an obstacle the car stops
+  // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
+  for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
+    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN}
+    shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
   px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX,speed));
   sky+=0.002*ps.curve*dt*speed/SEG;
   tilt+=(st*Math.min(1,sp*2)-tilt)*Math.min(1,dt*8);
@@ -375,10 +405,10 @@ $('tiltB').addEventListener('click',()=>{useTilt=!useTilt;try{localStorage.setIt
 const MSG=$('msg').innerHTML;
 function showModes(){document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;try{localStorage.setItem('sterrato-mode',mode)}catch(e){}loadBest();showModes()}));showModes();
-function menu(){paused=false;state='ready';speed=0;pos=0;px=0;dirt=0;$('msg').innerHTML=MSG;$('go').textContent='Partenza';$('modes').hidden=false;$('tiltB').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
+function menu(){paused=false;state='ready';speed=0;pos=0;px=0;dirt=0;clearObs();$('msg').innerHTML=MSG;$('go').textContent='Partenza';$('modes').hidden=false;$('tiltB').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
 $('menu').addEventListener('click',menu);
 $('go').addEventListener('click',()=>{startAudio();askTilt();$('ov').hidden=true;if(paused){paused=false;return}
-  dirt=0;pos=0;px=0;speed=0;lapT=0;lap=1;state='count';cdT=3});
+  dirt=0;pos=0;px=0;speed=0;lapT=0;lap=1;state='count';cdT=3;spawnObs()});
 function togglePause(){if(state!=='run'&&!paused)return;paused=!paused;$('ov').hidden=!paused;$('msg').textContent='Pausa. Tocca per riprendere.';$('go').textContent='Riprendi';$('modes').hidden=true;$('tiltB').hidden=true;$('menu').hidden=false}
 $('pz').addEventListener('click',togglePause);
 $('snd').addEventListener('click',()=>{muted=!muted;$('snd').textContent=muted?'🔇':'🔊';startAudio()});

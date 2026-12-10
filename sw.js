@@ -1,6 +1,6 @@
 // Service worker for Sterrato: makes the game playable offline.
 // Bump CACHE when you change any file, so tablets download the new version.
-const CACHE = 'sterrato-v4';
+const CACHE = 'sterrato-v5';
 const ASSETS = [
   './',
   './index.html',

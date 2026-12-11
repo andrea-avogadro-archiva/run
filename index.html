@@ -258,14 +258,14 @@ for(const s of[-1,1]){put(F0-4,'rock',s*1.2);put(F1+4,'rock',s*1.25);put(F0-6,'p
 put(F0-22,'ford',1.3);
 
 // ---------- surprise obstacles ----------
-// 0..3 per lap at random spots, re-rolled every lap with Math.random (rnd() would reshuffle the scenery).
+// 1..4 per lap (about 2.4 on average) at random spots, re-rolled every lap with Math.random (rnd() would reshuffle the scenery).
 // They start beyond the draw distance so they never pop up in view, keep clear of the ford and the mud,
 // and stay within |off| <= OBOFF so there is always room to drive around them.
 const OBS=['boulder','hay','tyres','barrelR','barrelB'],OBOFF=.65,OBGAP=100;
 let obsAt=[];
 const obsFree=i=>!(i>=F0-30&&i<=F1+15)&&!MUDS.some(([m,l])=>i>=m-12&&i<=m+l+12)&&!obsAt.some(j=>Math.abs(j-i)<OBGAP);
 function clearObs(){for(const i of obsAt)segs[i].sprites=segs[i].sprites.filter(s=>!s.ob);obsAt=[]}
-function spawnObs(){clearObs();const r=Math.random(),n=r<.15?0:r<.5?1:r<.8?2:3;
+function spawnObs(){clearObs();const r=Math.random(),n=r<.2?1:r<.55?2:r<.85?3:4;
   for(let t=0;obsAt.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i))continue;
     const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,name=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
     segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off:(Math.random()*2-1)*OBOFF,ob:true});obsAt.push(i)}}

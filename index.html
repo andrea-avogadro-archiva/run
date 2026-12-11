@@ -23,7 +23,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2a1a;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -98,6 +98,11 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .sw.snow{background:radial-gradient(3px 3px at 18% 22%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 42% 48%,#fff 99%,#0000),radial-gradient(3px 3px at 70% 18%,#fff 99%,#0000),radial-gradient(2px 2px at 85% 52%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 30% 85%,#c9d6e2 99%,#0000),radial-gradient(2.5px 2.5px at 76% 88%,#c9d6e2 99%,#0000),linear-gradient(#8fa6bb,#dce5ec 70%,#f4f7fa 70%)}
 .sw.snow i{display:none}
 .menu{display:block;margin:14px auto 0;font:inherit;font-size:16px;color:#fff;background:none;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
+.vehs{display:flex;gap:12px;justify-content:center;margin:0 0 20px}
+.vb{font:inherit;font-size:17px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:6px 18px 6px 8px;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.vb canvas{width:64px;height:42px}
+.vb[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
+.vehs[hidden]{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 20px}
 .opt{display:block;margin:0;font:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
 .opt[aria-pressed=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
@@ -107,12 +112,16 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.10</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v10) -->
+    <h1>ALE RALLY<span class="ver">v.11</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v11) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
       <button class="mode" data-m="notte" role="radio"><span class="sw night"><i></i></span>Notte</button>
       <button class="mode" data-m="neve" role="radio"><span class="sw snow"><i></i></span>Neve</button>
+    </div>
+    <div class="vehs" id="vehs" role="radiogroup" aria-label="Veicolo">
+      <button class="vb" data-v="rally" role="radio"><canvas width="128" height="84"></canvas>Rally</button>
+      <button class="vb" data-v="jeep" role="radio"><canvas width="128" height="84"></canvas>Jeep</button>
     </div>
     <div class="opts" id="opts" hidden>
       <button class="opt" id="tiltB" aria-pressed="false">Sterzo: frecce</button>
@@ -358,8 +367,8 @@ function buildMask(){mask.width=Math.round(w*1.3);mask.height=h;const M=mctx,cx=
     M.fillStyle=g;M.beginPath();M.moveTo(cx-cw*.4*f,y0);M.lineTo(cx-w*.36*f,y1);M.lineTo(cx+w*.36*f,y1);M.lineTo(cx+cw*.4*f,y0);M.fill()}
   const hs=M.createRadialGradient(cx,h*.66,0,cx,h*.66,w*.22);hs.addColorStop(0,'rgba(0,0,0,.35)');hs.addColorStop(1,'rgba(0,0,0,0)');M.fillStyle=hs;M.beginPath();M.ellipse(cx,h*.66,w*.3,h*.12,0,0,7);M.fill();
   const cg=M.createRadialGradient(cx,by-chh*.5,0,cx,by-chh*.5,cw*.9);cg.addColorStop(0,'rgba(0,0,0,.5)');cg.addColorStop(1,'rgba(0,0,0,0)');M.fillStyle=cg;M.fillRect(cx-cw,by-chh*1.6,cw*2,chh*2);M.filter='none'}
-function nightLights(){if(!CG)return;const{x0,cw,chh,by,brake}=CG;ctx.globalCompositeOperation='lighter';
-  for(const lx of[.14,.86]){const X=x0+cw*lx,Y=by-chh*.45,R=cw*(brake?.3:.18),g=ctx.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,brake?'rgba(255,60,40,.9)':'rgba(255,40,30,.55)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,R*2,R*2)}
+function nightLights(){if(!CG)return;const{x0,cw,chh,by,brake,tl}=CG;ctx.globalCompositeOperation='lighter';
+  for(const[lx,ly]of tl){const X=x0+cw*lx,Y=by-chh*ly,R=cw*(brake?.3:.18),g=ctx.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,brake?'rgba(255,60,40,.9)':'rgba(255,40,30,.55)');g.addColorStop(1,'rgba(255,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X-R,Y-R,R*2,R*2)}
   const X=x0+cw/2,Y=by-chh*1.05,g=ctx.createRadialGradient(X,Y,0,X,Y,cw*.9);g.addColorStop(0,'rgba(255,240,190,.28)');g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.fillRect(X-cw,Y-cw*.6,cw*2,cw*1.2);
   ctx.globalCompositeOperation='source-over'}
 function project(p,cx,cy,cz){p.camera.x=p.world.x-cx;p.camera.y=p.world.y-cy;p.camera.z=p.world.z-cz;const s=p.screen.scale=DEPTH/p.camera.z;
@@ -376,11 +385,12 @@ function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve';let
   if(s.mud){const nx=segs[(s.index+1)%segs.length];poly(a.x+a.w*s.mL,a.y+.6,a.x+a.w*s.mR,a.y+.6,b.x+b.w*nx.mR,b.y,b.x+b.w*nx.mL,b.y,(snow?SMD:MD)[s.index%2]);
     if(s.index%5===2)poly(a.x+a.w*(s.mL*.4),a.y+.6,a.x+a.w*(s.mR*.2),a.y+.6,b.x+b.w*(nx.mR*.2),b.y,b.x+b.w*(nx.mL*.4),b.y,snow?'#aaa69e':'#7d6a52')}
   if(fog<1){ctx.globalAlpha=1-fog;ctx.fillStyle=fogC;ctx.fillRect(0,b.y,w,a.y-b.y);ctx.globalAlpha=1}}
-function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
-  off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),by=h*.965+bump,x0=bx-cw/2;
-  ctx.save();ctx.translate(bx,by);ctx.rotate(tilt*.03);ctx.translate(-bx,-by);
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx,by,cw*.56,chh*.1,0,0,7);ctx.fill();
-  const rr=(x,y,ww,hh,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()};
+// ---------- vehicles, seen from behind ----------
+// Each draws its body into ctx: x0 = left edge, by = ground line, cw = width, chh = height unit (y counts up from by).
+// tl = tail-light centres (fractions of cw and chh) for the glow at night. The plate always reads ALE.
+function plate(x,y,cw,chh){rrect(ctx,x,y,cw*.24,chh*.13,cw*.01,'#f4f4ee');ctx.fillStyle='#1d3f8f';ctx.fillRect(x,y,cw*.03,chh*.13);
+  ctx.fillStyle='#222';ctx.font=`${Math.round(chh*.1)}px 'Russo One',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ALE',x+cw*.135,y+chh*.067)}
+function rallyBody(x0,by,cw,chh,brake){const rr=(x,y,ww,hh,r,c)=>rrect(ctx,x,y,ww,hh,r,c);
   rr(x0+cw*.02,by-chh*.3,cw*.2,chh*.3,cw*.03,'#151515');rr(x0+cw*.78,by-chh*.3,cw*.2,chh*.3,cw*.03,'#151515');
   ctx.fillStyle='#8a1712';ctx.beginPath();ctx.moveTo(x0+cw*.17,by-chh*.6);ctx.lineTo(x0+cw*.25,by-chh*.98);ctx.lineTo(x0+cw*.75,by-chh*.98);ctx.lineTo(x0+cw*.83,by-chh*.6);ctx.fill();
   const gl=ctx.createLinearGradient(0,by-chh*.95,0,by-chh*.62);gl.addColorStop(0,'#9cc4d8');gl.addColorStop(1,'#1f3442');
@@ -389,19 +399,40 @@ function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),ch
   const bd=ctx.createLinearGradient(0,by-chh*.62,0,by-chh*.15);bd.addColorStop(0,'#ef4a3a');bd.addColorStop(1,'#b8221a');
   rr(x0,by-chh*.62,cw,chh*.48,cw*.06,bd);
   rr(x0+cw*.03,by-chh*.6,cw*.94,chh*.05,cw*.02,'rgba(255,255,255,.25)');
-  const brake=key.b&&state==='run';
   for(const lx of[.04,.76]){if(brake){ctx.globalAlpha=.45;circ(ctx,x0+cw*(lx+.1),by-chh*.45,cw*.13,'#ff3b2a');ctx.globalAlpha=1}
     rr(x0+cw*lx,by-chh*.52,cw*.2,chh*.13,cw*.02,brake?'#ff4a35':'#8e0f0b');rr(x0+cw*(lx+.02),by-chh*.5,cw*.06,chh*.09,cw*.01,'#ffb02e')}
-  rr(x0+cw*.38,by-chh*.48,cw*.24,chh*.13,cw*.01,'#f4f4ee');ctx.fillStyle='#1d3f8f';ctx.fillRect(x0+cw*.38,by-chh*.48,cw*.03,chh*.13);
-  ctx.fillStyle='#222';ctx.font=`${Math.round(chh*.1)}px 'Russo One',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ALE',x0+cw*.515,by-chh*.415);
+  plate(x0+cw*.38,by-chh*.48,cw,chh);
   rr(x0-cw*.01,by-chh*.24,cw*1.02,chh*.1,cw*.03,'#2a2a2a');
-  rr(x0+cw*.18,by-chh*.17,cw*.07,chh*.06,cw*.02,'#555');
+  rr(x0+cw*.18,by-chh*.17,cw*.07,chh*.06,cw*.02,'#555')}
+// Jeep: olive tub on big chunky tyres, black soft top with a clear rear window, spare wheel on the tailgate
+function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
+  for(const x of[-.04,.79]){R(x,.46,.25,.46,.05,'#141414');for(let k=0;k<5;k++)R(x+.01,.42-k*.085,.23,.03,.01,'#262626')}
+  ctx.fillStyle='#2e3524';ctx.beginPath();ctx.moveTo(x0+cw*.05,by-chh*.75);ctx.lineTo(x0+cw*.1,by-chh*1.17);ctx.lineTo(x0+cw*.9,by-chh*1.17);ctx.lineTo(x0+cw*.95,by-chh*.75);ctx.fill();
+  R(.1,1.18,.8,.06,.02,'#3e4732');
+  const gl=ctx.createLinearGradient(0,by-chh*1.08,0,by-chh*.8);gl.addColorStop(0,'#a9c6d4');gl.addColorStop(1,'#2a4250');
+  ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x0+cw*.2,by-chh*.8);ctx.lineTo(x0+cw*.22,by-chh*1.08);ctx.lineTo(x0+cw*.78,by-chh*1.08);ctx.lineTo(x0+cw*.8,by-chh*.8);ctx.fill();
+  const bd=ctx.createLinearGradient(0,by-chh*.77,0,by-chh*.24);bd.addColorStop(0,'#74903f');bd.addColorStop(1,'#4b6229');
+  R(0,.77,1,.53,.04,bd);R(.02,.76,.96,.04,.02,'rgba(255,255,255,.2)');
+  R(-.05,.52,.29,.09,.03,'#1c1c1c');R(.76,.52,.29,.09,.03,'#1c1c1c');
+  for(const lx of[.03,.89]){if(brake){ctx.globalAlpha=.45;circ(ctx,x0+cw*(lx+.04),by-chh*.57,cw*.1,'#ff3b2a');ctx.globalAlpha=1}
+    R(lx,.67,.08,.16,.015,brake?'#ff4a35':'#8e0f0b');R(lx,.49,.08,.05,.01,'#ffb02e')}
+  const sx=x0+cw*.5,sy=by-chh*.58,r=cw*.13;circ(ctx,sx,sy,r,'#141414');circ(ctx,sx,sy,r*.8,'#262626');circ(ctx,sx,sy,r*.52,'#8d8f86');circ(ctx,sx,sy,r*.2,'#5d5f58');
+  plate(x0+cw*.38,by-chh*.36,cw,chh);
+  R(-.02,.23,1.04,.1,.02,'#1f1f1f');R(.45,.14,.1,.06,.01,'#555');R(.16,.15,.07,.05,.02,'#555')}
+const VEH={rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]]},jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]]}};
+let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
+function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
+  off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),by=h*.965+bump,x0=bx-cw/2;
+  ctx.save();ctx.translate(bx,by);ctx.rotate(tilt*.03);ctx.translate(-bx,-by);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx,by,cw*.56,chh*.1,0,0,7);ctx.fill();
+  const rr=(x,y,ww,hh,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()};
+  const brake=key.b&&state==='run';(VEH[veh]||VEH.rally).body(x0,by,cw,chh,brake);
   if(dirt>.02){ctx.globalAlpha=dirt*.9;[[.08,.25,.07],[.2,.3,.05],[.88,.28,.07],[.75,.22,.045],[.45,.2,.05],[.6,.32,.04],[.3,.45,.035],[.95,.45,.04],[.05,.45,.04],[.55,.55,.03]].forEach(([fx,fy,r])=>circ(ctx,x0+cw*fx,by-chh*fy,cw*r,snow?'#6f6b65':'#4a331d'));
     rr(x0,by-chh*.3,cw,chh*.16,cw*.03,snow?'#85817a':'#5a3f24');ctx.globalAlpha=1}
   if(inWater){ctx.globalAlpha=.8;rr(x0-cw*.06,by-chh*.13,cw*1.12,chh*.2,cw*.05,'#4f95b8');ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(2,cw*.012);ctx.beginPath();for(let i=0;i<=24;i++){const X=x0-cw*.05+cw*1.1*i/24,Y=by-chh*.13+Math.sin(i*1.3+clock*14)*chh*.02;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()}
   ctx.restore();
-  CG={x0,cw,chh,by,brake};
+  CG={x0,cw,chh,by,brake,tl:(VEH[veh]||VEH.rally).tl};
   const u=cw;for(const d of dust){ctx.globalAlpha=Math.max(0,d.life)*(d.w?.75:d.m?.85:d.off?.55:.35);circ(ctx,bx+d.x*u,by-chh*.1-d.y*u*.5,d.r*u*(d.w?.7:d.m?.55:1),d.w?'#e4f3fa':d.m?(snow?'#8e8a83':'#4a331d'):snow?(d.off?'#ffffff':'#f2f5f8'):d.off?'#9a8a55':'#d8bf8f')}ctx.globalAlpha=1}
 function render(){
   const base=seg(pos),bp=(pos%SEG)/SEG,ps=seg(pos+PZ),pp=((pos+PZ)%SEG)/SEG,py=ps.p1.world.y+(ps.p2.world.y-ps.p1.world.y)*pp;
@@ -483,11 +514,17 @@ $('sensB').addEventListener('click',()=>{sens=(sens+1)%SENS.length;try{localStor
 const MSG=$('msg').innerHTML;
 function showModes(){document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;try{localStorage.setItem('sterrato-mode',mode)}catch(e){}loadBest();showModes()}));showModes();
-function menu(){paused=false;state='ready';speed=0;pos=0;px=0;dirt=0;clearObs();$('msg').innerHTML=MSG;$('go').textContent='Partenza';$('modes').hidden=false;$('opts').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
+// Vehicle choice: each button shows a little picture drawn by the same code as the car on the road
+function drawVehIcons(){const keep=ctx;document.querySelectorAll('.vb').forEach(b=>{const c=b.querySelector('canvas'),g=c.getContext('2d'),cw=c.width*.78;
+  ctx=g;g.clearRect(0,0,c.width,c.height);VEH[b.dataset.v].body((c.width-cw)/2,c.height-3,cw,cw*.6,false)});ctx=keep}
+function showVeh(){document.querySelectorAll('.vb').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===veh))}
+document.querySelectorAll('.vb').forEach(b=>b.addEventListener('click',()=>{veh=b.dataset.v;try{localStorage.setItem('sterrato-veh',veh)}catch(e){}showVeh()}));
+showVeh();drawVehIcons();try{document.fonts.ready.then(drawVehIcons)}catch(e){}
+function menu(){paused=false;state='ready';speed=0;pos=0;px=0;dirt=0;clearObs();$('msg').innerHTML=MSG;$('go').textContent='Partenza';$('modes').hidden=false;$('vehs').hidden=false;$('opts').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
 $('menu').addEventListener('click',menu);
 $('go').addEventListener('click',()=>{startAudio();askTilt();$('ov').hidden=true;if(paused){paused=false;return}
   dirt=0;pos=0;px=0;speed=0;lapT=0;lap=1;state='count';cdT=3;spawnObs()});
-function togglePause(){if(state!=='run'&&!paused)return;paused=!paused;$('ov').hidden=!paused;$('msg').textContent='Pausa. Tocca per riprendere.';$('go').textContent='Riprendi';$('modes').hidden=true;$('opts').hidden=!canTilt;$('menu').hidden=false}
+function togglePause(){if(state!=='run'&&!paused)return;paused=!paused;$('ov').hidden=!paused;$('msg').textContent='Pausa. Tocca per riprendere.';$('go').textContent='Riprendi';$('modes').hidden=true;$('vehs').hidden=true;$('opts').hidden=!canTilt;$('menu').hidden=false}
 $('pz').addEventListener('click',togglePause);
 // Restart from scratch. The service worker serves files cache-first, so a plain reload would show the
 // cached copy: when the network answers (checked with reg.update(), which bypasses the worker) drop the

@@ -112,7 +112,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.12</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v12) -->
+    <h1>ALE RALLY<span class="ver">v.13</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v13) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -422,11 +422,13 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
 // drive: top = top speed and acc = acceleration (x the base values); steer = steering strength;
 // offLim/offDec = off the road (grass, deep snow) it slows down only above offLim x the base limit, and offDec x as hard;
 // water = top speed in the ford (fraction of MAX) before the water brakes it; mud = same in the mud;
-// mudGrip = steering left in the mud; slide = how hard the mud throws it sideways; pitch = engine note
+// mudGrip = steering left in the mud; slide = how hard the mud throws it sideways
+// eng: pitch = engine note (x the base), cut/cutSp = muffler cutoff (Hz, + per unit of speed), sub = growl one octave down,
+//      lope = how much the engine burbles (uneven pulsing, 0 = smooth), vol = loudness (x the base)
 const VEH={
-  rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]],drive:{top:1,acc:1,steer:1,offLim:1,offDec:1,water:.38,mud:.5,mudGrip:.55,slide:1,pitch:1}},
+  rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]],drive:{top:1,acc:1,steer:1,offLim:1,offDec:1,water:.38,mud:.5,mudGrip:.55,slide:1},eng:{pitch:1,cut:500,cutSp:0,sub:0,lope:0,vol:1}},
   // jeep: slower on the road, but shrugs off grass, snow, mud and the ford
-  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35,pitch:.82}}};
+  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}}};
 let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
 function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),by=h*.965+bump,x0=bx-cw/2;
@@ -459,9 +461,14 @@ function render(){
   $('spd').textContent=Math.round(speed/MAX*160);$('tm').textContent=fmt(lapT);$('lap').textContent=lap;$('best').textContent=fmt(best)}
 
 // ---------- audio ----------
-let ac=null,osc=null,gn=null,muted=false,noise=null,wg=null,wf=null;
+let ac=null,osc=null,gn=null,muted=false,noise=null,wg=null,wf=null,ef=null,sub=null,subG=null,am=null,lfo=null,lfoG=null,lfo2=null,lfo2G=null;
 function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';
-  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;gn=ac.createGain();gn.gain.value=0;osc.connect(f);f.connect(gn);gn.connect(ac.destination);osc.start();
+  // engine: sawtooth (+ a square one octave down for the jeep's growl) -> muffler low-pass -> burble (two slow
+  // oscillators pulsing the volume unevenly, off for the rally car) -> volume
+  ef=ac.createBiquadFilter();ef.type='lowpass';ef.frequency.value=500;sub=ac.createOscillator();sub.type='square';subG=ac.createGain();subG.gain.value=0;
+  am=ac.createGain();am.gain.value=1;lfo=ac.createOscillator();lfoG=ac.createGain();lfoG.gain.value=0;lfo2=ac.createOscillator();lfo2.type='triangle';lfo2G=ac.createGain();lfo2G.gain.value=0;
+  gn=ac.createGain();gn.gain.value=0;osc.connect(ef);sub.connect(subG);subG.connect(ef);ef.connect(am);am.connect(gn);gn.connect(ac.destination);
+  lfo.connect(lfoG);lfoG.connect(am.gain);lfo2.connect(lfo2G);lfo2G.connect(am.gain);osc.start();sub.start();lfo.start();lfo2.start();
   // water: 2 s of white noise, looped through a band-pass for the rush while in the ford, one-shot for the splash
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
   const ws=ac.createBufferSource();ws.buffer=noise;ws.loop=true;wf=ac.createBiquadFilter();wf.type='bandpass';wf.frequency.value=800;wf.Q.value=.8;
@@ -474,7 +481,13 @@ function splash(v){if(!ac||!noise||muted)return;try{const t=ac.currentTime,s=ac.
   const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);
   og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.12+.15*v,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.22);
   o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.25)}catch(e){}}
-function engine(sp){if(!ac||!osc)return;const t=ac.currentTime;osc.frequency.setTargetAtTime(((VEH[veh]||VEH.rally).drive.pitch)*(48+sp*170+(key.g?12:0)),t,.05);gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:.035+sp*.03,t,.08);
+function engine(sp){if(!ac||!osc)return;const t=ac.currentTime,E=(VEH[veh]||VEH.rally).eng,f0=E.pitch*(48+sp*170+(key.g?12:0));
+  osc.frequency.setTargetAtTime(f0,t,.05);sub.frequency.setTargetAtTime(f0/2,t,.05);subG.gain.setTargetAtTime(E.sub,t,.1);
+  ef.frequency.setTargetAtTime(E.cut+E.cutSp*(sp+(key.g?.3:0)),t,.08);
+  // burble: volume pulses at a quarter of the engine note, a second slower wave makes it uneven; range 1-2*lope .. 1
+  lfo.frequency.setTargetAtTime(f0/4,t,.05);lfo2.frequency.setTargetAtTime(f0*.17+3,t,.05);
+  am.gain.setTargetAtTime(1-E.lope,t,.1);lfoG.gain.setTargetAtTime(E.lope*.7,t,.1);lfo2G.gain.setTargetAtTime(E.lope*.3,t,.1);
+  gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:(.035+sp*.03)*E.vol,t,.08);
   // rushing water while driving through the ford, louder and brighter with speed, with a slow gurgle
   if(wg){const on=inWater&&!muted&&!paused&&state!=='ready'&&speed>MAX*.02;wg.gain.setTargetAtTime(on?.08+sp*.12:0,t,.1);wf.frequency.setTargetAtTime(550+sp*900+Math.sin(clock*7)*180,t,.05)}}
 

@@ -1,4 +1,4 @@
-# Sterrato
+# Ale Rally
 
 Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno o di notte, con curve strette, fango, un guado da attraversare e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni) che cambiano posto a ogni giro. Si può installare sulla schermata Home come un'app e funziona anche offline.
 
@@ -19,7 +19,7 @@ Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno 
    ```bash
    git init
    git add .
-   git commit -m "Sterrato: prima versione"
+   git commit -m "Ale Rally: prima versione"
    git branch -M main
    git remote add origin https://github.com/<tuo-utente>/sterrato.git
    git push -u origin main
@@ -38,9 +38,9 @@ L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza conn
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`, e metti lo stesso numero nella scritta **v.** accanto al titolo STERRATO in `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`, e metti lo stesso numero nella scritta **v.** accanto al titolo ALE RALLY in `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
-4. Controlla la scritta **v.** accanto al titolo STERRATO nel menù: dice quale versione stai giocando.
+4. Controlla la scritta **v.** accanto al titolo ALE RALLY nel menù: dice quale versione stai giocando.
 
 ## Provare in locale
 

@@ -8,11 +8,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Sterrato">
+<meta name="apple-mobile-web-app-title" content="Ale Rally">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<title>Sterrato</title>
+<title>Ale Rally</title>
 <style>
 /* VOICE: playful arcade, sunny countryside
    IDEA: a pseudo-3D rally stage seen from behind the car
@@ -104,7 +104,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>STERRATO<span class="ver">v.9</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v9) -->
+    <h1>ALE RALLY<span class="ver">v.9</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v9) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -125,6 +125,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 const cv=document.getElementById('cv'),main=cv.getContext('2d');let ctx=main;
 const layer=document.createElement('canvas'),lctx=layer.getContext('2d'),mask=document.createElement('canvas'),mctx=mask.getContext('2d');
 let w=0,h=0,mode='giorno',fogC='#cfe2df',CG=null;
+// Saved settings and records keep the old "sterrato-" key prefix, so renaming the app loses nothing
 try{mode=localStorage.getItem('sterrato-mode')||'giorno'}catch(e){}
 function resize(){const d=Math.min(window.devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);w=cv.width;h=cv.height;layer.width=w;layer.height=h;buildMask()}
 addEventListener('resize',resize);

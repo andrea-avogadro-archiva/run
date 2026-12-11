@@ -31,7 +31,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 <canvas id="cv"></canvas>
 
 <style>
-.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:calc(max(12px,env(safe-area-inset-right)) + 52px);display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
+.hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:10px}
 .box{background:rgba(20,24,18,.55);border-radius:14px;padding:8px 14px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);text-shadow:0 1px 2px #0008}
 .spd{font-size:clamp(30px,5vw,52px);line-height:1}.spd small{font-size:14px;opacity:.8;margin-left:4px}
 .times{text-align:right;font-size:clamp(14px,1.8vw,19px);line-height:1.35}
@@ -41,7 +41,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 <div class="hud">
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
-  <div class="tools"><button id="snd" aria-label="Audio">🔊</button><button id="fs" aria-label="Schermo intero">⛶</button><button id="pz" aria-label="Pausa">❚❚</button></div>
+  <div class="tools"><button id="snd" aria-label="Audio">🔊</button><button id="fs" aria-label="Schermo intero">⛶</button><button id="pz" aria-label="Pausa">❚❚</button><button id="rst" aria-label="Ricomincia da capo" title="Ricomincia da capo">↻</button></div>
   <div class="box times"><div>Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div>Record <span id="best">--</span></div></div>
 </div>
 
@@ -119,13 +119,6 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     <div class="rot">Consiglio: ruota il tablet in orizzontale.</div>  </div>
 </div>
 <div class="cd" id="cd" hidden></div>
-<!-- Restart: top-right corner, above the menu too; reloads the page fresh from the network when online -->
-<style>
-.rst{position:fixed;z-index:5;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,24,18,.55);color:#fff;font:22px system-ui;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.rst:active{transform:scale(.92)}
-@media (max-width:560px){.tools{flex-direction:column}}/* narrow phones: leave room for the restart corner */
-</style>
-<button class="rst" id="rst" aria-label="Ricomincia da capo" title="Ricomincia da capo">↻</button>
 
 <script>
 {

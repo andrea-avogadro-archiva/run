@@ -293,6 +293,7 @@ function update(dt){
   px-=dx*sp*ps.curve*CENTRI;
   if(run&&key.g)speed+=ACC*dt;else if(run&&key.b)speed+=BRK*dt;else speed+=DEC*dt;
   const off=Math.abs(px)>1,inW=ps.water===1;clock+=dt;
+  if(inW&&!inWater&&speed>MAX*.03)splash(sp);// louder the faster you hit the water
   if(inW&&!inWater&&speed>MAX*.15){shake=.25;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
   inWater=inW;if(inW&&speed>MAX*.38)speed+=OFFDEC*.9*dt;
   const inM=!!ps.mud&&px>ps.mL-.15&&px<ps.mR+.15;
@@ -419,10 +420,24 @@ function render(){
   $('spd').textContent=Math.round(speed/MAX*160);$('tm').textContent=fmt(lapT);$('lap').textContent=lap;$('best').textContent=fmt(best)}
 
 // ---------- audio ----------
-let ac=null,osc=null,gn=null,muted=false;
+let ac=null,osc=null,gn=null,muted=false,noise=null,wg=null,wf=null;
 function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();osc.type='sawtooth';
-  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;gn=ac.createGain();gn.gain.value=0;osc.connect(f);f.connect(gn);gn.connect(ac.destination);osc.start()}catch(e){ac=null}}
-function engine(sp){if(!ac||!osc)return;const t=ac.currentTime;osc.frequency.setTargetAtTime(48+sp*170+(key.g?12:0),t,.05);gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:.035+sp*.03,t,.08)}
+  const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;gn=ac.createGain();gn.gain.value=0;osc.connect(f);f.connect(gn);gn.connect(ac.destination);osc.start();
+  // water: 2 s of white noise, looped through a band-pass for the rush while in the ford, one-shot for the splash
+  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ws=ac.createBufferSource();ws.buffer=noise;ws.loop=true;wf=ac.createBiquadFilter();wf.type='bandpass';wf.frequency.value=800;wf.Q.value=.8;
+  wg=ac.createGain();wg.gain.value=0;ws.connect(wf);wf.connect(wg);wg.connect(ac.destination);ws.start()}catch(e){ac=null}}
+// Splash on entering the ford: a burst of noise sweeping from bright to dull, plus a low "plop"; v = speed 0..1
+function splash(v){if(!ac||!noise||muted)return;try{const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;f.type='bandpass';f.Q.value=.7;f.frequency.setValueAtTime(2200,t);f.frequency.exponentialRampToValueAtTime(320,t+.75);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25+.45*v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.85);
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,Math.random());s.stop(t+.9);
+  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);
+  og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.12+.15*v,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.22);
+  o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.25)}catch(e){}}
+function engine(sp){if(!ac||!osc)return;const t=ac.currentTime;osc.frequency.setTargetAtTime(48+sp*170+(key.g?12:0),t,.05);gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:.035+sp*.03,t,.08);
+  // rushing water while driving through the ford, louder and brighter with speed, with a slow gurgle
+  if(wg){const on=inWater&&!muted&&!paused&&state!=='ready'&&speed>MAX*.02;wg.gain.setTargetAtTime(on?.08+sp*.12:0,t,.1);wf.frequency.setTargetAtTime(550+sp*900+Math.sin(clock*7)*180,t,.05)}}
 
 // ---------- input ----------
 const map={bL:'l',bR:'r',bG:'g',bB:'b'};

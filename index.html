@@ -38,6 +38,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .times b{font-size:clamp(20px,3vw,30px);font-weight:400}
 .tools{display:flex;gap:8px;pointer-events:auto}
 .tools button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,24,18,.55);color:#fff;font:18px system-ui;cursor:pointer}
+.tools button.arm{width:auto;padding:0 14px;background:#ffcf4a;color:#3a1f08;font:inherit;font-size:16px}
 </style>
 <div class="hud">
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
@@ -106,7 +107,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.9</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v9) -->
+    <h1>ALE RALLY<span class="ver">v.10</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v10) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -492,8 +493,12 @@ $('pz').addEventListener('click',togglePause);
 // cached copy: when the network answers (checked with reg.update(), which bypasses the worker) drop the
 // worker and its caches first, so the page and any new version come straight from the server.
 // Offline the cache is kept and the page simply reloads from it.
-async function restart(){if(state!=='ready'&&!confirm('Ricominciare da capo? La corsa in corso andrà persa.'))return;
-  $('rst').disabled=true;
+// During a race the first tap only asks "Sicuro?" on the button itself (no confirm(): some in-app
+// browsers never show it and answer Cancel); a second tap within 3 s restarts.
+let rstArm=0;
+function disarm(){clearTimeout(rstArm);rstArm=0;const b=$('rst');b.textContent='↻';b.classList.remove('arm')}
+async function restart(){if(state!=='ready'&&!rstArm){const b=$('rst');b.textContent='Sicuro?';b.classList.add('arm');rstArm=setTimeout(disarm,3000);return}
+  disarm();$('rst').disabled=true;
   try{const sw=navigator.serviceWorker,regs=sw?await sw.getRegistrations():[];
     if(regs.length){await Promise.race([regs[0].update(),new Promise((_,no)=>setTimeout(no,4000))]);
       await Promise.all(regs.map(r=>r.unregister()));

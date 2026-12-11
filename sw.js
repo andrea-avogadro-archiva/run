@@ -1,7 +1,7 @@
 // Service worker for Ale Rally: makes the game playable offline.
 // Bump CACHE when you change any file, so tablets download the new version.
 // The cache keeps its old "sterrato-" prefix (internal only).
-const CACHE = 'sterrato-v9';
+const CACHE = 'sterrato-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -44,7 +44,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Own files: cache first, then network (and store the result)
+  // The page itself: network first, so a plain reload always shows the latest version; the cache when offline
+  if (req.mode === 'navigate' && url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req.url, { cache: 'no-cache' }).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); }
+        return res;
+      }).catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Other own files: cache first, then network (and store the result)
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((hit) =>

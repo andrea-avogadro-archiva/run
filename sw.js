@@ -1,7 +1,7 @@
 // Service worker for Ale Rally: makes the game playable offline.
 // Bump CACHE when you change any file, so tablets download the new version.
 // The cache keeps its old "sterrato-" prefix (internal only).
-const CACHE = 'sterrato-v11';
+const CACHE = 'sterrato-v12';
 const ASSETS = [
   './',
   './index.html',

@@ -112,7 +112,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.11</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v11) -->
+    <h1>ALE RALLY<span class="ver">v.12</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v12) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -294,29 +294,29 @@ const dust=[];
 // ---------- update ----------
 function update(dt){
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;state='run'}else $('cd').hidden=false}
-  const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp;
+  const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp,V=(VEH[veh]||VEH.rally).drive;
   pos+=dt*speed;
   if(pos>=LEN){pos-=LEN;if(run){if(best==null||lapT<best){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}lap++;lapT=0;spawnObs()}}
   if(run)lapT+=dt;
   steerS+=((useTilt&&tiltOK?steerT:0)-steerS)*Math.min(1,dt*12);
-  const st=run?(key.l?-1:key.r?1:steerS):0,grip=inMud?.55:1;px+=dx*grip*st;
+  const st=run?(key.l?-1:key.r?1:steerS):0,grip=(inMud?V.mudGrip:1)*V.steer;px+=dx*grip*st;
   px-=dx*sp*ps.curve*CENTRI;
-  if(run&&key.g)speed+=ACC*dt;else if(run&&key.b)speed+=BRK*dt;else speed+=DEC*dt;
+  if(run&&key.g)speed+=ACC*V.acc*dt;else if(run&&key.b)speed+=BRK*dt;else speed+=DEC*dt;
   const off=Math.abs(px)>1,inW=ps.water===1;clock+=dt;
   if(inW&&!inWater&&speed>MAX*.03)splash(sp);// louder the faster you hit the water
   if(inW&&!inWater&&speed>MAX*.15){shake=.25;try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
-  inWater=inW;if(inW&&speed>MAX*.38)speed+=OFFDEC*.9*dt;
+  inWater=inW;if(inW&&speed>MAX*V.water)speed+=OFFDEC*.9*dt;
   const inM=!!ps.mud&&px>ps.mL-.15&&px<ps.mR+.15;
   if(inM&&!inMud&&speed>MAX*.2){shake=.15;slide=(Math.random()<.5?-1:1)*(.4+Math.random()*.5);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
-  inMud=inM;if(inM){if(speed>MAX*.5)speed+=OFFDEC*.7*dt;px+=slide*dt*sp*1.6;if(Math.random()<dt*2)slide=-slide*(.6+Math.random()*.6);dirt=Math.min(1,dirt+dt*sp*.9)}else slide*=.9;
+  inMud=inM;if(inM){if(speed>MAX*V.mud)speed+=OFFDEC*.7*dt;px+=slide*dt*sp*1.6*V.slide;if(Math.random()<dt*2)slide=-slide*(.6+Math.random()*.6);dirt=Math.min(1,dirt+dt*sp*.9)}else slide*=.9;
   if(inW)dirt=Math.max(0,dirt-dt*.8);
-  if(off&&speed>OFFLIM)speed+=OFFDEC*dt;
+  if(off&&speed>OFFLIM*V.offLim)speed+=OFFDEC*V.offDec*dt;
   // scenery is only hit off the road; road obstacles (ob) anywhere. After an obstacle the car stops
   // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
   for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
     if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN}
     shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
-  px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX,speed));
+  px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX*V.top,speed));
   sky+=0.002*ps.curve*dt*speed/SEG;
   tilt+=(st*Math.min(1,sp*2)-tilt)*Math.min(1,dt*8);
   shake=Math.max(0,shake-dt);
@@ -419,7 +419,14 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
   const sx=x0+cw*.5,sy=by-chh*.58,r=cw*.13;circ(ctx,sx,sy,r,'#141414');circ(ctx,sx,sy,r*.8,'#262626');circ(ctx,sx,sy,r*.52,'#8d8f86');circ(ctx,sx,sy,r*.2,'#5d5f58');
   plate(x0+cw*.38,by-chh*.36,cw,chh);
   R(-.02,.23,1.04,.1,.02,'#1f1f1f');R(.45,.14,.1,.06,.01,'#555');R(.16,.15,.07,.05,.02,'#555')}
-const VEH={rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]]},jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]]}};
+// drive: top = top speed and acc = acceleration (x the base values); steer = steering strength;
+// offLim/offDec = off the road (grass, deep snow) it slows down only above offLim x the base limit, and offDec x as hard;
+// water = top speed in the ford (fraction of MAX) before the water brakes it; mud = same in the mud;
+// mudGrip = steering left in the mud; slide = how hard the mud throws it sideways; pitch = engine note
+const VEH={
+  rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]],drive:{top:1,acc:1,steer:1,offLim:1,offDec:1,water:.38,mud:.5,mudGrip:.55,slide:1,pitch:1}},
+  // jeep: slower on the road, but shrugs off grass, snow, mud and the ford
+  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35,pitch:.82}}};
 let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
 function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),by=h*.965+bump,x0=bx-cw/2;
@@ -467,7 +474,7 @@ function splash(v){if(!ac||!noise||muted)return;try{const t=ac.currentTime,s=ac.
   const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.18);
   og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.12+.15*v,t+.01);og.gain.exponentialRampToValueAtTime(.0001,t+.22);
   o.connect(og);og.connect(ac.destination);o.start(t);o.stop(t+.25)}catch(e){}}
-function engine(sp){if(!ac||!osc)return;const t=ac.currentTime;osc.frequency.setTargetAtTime(48+sp*170+(key.g?12:0),t,.05);gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:.035+sp*.03,t,.08);
+function engine(sp){if(!ac||!osc)return;const t=ac.currentTime;osc.frequency.setTargetAtTime(((VEH[veh]||VEH.rally).drive.pitch)*(48+sp*170+(key.g?12:0)),t,.05);gn.gain.setTargetAtTime(muted||paused||state==='ready'?0:.035+sp*.03,t,.08);
   // rushing water while driving through the ford, louder and brighter with speed, with a slow gurgle
   if(wg){const on=inWater&&!muted&&!paused&&state!=='ready'&&speed>MAX*.02;wg.gain.setTargetAtTime(on?.08+sp*.12:0,t,.1);wf.frequency.setTargetAtTime(550+sp*900+Math.sin(clock*7)*180,t,.05)}}
 

@@ -87,13 +87,15 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
 .rot{font-family:system-ui;font-size:14px;opacity:.85;margin-top:16px}
 .card h1 .ver{font-size:.3em;margin-left:.3em;vertical-align:.15em;letter-spacing:.02em;text-shadow:0 2px 0 #8a3b14,0 4px 8px #0008}
 .modes{display:flex;gap:14px;justify-content:center;margin:0 0 22px}
-.mode{font:inherit;font-size:18px;color:#fff;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.3);border-radius:18px;padding:10px 10px 12px;width:150px;display:grid;gap:8px;cursor:pointer}
+.mode{font:inherit;font-size:18px;color:#fff;background:rgba(0,0,0,.35);border:3px solid rgba(255,255,255,.3);border-radius:18px;padding:10px 10px 12px;width:clamp(96px,27vw,150px);display:grid;gap:8px;cursor:pointer}
 .mode[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
 .sw{display:block;height:70px;border-radius:10px;position:relative;overflow:hidden}
 .sw.day{background:linear-gradient(#4fa3dc,#cfe2df 70%,#6c9c3e 70%)}
 .sw.night{background:radial-gradient(1.5px 1.5px at 20% 20%,#fff 99%,#0000),radial-gradient(1.5px 1.5px at 45% 40%,#fff 99%,#0000),radial-gradient(1px 1px at 80% 15%,#fff 99%,#0000),radial-gradient(1px 1px at 12% 50%,#fff 99%,#0000),linear-gradient(#030614,#1b2a4a 70%,#0b1410 70%)}
 .sw i{position:absolute;top:14%;right:18%;width:22px;height:22px;border-radius:50%;background:#fff6d0;box-shadow:0 0 12px #fff6d0}
 .sw.night i{background:#e8ecf4;box-shadow:inset -6px -3px 0 #c9cfdc,0 0 14px #9fb3ff}
+.sw.snow{background:radial-gradient(3px 3px at 18% 22%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 42% 48%,#fff 99%,#0000),radial-gradient(3px 3px at 70% 18%,#fff 99%,#0000),radial-gradient(2px 2px at 85% 52%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 30% 85%,#c9d6e2 99%,#0000),radial-gradient(2.5px 2.5px at 76% 88%,#c9d6e2 99%,#0000),linear-gradient(#8fa6bb,#dce5ec 70%,#f4f7fa 70%)}
+.sw.snow i{display:none}
 .menu{display:block;margin:14px auto 0;font:inherit;font-size:16px;color:#fff;background:none;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
 .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 20px}
 .opt{display:block;margin:0;font:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
@@ -109,6 +111,7 @@ canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
     <div class="modes" id="modes" role="radiogroup" aria-label="Tipo di percorso">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
       <button class="mode" data-m="notte" role="radio"><span class="sw night"><i></i></span>Notte</button>
+      <button class="mode" data-m="neve" role="radio"><span class="sw snow"><i></i></span>Neve</button>
     </div>
     <div class="opts" id="opts" hidden>
       <button class="opt" id="tiltB" aria-pressed="false">Sterzo: frecce</button>
@@ -139,6 +142,16 @@ const START={road:'#efe6cf',grass:'#6c9c3e',edge:'#8f7443',track:'#efe6cf',mid:'
 const FOG='#cfe2df';
 const WA={road:'#6aaccb',grass:'#3f86ad',edge:'#5598bd',track:'#5d9fc0',mid:'#6aaccb'},WB={road:'#77b6d3',grass:'#4a8fb5',edge:'#60a2c5',track:'#68a8c8',mid:'#77b6d3'};
 const MD=['#5a3f24','#664a2b'],MUD={road:'#8a6a40',grass:'#6b6a3a',edge:'#7a5e38',track:'#755834',mid:'#6e7a3a'};
+// Snow course: packed snow road with brown ruts, white snow banks at the edges, deep snow off the road,
+// an icy stream at the ford and grey slush where the mud is. Each day palette maps to a snowy one.
+const SNOWPAL=new Map([
+  [LIGHT,{road:'#d3cdc2',grass:'#f3f7fa',edge:'#ffffff',track:'#a8957c',mid:'#c6bfb3'}],
+  [DARK,{road:'#cbc4b8',grass:'#e8eef3',edge:'#f4f7f9',track:'#9e8b72',mid:'#bdb6a9'}],
+  [START,{road:'#fbfaf6',grass:'#f3f7fa',edge:'#ffffff',track:'#fbfaf6',mid:'#fbfaf6'}],
+  [WA,{road:'#7fa6bd',grass:'#9fbfd2',edge:'#c4dae6',track:'#7aa0b7',mid:'#7fa6bd'}],
+  [WB,{road:'#8bb1c6',grass:'#a9c7d8',edge:'#cfe2ec',track:'#86abc0',mid:'#8bb1c6'}],
+  [MUD,{road:'#b9b2a6',grass:'#e2e9ee',edge:'#eef3f6',track:'#a6998a',mid:'#c9c3b8'}]]);
+const SMD=['#8e8a83','#9a968e'];
 
 // ---------- seeded random ----------
 let seed=1234567;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -186,9 +199,31 @@ function barrel(c,d){return mk(120,170,g=>{rrect(g,10,20,100,150,10,c);g.fillSty
   g.fillStyle=d;g.fillRect(10,58,100,8);g.fillRect(10,124,100,8);g.fillStyle='#f2f2f2';g.fillRect(10,82,100,22);
   g.fillStyle=d;g.beginPath();g.ellipse(60,22,50,10,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(60,22,40,7,0,0,7);g.fill()})}
 SP.barrelR=barrel('#c63b2b','#8e2418');SP.barrelB=barrel('#2f62b0','#1d3f7a');SP.boulder=SP.rock;
+// Snowman: obstacle on the snow course only
+SP.snowman=mk(170,260,g=>{
+  for(const[y,r]of[[205,52],[128,38],[70,28]]){circ(g,85,y,r,'#d5e0ea');circ(g,85-r*.18,y-r*.16,r*.8,'#f4f8fb');circ(g,85-r*.32,y-r*.34,r*.35,'#ffffff')}
+  g.strokeStyle='#5b3b22';g.lineWidth=6;g.lineCap='round';
+  for(const s of[-1,1]){g.beginPath();g.moveTo(85+s*34,122);g.lineTo(85+s*76,94);g.moveTo(85+s*62,102);g.lineTo(85+s*70,84);g.stroke()}
+  g.fillStyle='#222';for(const y of[112,130,148])circ(g,85,y,4.5,'#222');circ(g,75,63,4,'#222');circ(g,95,63,4,'#222');
+  for(let k=-2;k<=2;k++)circ(g,85+k*7,86+Math.abs(k)*-1.5,2.4,'#333');
+  g.fillStyle='#f08a24';g.beginPath();g.moveTo(85,68);g.lineTo(116,74);g.lineTo(85,79);g.fill();
+  rrect(g,56,94,58,12,6,'#d22b22');rrect(g,92,100,14,34,4,'#b8221a');
+  g.fillStyle='#1d1d1d';g.fillRect(52,40,66,9);g.fillRect(64,6,42,36);g.fillStyle='#d22b22';g.fillRect(64,32,42,6)});
+// Snowy copies of the scenery: the original sprite with white caps painted only where it has pixels
+function snowy(src,fn){return mk(src.width,src.height,g=>{g.drawImage(src,0,0);g.globalCompositeOperation='source-atop';fn(g)})}
+// pine: a white cap on the top 50 units of each of its 4 tiers (lit left, shaded right), scalloped edge
+const capPine=g=>{for(let i=0;i<4;i++){const t=i*55+5,hw=35+i*12,cy=t+50,cw=hw*50/120;
+  for(const s of[-1,1]){g.fillStyle=s<0?'#ffffff':'#dbe6ef';g.beginPath();g.moveTo(80,t-4);g.lineTo(80+s*cw,cy);g.lineTo(80,cy);g.fill()}
+  for(let k=0;k<4;k++){const x=80-cw+cw*2*(k+.5)/4;circ(g,x,cy,cw/4.2,x<80?'#ffffff':'#dbe6ef')}}};
+const SNOWSP={pine:snowy(SP.pine,capPine),pine2:snowy(SP.pine2,capPine),
+  oak:snowy(SP.oak,g=>{[[120,90,70],[70,110,50],[170,110,52],[95,60,45],[150,58,45],[120,135,48]].forEach(([x,y,r])=>{circ(g,x,y-r*.75,r*.8,'#dde7ef');circ(g,x-r*.1,y-r*.8,r*.72,'#ffffff')})}),
+  bush:snowy(SP.bush,g=>{[[35,52,30],[75,40,38],[115,52,30],[60,60,24],[100,62,22]].forEach(([x,y,r])=>circ(g,x,y-r*.7,r*.8,'#f6f9fb'))}),
+  rock:snowy(SP.rock,g=>{g.fillStyle='#f6f9fb';g.beginPath();g.moveTo(0,0);g.lineTo(140,0);g.lineTo(140,30);for(let x=140;x>=0;x-=14)g.lineTo(x,30+Math.sin(x*.21)*6+(x>60&&x<100?10:0));g.fill()}),
+  reed:snowy(SP.reed,g=>{g.fillStyle='#ffffff';g.fillRect(0,0,90,40)})};
+SNOWSP.boulder=SNOWSP.rock;
 // world width in units, hit width in road half-widths (0 = no collision)
 const SIZE={pine:[650,.1],pine2:[560,.09],oak:[1100,.13],rock:[330,.24],bush:[440,0],signR:[260,.07],signL:[260,.07],chevR:[520,.3],chevL:[520,.3],reed:[300,0],ford:[280,.07],flag:[180,.05],
-  hay:[400,.3],tyres:[300,.23],barrelR:[230,.17],barrelB:[230,.17],boulder:[440,.32]};
+  hay:[400,.3],tyres:[300,.23],barrelR:[230,.17],barrelB:[230,.17],boulder:[440,.32],snowman:[300,.24]};
 
 // ---------- track ----------
 const segs=[],signs=[];
@@ -209,7 +244,7 @@ const F0=1000,F1=1024;// the ford, on the long straight
 for(let i=F0-3;i<=F1+3;i++)segs[i].water=i>=F0&&i<=F1?1:2;
 const MUDS=[[235,18],[570,16],[860,14],[1160,20],[segs.length-70,22]];
 for(const[m0,ml]of MUDS)for(let k=0;k<=ml;k++){const e=Math.sin(k/ml*Math.PI),sg=segs[m0+k],j=Math.sin(k*1.7)*.12;sg.mud=k<ml;sg.mL=-(.15+e*.95)+j;sg.mR=.15+e*.95+Math.cos(k*1.3)*.12;if(k===0||k===ml){sg.mL=-.05;sg.mR=.05}}
-const put=(i,name,off)=>segs[i%segs.length].sprites.push({img:SP[name],w:SIZE[name][0],hit:SIZE[name][1],off});
+const put=(i,name,off)=>segs[i%segs.length].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off});
 put(4,'flag',-1.15);put(4,'flag',1.15);
 signs.forEach(([i,d,t])=>{put(i,d>0?'signR':'signL',d>0?1.25:-1.25);if(t)for(const k of[0,10,20])put(t+k,d>0?'chevR':'chevL',-d*1.45)});
 for(let i=12;i<segs.length;i++){for(const s of[-1,1]){
@@ -232,13 +267,13 @@ const obsFree=i=>!(i>=F0-30&&i<=F1+15)&&!MUDS.some(([m,l])=>i>=m-12&&i<=m+l+12)&
 function clearObs(){for(const i of obsAt)segs[i].sprites=segs[i].sprites.filter(s=>!s.ob);obsAt=[]}
 function spawnObs(){clearObs();const r=Math.random(),n=r<.15?0:r<.5?1:r<.8?2:3;
   for(let t=0;obsAt.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i))continue;
-    const name=OBS[Math.floor(Math.random()*OBS.length)];
-    segs[i].sprites.push({img:SP[name],w:SIZE[name][0],hit:SIZE[name][1],off:(Math.random()*2-1)*OBOFF,ob:true});obsAt.push(i)}}
+    const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,name=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
+    segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off:(Math.random()*2-1)*OBOFF,ob:true});obsAt.push(i)}}
 
 // ---------- state ----------
 let clock=0,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
 let useTilt=false,tiltOK=false,steerT=0,steerS=0;// tilt steering: enabled, sensor alive, raw and smoothed value (-1..1)
-const bkey=()=>mode==='notte'?'sterrato-best-notte':'sterrato-best';
+const bkey=()=>mode==='giorno'?'sterrato-best':'sterrato-best-'+mode;// a record for each course
 function loadBest(){best=null;try{best=parseFloat(localStorage.getItem(bkey()))||null}catch(e){}}loadBest();
 const key={l:false,r:false,g:false,b:false};
 const seg=z=>segs[Math.floor(z/SEG)%segs.length];
@@ -300,6 +335,19 @@ function bgNight(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorSto
   circ(ctx,mx,my,mr,'#eef1f8');circ(ctx,mx-mr*.3,my-mr*.2,mr*.22,'#d3d8e6');circ(ctx,mx+mr*.35,my+mr*.25,mr*.16,'#d3d8e6');circ(ctx,mx+mr*.1,my-mr*.45,mr*.1,'#d3d8e6');
   ridge(h*.5,h*.2,sky*w*.8,'#17233d',[1.3,3.1,7]);ridge(h*.52,h*.11,sky*w*1.6,'#0f1c22',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#0b1519',[3.3,6.1,13]);
   ctx.fillStyle='#0a120e';ctx.fillRect(0,h*.53,w,h)}
+// Snow course: overcast sky, snowy mountains and hills, white ground; then flakes falling over everything
+function bgSnow(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#8fa6bb');gr.addColorStop(1,'#e6edf2');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+  const sx=((w*.78-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2;ctx.globalAlpha=.35;circ(ctx,sx,h*.15,h*.06,'#fbfcfd');ctx.globalAlpha=.15;circ(ctx,sx,h*.15,h*.11,'#fbfcfd');
+  ctx.globalAlpha=.8;ctx.fillStyle='#dfe6ec';for(let i=0;i<6;i++){const cx=((i*w*.31-sky*w*.6)%(w*1.6)+w*1.6)%(w*1.6)-w*.3,cy=h*(.07+.045*(i%3));
+    [[0,0,1.3],[.7,.2,1],[-.7,.25,.95],[1.3,.35,.75]].forEach(([a,b,r])=>{ctx.beginPath();ctx.ellipse(cx+a*h*.06,cy+b*h*.04,h*.06*r,h*.035*r,0,0,7);ctx.fill()})}
+  ctx.globalAlpha=1;
+  ridge(h*.5,h*.22,sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2,sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
+  ridge(h*.52,h*.11,sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
+  ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}
+const FLAKES=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75,t:Math.random()*6.3}));
+function snowfall(){const d=Math.max(1,w/900),sp=speed/MAX;ctx.fillStyle='#fff';
+  for(const f of FLAKES){const Y=((f.y+clock*(.06+.1*f.z)*(1+sp*1.5))%1)*h,X=(((f.x+Math.sin(clock*.9+f.t)*.012-sky*.25*f.z)%1)+1)%1*w;
+    ctx.globalAlpha=.45+.5*f.z;ctx.beginPath();ctx.arc(X,Y,(.8+f.z*2.4)*d,0,7);ctx.fill()}ctx.globalAlpha=1}
 function buildMask(){mask.width=Math.round(w*1.3);mask.height=h;const M=mctx,cx=mask.width/2,cw=Math.min(w*.21,h*.42),chh=cw*.6,by=h*.965,y0=by-chh*.95,y1=h*.47;
   M.globalCompositeOperation='source-over';M.clearRect(0,0,mask.width,h);M.fillStyle='rgba(3,6,16,.9)';M.fillRect(0,0,mask.width,h);
   M.globalCompositeOperation='destination-out';
@@ -316,16 +364,17 @@ function project(p,cx,cy,cz){p.camera.x=p.world.x-cx;p.camera.y=p.world.y-cy;p.c
   p.screen.x=Math.round(w/2+s*p.camera.x*w/2);p.screen.y=Math.round(h/2-s*p.camera.y*h/2);p.screen.w=Math.round(s*RW*w/2)}
 function poly(x1,y1,x2,y2,x3,y3,x4,y4,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineTo(x3,y3);ctx.lineTo(x4,y4);ctx.fill()}
 function strip(x1,y1,w1,x2,y2,w2,a,b,c){poly(x1+w1*a,y1+.6,x1+w1*b,y1+.6,x2+w2*b,y2,x2+w2*a,y2,c)}
-function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,c=s.water===2?MUD:s.water?((s.index+Math.floor(clock*7))%2?WA:WB):s.color;
+function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve';let c=s.water===2?MUD:s.water?((s.index+Math.floor(clock*7))%2?WA:WB):s.color;
+  if(snow)c=SNOWPAL.get(c)||c;
   ctx.fillStyle=c.grass;ctx.fillRect(0,b.y,w,a.y-b.y);
   strip(a.x,a.y,a.w,b.x,b.y,b.w,-1.18,-1,c.edge);strip(a.x,a.y,a.w,b.x,b.y,b.w,1,1.18,c.edge);
   strip(a.x,a.y,a.w,b.x,b.y,b.w,-1,1,c.road);
   strip(a.x,a.y,a.w,b.x,b.y,b.w,-.62,-.42,c.track);strip(a.x,a.y,a.w,b.x,b.y,b.w,.42,.62,c.track);
   strip(a.x,a.y,a.w,b.x,b.y,b.w,-.05,.05,c.mid);
-  if(s.mud){const nx=segs[(s.index+1)%segs.length];poly(a.x+a.w*s.mL,a.y+.6,a.x+a.w*s.mR,a.y+.6,b.x+b.w*nx.mR,b.y,b.x+b.w*nx.mL,b.y,MD[s.index%2]);
-    if(s.index%5===2)poly(a.x+a.w*(s.mL*.4),a.y+.6,a.x+a.w*(s.mR*.2),a.y+.6,b.x+b.w*(nx.mR*.2),b.y,b.x+b.w*(nx.mL*.4),b.y,'#7d6a52')}
+  if(s.mud){const nx=segs[(s.index+1)%segs.length];poly(a.x+a.w*s.mL,a.y+.6,a.x+a.w*s.mR,a.y+.6,b.x+b.w*nx.mR,b.y,b.x+b.w*nx.mL,b.y,(snow?SMD:MD)[s.index%2]);
+    if(s.index%5===2)poly(a.x+a.w*(s.mL*.4),a.y+.6,a.x+a.w*(s.mR*.2),a.y+.6,b.x+b.w*(nx.mR*.2),b.y,b.x+b.w*(nx.mL*.4),b.y,snow?'#aaa69e':'#7d6a52')}
   if(fog<1){ctx.globalAlpha=1-fog;ctx.fillStyle=fogC;ctx.fillRect(0,b.y,w,a.y-b.y);ctx.globalAlpha=1}}
-function car(){const sp=speed/MAX,cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
+function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),by=h*.965+bump,x0=bx-cw/2;
   ctx.save();ctx.translate(bx,by);ctx.rotate(tilt*.03);ctx.translate(-bx,-by);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(bx,by,cw*.56,chh*.1,0,0,7);ctx.fill();
@@ -345,26 +394,26 @@ function car(){const sp=speed/MAX,cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt
   ctx.fillStyle='#222';ctx.font=`${Math.round(chh*.1)}px 'Russo One',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ALE',x0+cw*.515,by-chh*.415);
   rr(x0-cw*.01,by-chh*.24,cw*1.02,chh*.1,cw*.03,'#2a2a2a');
   rr(x0+cw*.18,by-chh*.17,cw*.07,chh*.06,cw*.02,'#555');
-  if(dirt>.02){ctx.globalAlpha=dirt*.9;[[.08,.25,.07],[.2,.3,.05],[.88,.28,.07],[.75,.22,.045],[.45,.2,.05],[.6,.32,.04],[.3,.45,.035],[.95,.45,.04],[.05,.45,.04],[.55,.55,.03]].forEach(([fx,fy,r])=>circ(ctx,x0+cw*fx,by-chh*fy,cw*r,'#4a331d'));
-    rr(x0,by-chh*.3,cw,chh*.16,cw*.03,'#5a3f24');ctx.globalAlpha=1}
+  if(dirt>.02){ctx.globalAlpha=dirt*.9;[[.08,.25,.07],[.2,.3,.05],[.88,.28,.07],[.75,.22,.045],[.45,.2,.05],[.6,.32,.04],[.3,.45,.035],[.95,.45,.04],[.05,.45,.04],[.55,.55,.03]].forEach(([fx,fy,r])=>circ(ctx,x0+cw*fx,by-chh*fy,cw*r,snow?'#6f6b65':'#4a331d'));
+    rr(x0,by-chh*.3,cw,chh*.16,cw*.03,snow?'#85817a':'#5a3f24');ctx.globalAlpha=1}
   if(inWater){ctx.globalAlpha=.8;rr(x0-cw*.06,by-chh*.13,cw*1.12,chh*.2,cw*.05,'#4f95b8');ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(2,cw*.012);ctx.beginPath();for(let i=0;i<=24;i++){const X=x0-cw*.05+cw*1.1*i/24,Y=by-chh*.13+Math.sin(i*1.3+clock*14)*chh*.02;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()}
   ctx.restore();
   CG={x0,cw,chh,by,brake};
-  const u=cw;for(const d of dust){ctx.globalAlpha=Math.max(0,d.life)*(d.w?.75:d.m?.85:d.off?.55:.35);circ(ctx,bx+d.x*u,by-chh*.1-d.y*u*.5,d.r*u*(d.w?.7:d.m?.55:1),d.w?'#e4f3fa':d.m?'#4a331d':d.off?'#9a8a55':'#d8bf8f')}ctx.globalAlpha=1}
+  const u=cw;for(const d of dust){ctx.globalAlpha=Math.max(0,d.life)*(d.w?.75:d.m?.85:d.off?.55:.35);circ(ctx,bx+d.x*u,by-chh*.1-d.y*u*.5,d.r*u*(d.w?.7:d.m?.55:1),d.w?'#e4f3fa':d.m?(snow?'#8e8a83':'#4a331d'):snow?(d.off?'#ffffff':'#f2f5f8'):d.off?'#9a8a55':'#d8bf8f')}ctx.globalAlpha=1}
 function render(){
   const base=seg(pos),bp=(pos%SEG)/SEG,ps=seg(pos+PZ),pp=((pos+PZ)%SEG)/SEG,py=ps.p1.world.y+(ps.p2.world.y-ps.p1.world.y)*pp;
-  let maxy=h,x=0,dx=-(base.curve*bp);const night=mode==='notte';fogC=night?'#0a1222':'#cfe2df';
-  ctx=main;if(night){bgNight();ctx=lctx;ctx.clearRect(0,0,w,h)}else bg();
+  let maxy=h,x=0,dx=-(base.curve*bp);const night=mode==='notte',snow=mode==='neve';fogC=night?'#0a1222':snow?'#e6edf2':'#cfe2df';
+  ctx=main;if(night){bgNight();ctx=lctx;ctx.clearRect(0,0,w,h)}else if(snow)bgSnow();else bg();
   for(let n=0;n<DRAW;n++){const s=segs[(base.index+n)%segs.length],lp=s.index<base.index;s.fog=1/Math.exp((n/DRAW)**2*2.2);s.clip=maxy;
     project(s.p1,px*RW-x,py+CAMH,pos-(lp?LEN:0));project(s.p2,px*RW-x-dx,py+CAMH,pos-(lp?LEN:0));x+=dx;dx+=s.curve;
     if(s.p1.camera.z<=DEPTH||s.p2.screen.y>=s.p1.screen.y||s.p2.screen.y>=maxy)continue;
     drawSeg(s,s.fog);maxy=s.p1.screen.y}
   for(let n=DRAW-1;n>0;n--){const s=segs[(base.index+n)%segs.length];if(!s.sprites.length||s.p1.camera.z<=DEPTH)continue;const sc=s.p1.screen.scale;
-    for(const sp of s.sprites){const dw=sp.w*sc*w/2,dh=dw*sp.img.height/sp.img.width,dX=s.p1.screen.x+sc*sp.off*RW*w/2-dw/2,dY=s.p1.screen.y-dh;
+    for(const sp of s.sprites){const im=snow&&SNOWSP[sp.n]||sp.img,dw=sp.w*sc*w/2,dh=dw*im.height/im.width,dX=s.p1.screen.x+sc*sp.off*RW*w/2-dw/2,dY=s.p1.screen.y-dh;
       if(dX>w||dX+dw<0||dw<1)continue;const cH=Math.max(0,dY+dh-s.clip);if(cH>=dh)continue;
-      ctx.globalAlpha=Math.min(1,s.fog*1.3);ctx.drawImage(sp.img,0,0,sp.img.width,sp.img.height-sp.img.height*cH/dh,dX,dY,dw,dh-cH)}}
-  ctx.globalAlpha=1;car();
+      ctx.globalAlpha=Math.min(1,s.fog*1.3);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH)}}
+  ctx.globalAlpha=1;car();if(snow)snowfall();
   if(night){ctx.globalCompositeOperation='source-atop';ctx.drawImage(mask,(w-mask.width)/2+tilt*w*.05,0);ctx.globalCompositeOperation='source-over';ctx=main;ctx.drawImage(layer,0,0);nightLights()}
   const showBk=state==='run'&&!paused&&Math.abs(px)>BKOFF;if(BK.hidden===showBk)BK.hidden=!showBk;
   $('spd').textContent=Math.round(speed/MAX*160);$('tm').textContent=fmt(lapT);$('lap').textContent=lap;$('best').textContent=fmt(best)}

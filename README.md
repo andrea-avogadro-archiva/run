@@ -18,6 +18,7 @@ Nel menù iniziale si scelgono percorso, ambientazione (giorno, notte, neve) e v
 | `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
+| `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 
 ## Pubblicare con GitHub Pages
 

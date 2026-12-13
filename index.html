@@ -80,9 +80,10 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 /* the menu scrolls when it is taller than the screen (margin:auto keeps it centred otherwise, without cutting the top) */
 .ov{position:fixed;inset:0;display:flex;background:rgba(15,22,12,.55);text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y}
 .ov[hidden]{display:none}
-.card{width:100%;max-width:520px;margin:auto}
-.card h1{font-size:clamp(44px,8vw,84px);font-weight:400;margin:0;line-height:1;color:#ffcf4a;text-shadow:0 4px 0 #8a3b14,0 8px 18px #0008;letter-spacing:.02em}
-.card p{font-family:system-ui,sans-serif;font-size:17px;line-height:1.5;margin:14px 0 22px;color:#f3efe2}
+/* the card is wide so the intro text takes few lines; the player choices stay narrow (.pl) */
+.card{width:100%;max-width:860px;margin:auto}
+.card h1{font-size:clamp(30px,8vw,84px);white-space:nowrap;font-weight:400;margin:0;line-height:1;color:#ffcf4a;text-shadow:0 4px 0 #8a3b14,0 8px 18px #0008;letter-spacing:.02em}
+.card p{font-family:system-ui,sans-serif;font-size:17px;line-height:1.45;margin:10px 0 14px;color:#f3efe2}
 .go{font:inherit;font-size:24px;padding:16px 40px;border:0;border-radius:16px;background:#d9342b;color:#fff;box-shadow:0 5px 0 #7d1712;cursor:pointer;min-height:44px}
 .go:active{transform:translateY(3px);box-shadow:0 2px 0 #7d1712}
 .cd{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(90px,18vw,200px);color:#ffcf4a;text-shadow:0 6px 0 #8a3b14,0 10px 30px #0009;pointer-events:none}
@@ -109,11 +110,15 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 .opt{display:block;margin:0;font:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
 .opt[aria-pressed=true],.opt[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
 /* players: alone or 2-4 players taking turns, each with a name */
-.pl{margin:0 0 20px}
+/* on a wide screen the mode and the number of players share a row and the names sit side by side (--c columns) */
+.pl{margin:0 0 16px}
+.plrow{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;align-items:center}
 .seg{display:flex;gap:10px;justify-content:center}
-.cnt{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-family:system-ui,sans-serif;font-size:16px}
+.cnt{display:flex;gap:8px;justify-content:center;align-items:center;font-family:system-ui,sans-serif;font-size:16px}
 .cnt .opt{width:52px;padding:10px 0}
-.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.names{--c:2;display:grid;grid-template-columns:repeat(var(--c),1fr);gap:10px;margin:12px auto 0;max-width:calc(var(--c)*210px)}
+@media (max-width:700px){.names{--c:2!important}}
+@media (max-height:820px){.sw{height:52px}}/* lower setting pictures, so the whole menu fits a landscape tablet */
 .nm{display:flex;align-items:center;gap:8px}
 .nm[hidden]{display:none}
 .nm span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffcf4a;color:#3a1f08;font-size:15px}
@@ -142,18 +147,20 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.16</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v16) -->
+    <h1>ALE RALLY<span class="ver">v.17</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v17) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
-      <div class="seg" role="radiogroup" aria-label="Modalità di gioco">
-        <button class="opt" data-pm="solo" role="radio">Da solo</button>
-        <button class="opt" data-pm="multi" role="radio">Più giocatori</button>
-      </div>
-      <div id="multi" hidden>
-        <div class="cnt" role="radiogroup" aria-label="Numero di giocatori">Giocatori:
+      <div class="plrow">
+        <div class="seg" role="radiogroup" aria-label="Modalità di gioco">
+          <button class="opt" data-pm="solo" role="radio">Da solo</button>
+          <button class="opt" data-pm="multi" role="radio">Più giocatori</button>
+        </div>
+        <div class="cnt" id="cnt" role="radiogroup" aria-label="Numero di giocatori" hidden>Giocatori:
           <button class="opt" data-n="2" role="radio">2</button><button class="opt" data-n="3" role="radio">3</button><button class="opt" data-n="4" role="radio">4</button>
         </div>
+      </div>
+      <div id="multi" hidden>
         <div class="names">
           <label class="nm"><span>1</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
           <label class="nm"><span>2</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
@@ -779,7 +786,7 @@ try{multi=localStorage.getItem('sterrato-multi')==='1';const n=parseInt(localSto
 function savePl(){try{localStorage.setItem('sterrato-multi',multi?'1':'0');localStorage.setItem('sterrato-nplayers',nPl);localStorage.setItem('sterrato-names',JSON.stringify(names))}catch(e){}}
 function showPlayers(){document.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-checked',(b.dataset.pm==='multi')===multi));
   document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.n===nPl));
-  $('multi').hidden=!multi;$('nhint').hidden=true;nameIns.forEach((el,i)=>{el.closest('.nm').hidden=i>=nPl;el.value=names[i];el.classList.remove('err')})}
+  $('multi').hidden=$('cnt').hidden=!multi;$('nhint').hidden=true;document.querySelector('.names').style.setProperty('--c',nPl);nameIns.forEach((el,i)=>{el.closest('.nm').hidden=i>=nPl;el.value=names[i];el.classList.remove('err')})}
 document.querySelectorAll('[data-pm]').forEach(b=>b.addEventListener('click',()=>{multi=b.dataset.pm==='multi';savePl();showPlayers()}));
 document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{nPl=+b.dataset.n;savePl();showPlayers()}));
 nameIns.forEach((el,i)=>el.addEventListener('input',()=>{names[i]=el.value;el.classList.remove('err');savePl()}));

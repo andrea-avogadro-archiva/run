@@ -43,8 +43,9 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 <div class="hud">
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
   <div class="tools"><button id="snd" aria-label="Audio">🔊</button><button id="fs" aria-label="Schermo intero">⛶</button><button id="pz" aria-label="Pausa">❚❚</button><button id="rst" aria-label="Ricomincia da capo" title="Ricomincia da capo">↻</button></div>
-  <div class="box times"><div>Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div>Record <span id="best">--</span></div></div>
+  <div class="box times"><div id="who" class="whohud" hidden></div><div id="lapRow">Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div>Record <span id="best">--</span></div></div>
 </div>
+<div class="turn" id="turn" hidden></div>
 
 <style>
 .ctl{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-left));pointer-events:none}
@@ -76,9 +77,10 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </div>
 
 <style>
-.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(15,22,12,.55);text-align:center;padding:20px}
+/* the menu scrolls when it is taller than the screen (margin:auto keeps it centred otherwise, without cutting the top) */
+.ov{position:fixed;inset:0;display:flex;background:rgba(15,22,12,.55);text-align:center;padding:20px;overflow-y:auto;touch-action:pan-y}
 .ov[hidden]{display:none}
-.card{max-width:520px}
+.card{width:100%;max-width:520px;margin:auto}
 .card h1{font-size:clamp(44px,8vw,84px);font-weight:400;margin:0;line-height:1;color:#ffcf4a;text-shadow:0 4px 0 #8a3b14,0 8px 18px #0008;letter-spacing:.02em}
 .card p{font-family:system-ui,sans-serif;font-size:17px;line-height:1.5;margin:14px 0 22px;color:#f3efe2}
 .go{font:inherit;font-size:24px;padding:16px 40px;border:0;border-radius:16px;background:#d9342b;color:#fff;box-shadow:0 5px 0 #7d1712;cursor:pointer;min-height:44px}
@@ -98,22 +100,70 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 .sw.snow{background:radial-gradient(3px 3px at 18% 22%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 42% 48%,#fff 99%,#0000),radial-gradient(3px 3px at 70% 18%,#fff 99%,#0000),radial-gradient(2px 2px at 85% 52%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 30% 85%,#c9d6e2 99%,#0000),radial-gradient(2.5px 2.5px at 76% 88%,#c9d6e2 99%,#0000),linear-gradient(#8fa6bb,#dce5ec 70%,#f4f7fa 70%)}
 .sw.snow i{display:none}
 .menu{display:block;margin:14px auto 0;font:inherit;font-size:16px;color:#fff;background:none;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
-.vehs{display:flex;gap:12px;justify-content:center;margin:0 0 20px}
+.vehs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0 0 20px}
 .vb{font:inherit;font-size:17px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:6px 18px 6px 8px;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}
 .vb canvas{width:64px;height:42px}
 .vb[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
 .vehs[hidden]{display:none}
 .opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:0 0 20px}
 .opt{display:block;margin:0;font:inherit;font-size:16px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
-.opt[aria-pressed=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
+.opt[aria-pressed=true],.opt[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
+/* players: alone or 2-4 players taking turns, each with a name */
+.pl{margin:0 0 20px}
+.seg{display:flex;gap:10px;justify-content:center}
+.cnt{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;font-family:system-ui,sans-serif;font-size:16px}
+.cnt .opt{width:52px;padding:10px 0}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.nm{display:flex;align-items:center;gap:8px}
+.nm[hidden]{display:none}
+.nm span{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffcf4a;color:#3a1f08;font-size:15px}
+.nm input{width:100%;min-width:0;font:inherit;font-size:17px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:12px;padding:9px 12px;min-height:44px;-webkit-user-select:text;user-select:text}
+.nm input::placeholder{color:rgba(255,255,255,.5)}
+.nm input:focus{outline:none;border-color:#ffcf4a}
+.nm input.err{border-color:#ff6b5e;background:rgba(120,20,10,.45)}
+.note,.hint{font-family:system-ui,sans-serif;font-size:14px;line-height:1.4;margin:10px 0 0;color:#f3efe2;opacity:.9}
+.hint{color:#ffb3a8;opacity:1;font-size:15px}
+.pl [hidden]{display:none}
+/* ranking between turns and at the end */
+.board{list-style:none;padding:0;margin:0 auto 22px;max-width:440px;text-align:left;font-size:clamp(17px,2.4vw,21px)}
+.board[hidden]{display:none}
+.board li{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;align-items:baseline;background:rgba(0,0,0,.4);border:2px solid transparent;border-radius:12px;padding:8px 14px;margin-top:8px}
+.board li.win{border-color:#ffcf4a;background:rgba(90,60,0,.55)}
+.board li.wait{opacity:.6}
+.board .nmb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board small{font-family:system-ui,sans-serif;font-size:14px;opacity:.8;margin-left:6px}
+.whohud{font-size:clamp(15px,2vw,20px);color:#ffcf4a;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.whohud[hidden],#lapRow[hidden]{display:none}
+.turn{position:fixed;left:0;right:0;top:22%;text-align:center;font-size:clamp(26px,4.5vw,48px);color:#fff;text-shadow:0 3px 0 #8a3b14,0 6px 18px #0009;pointer-events:none;padding:0 20px}
+.turn[hidden]{display:none}
 .menu[hidden],.modes[hidden],.opts[hidden],.opt[hidden]{display:none}
 .tilt #bL,.tilt #bR{visibility:hidden}
 @media (orientation:landscape){.rot{display:none}}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.14</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v14) -->
+    <h1>ALE RALLY<span class="ver">v.16</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v16) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
+    <ol class="board" id="board" hidden></ol>
+    <div class="pl" id="players">
+      <div class="seg" role="radiogroup" aria-label="Modalità di gioco">
+        <button class="opt" data-pm="solo" role="radio">Da solo</button>
+        <button class="opt" data-pm="multi" role="radio">Più giocatori</button>
+      </div>
+      <div id="multi" hidden>
+        <div class="cnt" role="radiogroup" aria-label="Numero di giocatori">Giocatori:
+          <button class="opt" data-n="2" role="radio">2</button><button class="opt" data-n="3" role="radio">3</button><button class="opt" data-n="4" role="radio">4</button>
+        </div>
+        <div class="names">
+          <label class="nm"><span>1</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 1" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
+          <label class="nm"><span>2</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 2" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
+          <label class="nm"><span>3</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 3" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
+          <label class="nm"><span>4</span><input maxlength="12" placeholder="Nome" aria-label="Nome del giocatore 4" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
+        </div>
+        <div class="hint" id="nhint" hidden>Scrivi il nome di ogni giocatore.</div>
+        <div class="note">Un giro a testa, a turno, con lo stesso percorso, la stessa auto e la stessa ambientazione: vince chi fa il tempo più basso.</div>
+      </div>
+    </div>
     <div class="vehs" id="tracks" role="radiogroup" aria-label="Percorso">
       <button class="vb" data-t="bosco" role="radio"><canvas width="128" height="84"></canvas>Bosco</button>
       <button class="vb" data-t="salti" role="radio"><canvas width="128" height="84"></canvas>Salti</button>
@@ -126,6 +176,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
     <div class="vehs" id="vehs" role="radiogroup" aria-label="Veicolo">
       <button class="vb" data-v="rally" role="radio"><canvas width="128" height="84"></canvas>Rally</button>
       <button class="vb" data-v="jeep" role="radio"><canvas width="128" height="84"></canvas>Jeep</button>
+      <button class="vb" data-v="pickup" role="radio"><canvas width="128" height="84"></canvas>Pickup</button>
     </div>
     <div class="opts" id="opts" hidden>
       <button class="opt" id="tiltB" aria-pressed="false">Sterzo: frecce</button>
@@ -343,10 +394,14 @@ const OBS=['boulder','hay','tyres','barrelR','barrelB'],OBOFF=.65,OBGAP=100;
 let obsAt=[];
 const obsFree=i=>!NOOBS.some(([a,b])=>i>=a&&i<=b)&&!obsAt.some(j=>Math.abs(j-i)<OBGAP);
 function clearObs(){for(const i of obsAt)segs[i].sprites=segs[i].sprites.filter(s=>!s.ob);obsAt=[]}
+const putOb=(i,name,off)=>{segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off,ob:true});obsAt.push(i)};
 function spawnObs(){clearObs();const r=Math.random(),n=r<.2?1:r<.55?2:r<.85?3:4;
   for(let t=0;obsAt.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i))continue;
     const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,name=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
-    segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off:(Math.random()*2-1)*OBOFF,ob:true});obsAt.push(i)}}
+    putOb(i,name,(Math.random()*2-1)*OBOFF)}}
+// In a race between players everyone meets the same obstacles: the first turn rolls them, the others get the same plan
+const obsPlan=()=>obsAt.map(i=>{const s=segs[i].sprites.find(s=>s.ob);return{i,n:s.n,off:s.off}});
+function placeObs(plan){clearObs();for(const o of plan)putOb(o.i,o.n,o.off)}
 
 // ---------- state ----------
 let clock=0,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
@@ -370,10 +425,11 @@ function land(v){if(v<1200)return;const k=Math.min(1,v/7000);shake=.12+k*.3;if(v
   try{navigator.vibrate&&navigator.vibrate(Math.round(30+k*70))}catch(e){}thump(k);
   for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({x:s*(.2+Math.random()*.3),y:0,vx:s*(.6+Math.random()*1.2),vy:.2+Math.random()*.6,life:1,r:.06+Math.random()*.05,off:Math.abs(px)>1,w:false,m:false})}}
 function update(dt){
-  if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;state='run'}else $('cd').hidden=false}
+  if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;$('turn').hidden=true;state='run'}else $('cd').hidden=false}
   const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp,V=(VEH[veh]||VEH.rally).drive;
   pos+=dt*speed;
-  if(pos>=LEN){pos-=LEN;if(run){if(best==null||lapT<best){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}lap++;lapT=0;spawnObs()}}
+  if(pos>=LEN){pos-=LEN;if(run){const rec=best==null||lapT<best;if(rec){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}
+    if(race)endTurn(lapT,rec);else{lap++;lapT=0;spawnObs()}}}// with more players the turn ends after one lap
   if(run)lapT+=dt;
   // height: on the road, or flying after driving off a ramp lip (entering its drop segment from the ramp)
   const zc=pos+PZ,cs=seg(zc),ry=cs.p1.world.y+(cs.p2.world.y-cs.p1.world.y)*(zc%SEG)/SEG,prevI=curI;curI=cs.index;
@@ -533,6 +589,25 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
   const sx=x0+cw*.5,sy=by-chh*.58,r=cw*.13;circ(ctx,sx,sy,r,'#141414');circ(ctx,sx,sy,r*.8,'#262626');circ(ctx,sx,sy,r*.52,'#8d8f86');circ(ctx,sx,sy,r*.2,'#5d5f58');
   plate(x0+cw*.38,by-chh*.36,cw,chh);
   R(-.02,.23,1.04,.1,.02,'#1f1f1f');R(.45,.14,.1,.06,.01,'#555');R(.16,.15,.07,.05,.02,'#555')}
+// Pickup: grey, the cab with its rear window seen over the load bed's tailgate, a black roll bar with two
+// lamps standing in the bed behind the cab, tall tail lights at the corners of the bed
+function pickupBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
+  for(const x of[-.03,.81]){R(x,.4,.22,.4,.04,'#151515');for(let k=0;k<4;k++)R(x+.01,.36-k*.085,.2,.03,.01,'#272727')}
+  const cb=ctx.createLinearGradient(0,by-chh*1.12,0,by-chh*.62);cb.addColorStop(0,'#a4aaaf');cb.addColorStop(1,'#73797e');
+  ctx.fillStyle=cb;ctx.beginPath();ctx.moveTo(x0+cw*.11,by-chh*.62);ctx.lineTo(x0+cw*.17,by-chh*1.1);ctx.lineTo(x0+cw*.83,by-chh*1.1);ctx.lineTo(x0+cw*.89,by-chh*.62);ctx.fill();
+  R(.17,1.13,.66,.05,.02,'#5f656a');R(.43,1.09,.14,.03,.01,brake?'#ff4a35':'#8e0f0b');// roof and third brake light
+  const gl=ctx.createLinearGradient(0,by-chh*1.03,0,by-chh*.76);gl.addColorStop(0,'#a9c6d4');gl.addColorStop(1,'#2a4250');
+  ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x0+cw*.22,by-chh*.76);ctx.lineTo(x0+cw*.25,by-chh*1.03);ctx.lineTo(x0+cw*.75,by-chh*1.03);ctx.lineTo(x0+cw*.78,by-chh*.76);ctx.fill();
+  // roll bar: two posts from the bed sides, a top bar, a diagonal brace and two lamps on top
+  const T='#1c1e20';R(.06,1.24,.05,.58,.02,T);R(.89,1.24,.05,.58,.02,T);R(.06,1.26,.88,.07,.03,T);
+  ctx.strokeStyle=T;ctx.lineWidth=cw*.03;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0+cw*.1,by-chh*1.2);ctx.lineTo(x0+cw*.88,by-chh*.72);ctx.stroke();
+  for(const lx of[.27,.6]){R(lx,1.33,.13,.09,.025,'#2b2d30');R(lx+.015,1.315,.1,.055,.02,'#f4ecc8')}
+  const bd=ctx.createLinearGradient(0,by-chh*.7,0,by-chh*.2);bd.addColorStop(0,'#acb2b7');bd.addColorStop(1,'#6b7176');
+  R(0,.7,1,.5,.035,bd);R(.01,.7,.98,.05,.02,'#c3c8cc');R(.1,.6,.8,.3,.02,'rgba(0,0,0,.08)');R(.44,.58,.12,.035,.01,'#3a3d40');
+  for(const lx of[.015,.905]){if(brake){ctx.globalAlpha=.45;circ(ctx,x0+cw*(lx+.04),by-chh*.52,cw*.1,'#ff3b2a');ctx.globalAlpha=1}
+    R(lx,.66,.08,.17,.015,brake?'#ff4a35':'#8e0f0b');R(lx,.47,.08,.05,.01,'#ffb02e')}
+  plate(x0+cw*.38,by-chh*.36,cw,chh);
+  R(-.02,.22,1.04,.1,.02,'#2a2c2e');R(.4,.15,.2,.04,.01,'#4a4d50')}
 // drive: top = top speed and acc = acceleration (x the base values); steer = steering strength;
 // offLim/offDec = off the road (grass, deep snow) it slows down only above offLim x the base limit, and offDec x as hard;
 // water = top speed in the ford (fraction of MAX) before the water brakes it; mud = same in the mud;
@@ -542,7 +617,9 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
 const VEH={
   rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]],drive:{top:1,acc:1,steer:1,offLim:1,offDec:1,water:.38,mud:.5,mudGrip:.55,slide:1},eng:{pitch:1,cut:500,cutSp:0,sub:0,lope:0,vol:1}},
   // jeep: slower on the road, but shrugs off grass, snow, mud and the ford
-  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}}};
+  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}},
+  // pickup: halfway between the two, in handling and in sound (a lower, rounder note than the rally car, a light burble)
+  pickup:{name:'Pickup',body:pickupBody,tl:[[.055,.57],[.945,.57]],drive:{top:.93,acc:.9,steer:.95,offLim:1.7,offDec:.72,water:.5,mud:.62,mudGrip:.7,slide:.67},eng:{pitch:.84,cut:400,cutSp:125,sub:.28,lope:.2,vol:1.17}}};
 let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
 function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0&&!air?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),
@@ -631,9 +708,10 @@ const kmap={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',
 const BK=$('bk'),BKOFF=1.2;
 function backOnTrack(){if(state!=='run'||paused)return;px=0;speed=0;slide=0;tilt=0;shake=.2;air=false}
 BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
-addEventListener('keydown',e=>{if(kmap[e.code]){key[kmap[e.code]]=true;e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')togglePause();if(e.code==='KeyR'&&Math.abs(px)>BKOFF)backOnTrack()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')$('go').click();return}// typing a player's name
+  if(kmap[e.code]){key[kmap[e.code]]=true;e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')togglePause();if(e.code==='KeyR'&&Math.abs(px)>BKOFF)backOnTrack()});
 addEventListener('keyup',e=>{if(kmap[e.code])key[kmap[e.code]]=false});
-addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 addEventListener('blur',()=>{for(const k in key)key[k]=false});
 // Tilt steering: how far the screen's x axis dips below the horizon (works held upright or flat).
 // Dead zone TILTDZ degrees, same steering as the arrows at the chosen sensitivity's angle,
@@ -691,12 +769,61 @@ function drawVehIcons(){const keep=ctx;document.querySelectorAll('[data-v]').for
 function showVeh(){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===veh))}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{veh=b.dataset.v;try{localStorage.setItem('sterrato-veh',veh)}catch(e){}showVeh()}));
 showVeh();drawVehIcons();try{document.fonts.ready.then(drawVehIcons)}catch(e){}
-const choices=on=>{for(const id of['tracks','modes','vehs'])$(id).hidden=!on};
-function menu(){paused=false;state='ready';speed=0;pos=0;px=0;dirt=0;air=false;airH=0;clearObs();showTrack();$('go').textContent='Partenza';choices(true);$('opts').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
+// ---------- players ----------
+// Alone: laps one after another, as always. More players (2-4, each with a name) take turns on the same device,
+// one lap each with the track, car and setting chosen in the menu and the same surprise obstacles; lowest time wins.
+// race = {pl:[{name,t}], cur: whose turn, obs: obstacle plan} while players are racing, else null
+let multi=false,nPl=2,race=null;const names=['','','',''],nameIns=[...document.querySelectorAll('.nm input')];
+try{multi=localStorage.getItem('sterrato-multi')==='1';const n=parseInt(localStorage.getItem('sterrato-nplayers'),10);if(n>=2&&n<=4)nPl=n;
+  const s=JSON.parse(localStorage.getItem('sterrato-names')||'[]');if(Array.isArray(s))s.slice(0,4).forEach((v,i)=>names[i]=String(v||'').slice(0,12))}catch(e){}
+function savePl(){try{localStorage.setItem('sterrato-multi',multi?'1':'0');localStorage.setItem('sterrato-nplayers',nPl);localStorage.setItem('sterrato-names',JSON.stringify(names))}catch(e){}}
+function showPlayers(){document.querySelectorAll('[data-pm]').forEach(b=>b.setAttribute('aria-checked',(b.dataset.pm==='multi')===multi));
+  document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-checked',+b.dataset.n===nPl));
+  $('multi').hidden=!multi;$('nhint').hidden=true;nameIns.forEach((el,i)=>{el.closest('.nm').hidden=i>=nPl;el.value=names[i];el.classList.remove('err')})}
+document.querySelectorAll('[data-pm]').forEach(b=>b.addEventListener('click',()=>{multi=b.dataset.pm==='multi';savePl();showPlayers()}));
+document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>{nPl=+b.dataset.n;savePl();showPlayers()}));
+nameIns.forEach((el,i)=>el.addEventListener('input',()=>{names[i]=el.value;el.classList.remove('err');savePl()}));
+showPlayers();
+// A new race with the names typed in the menu (null, with the empty ones marked, if a name is missing), or a rematch of prev
+function newRace(prev){if(prev)return{pl:prev.pl.map(p=>({name:p.name,t:null})),cur:0,obs:null};
+  let bad=null;const pl=[];for(let i=0;i<nPl;i++){const n=names[i].trim();if(!n){nameIns[i].classList.add('err');bad=bad||nameIns[i]}pl.push({name:n,t:null})}
+  if(bad){$('nhint').hidden=false;bad.focus();return null}
+  savePl();return{pl,cur:0,obs:null}}
+// times in the ranking to the hundredth
+const fmtR=t=>{const c=Math.round(t*100);return Math.floor(c/6000)+':'+(c%6000/100).toFixed(2).padStart(5,'0')};
+function hudWho(){$('lapRow').hidden=!!race;$('who').hidden=!race;$('who').textContent=race&&race.pl[race.cur]?race.pl[race.cur].name:''}
+// Start a lap from the line: the solo run, or the turn of the player whose turn it is
+function startTurn(){for(const k in key)key[k]=false;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));
+  dirt=0;pos=0;px=0;speed=0;slide=0;shake=0;tilt=0;air=false;airH=0;inWater=false;inMud=false;dust.length=0;lapT=0;lap=1;state='count';cdT=3;
+  if(!race)spawnObs();else if(race.obs)placeObs(race.obs);else{spawnObs();race.obs=obsPlan()}
+  hudWho();$('board').hidden=true;const t=$('turn');t.hidden=!race;if(race)t.textContent='Tocca a '+race.pl[race.cur].name}
+// The ranking: players who have run by time (ties share the place), then those still waiting
+function showBoard(){const ol=$('board'),ran=race.pl.filter(p=>p.t!=null).sort((a,b)=>a.t-b.t);let place=0;ol.textContent='';
+  const row=(pl,nm,tm,cls)=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('span'),c=document.createElement('span');
+    a.textContent=pl;b.textContent=nm;b.className='nmb';c.append(...tm);if(cls)li.className=cls;li.append(a,b,c);ol.append(li)};
+  ran.forEach((p,i)=>{if(!i||p.t>ran[i-1].t)place=i+1;const tm=[fmtR(p.t)];
+    if(p.t>ran[0].t){const g=document.createElement('small');g.textContent='+'+(p.t-ran[0].t).toFixed(2);tm.push(g)}
+    row(place+'°',p.name,tm,place===1?'win':'')});
+  for(const p of race.pl)if(p.t==null)row('',p.name,['in attesa'],'wait');
+  ol.hidden=false}
+// End of a player's lap: the time goes on the board; then the next player, or the winner
+function endTurn(t,rec){const p=race.pl[race.cur];p.t=t;race.cur++;state='ready';
+  const done=race.cur>=race.pl.length,next=race.pl[race.cur],m=$('msg'),b=document.createElement('b');m.textContent='';
+  if(done){const top=Math.min(...race.pl.map(q=>q.t)),win=race.pl.filter(q=>q.t===top).map(q=>q.name);
+    b.textContent=win.length>1?'Pari merito: '+win.join(' e ')+'!':'Vince '+win[0]+'!';m.append(b)}
+  else{b.textContent=fmtR(t);m.append(p.name+': ',b,'. Ora tocca a '+next.name+'.')}
+  if(rec)m.append(' Nuovo record del percorso!');
+  showBoard();$('go').textContent=done?'Rivincita':'Tocca a '+next.name;choices(false);$('opts').hidden=!canTilt;$('menu').hidden=false;$('ov').hidden=false}
+const choices=on=>{for(const id of['players','tracks','modes','vehs'])$(id).hidden=!on};
+function menu(){paused=false;state='ready';race=null;speed=0;pos=0;px=0;dirt=0;air=false;airH=0;clearObs();showTrack();showPlayers();hudWho();
+  $('board').hidden=true;$('turn').hidden=true;$('go').textContent='Partenza';choices(true);$('opts').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
 $('menu').addEventListener('click',menu);
-$('go').addEventListener('click',()=>{startAudio();askTilt();$('ov').hidden=true;if(paused){paused=false;return}
-  dirt=0;pos=0;px=0;speed=0;air=false;airH=0;lapT=0;lap=1;state='count';cdT=3;spawnObs()});
-function togglePause(){if(state!=='run'&&!paused)return;paused=!paused;$('ov').hidden=!paused;$('msg').textContent='Pausa. Tocca per riprendere.';$('go').textContent='Riprendi';choices(false);$('opts').hidden=!canTilt;$('menu').hidden=false}
+$('go').addEventListener('click',()=>{startAudio();askTilt();if(paused){$('ov').hidden=true;paused=false;return}
+  if(race&&race.cur>=race.pl.length)race=newRace(race);// rematch, same players
+  else if(!race&&multi&&!(race=newRace()))return;// a name is missing
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();// closes the on-screen keyboard
+  $('ov').hidden=true;startTurn()});
+function togglePause(){if(state!=='run'&&!paused)return;paused=!paused;$('ov').hidden=!paused;$('msg').textContent='Pausa. Tocca per riprendere.';$('go').textContent='Riprendi';choices(false);$('board').hidden=true;$('opts').hidden=!canTilt;$('menu').hidden=false}
 $('pz').addEventListener('click',togglePause);
 // Restart from scratch. The service worker serves files cache-first, so a plain reload would show the
 // cached copy: when the network answers (checked with reg.update(), which bypasses the worker) drop the
@@ -706,7 +833,7 @@ $('pz').addEventListener('click',togglePause);
 // browsers never show it and answer Cancel); a second tap within 3 s restarts.
 let rstArm=0;
 function disarm(){clearTimeout(rstArm);rstArm=0;const b=$('rst');b.textContent='↻';b.classList.remove('arm')}
-async function restart(){if(state!=='ready'&&!rstArm){const b=$('rst');b.textContent='Sicuro?';b.classList.add('arm');rstArm=setTimeout(disarm,3000);return}
+async function restart(){if((state!=='ready'||race)&&!rstArm){const b=$('rst');b.textContent='Sicuro?';b.classList.add('arm');rstArm=setTimeout(disarm,3000);return}
   disarm();$('rst').disabled=true;
   try{const sw=navigator.serviceWorker,regs=sw?await sw.getRegistrations():[];
     if(regs.length){await Promise.race([regs[0].update(),new Promise((_,no)=>setTimeout(no,4000))]);

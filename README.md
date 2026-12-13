@@ -9,6 +9,12 @@ Ci sono due percorsi, ognuno giocabile di giorno, di notte o sulla neve:
 
 Nel menù iniziale si scelgono percorso, ambientazione (giorno, notte, neve) e veicolo. Il record è salvato separatamente per ogni percorso e ambientazione.
 
+I veicoli sono tre:
+
+- **Rally**: la più veloce su strada, ma soffre erba, neve, fango e guado.
+- **Jeep**: più lenta su strada, ma passa senza problemi fuori strada, nel fango e nell'acqua; motore profondo e borbottante.
+- **Pickup**: grigio, con il roll bar; una via di mezzo tra le due, sia nella guida sia nel rumore del motore.
+
 ## Da soli o in più giocatori
 
 In cima al menù si sceglie la modalità:

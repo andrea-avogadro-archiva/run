@@ -100,7 +100,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 .sw.snow{background:radial-gradient(3px 3px at 18% 22%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 42% 48%,#fff 99%,#0000),radial-gradient(3px 3px at 70% 18%,#fff 99%,#0000),radial-gradient(2px 2px at 85% 52%,#fff 99%,#0000),radial-gradient(2.5px 2.5px at 30% 85%,#c9d6e2 99%,#0000),radial-gradient(2.5px 2.5px at 76% 88%,#c9d6e2 99%,#0000),linear-gradient(#8fa6bb,#dce5ec 70%,#f4f7fa 70%)}
 .sw.snow i{display:none}
 .menu{display:block;margin:14px auto 0;font:inherit;font-size:16px;color:#fff;background:none;border:2px solid rgba(255,255,255,.5);border-radius:12px;padding:10px 20px;min-height:44px;cursor:pointer}
-.vehs{display:flex;gap:12px;justify-content:center;margin:0 0 20px}
+.vehs{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:0 0 20px}
 .vb{font:inherit;font-size:17px;color:#fff;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.3);border-radius:14px;padding:6px 18px 6px 8px;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer}
 .vb canvas{width:64px;height:42px}
 .vb[aria-checked=true]{border-color:#ffcf4a;background:rgba(0,0,0,.55)}
@@ -142,7 +142,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.15</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v15) -->
+    <h1>ALE RALLY<span class="ver">v.16</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v16) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
@@ -176,6 +176,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
     <div class="vehs" id="vehs" role="radiogroup" aria-label="Veicolo">
       <button class="vb" data-v="rally" role="radio"><canvas width="128" height="84"></canvas>Rally</button>
       <button class="vb" data-v="jeep" role="radio"><canvas width="128" height="84"></canvas>Jeep</button>
+      <button class="vb" data-v="pickup" role="radio"><canvas width="128" height="84"></canvas>Pickup</button>
     </div>
     <div class="opts" id="opts" hidden>
       <button class="opt" id="tiltB" aria-pressed="false">Sterzo: frecce</button>
@@ -588,6 +589,25 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
   const sx=x0+cw*.5,sy=by-chh*.58,r=cw*.13;circ(ctx,sx,sy,r,'#141414');circ(ctx,sx,sy,r*.8,'#262626');circ(ctx,sx,sy,r*.52,'#8d8f86');circ(ctx,sx,sy,r*.2,'#5d5f58');
   plate(x0+cw*.38,by-chh*.36,cw,chh);
   R(-.02,.23,1.04,.1,.02,'#1f1f1f');R(.45,.14,.1,.06,.01,'#555');R(.16,.15,.07,.05,.02,'#555')}
+// Pickup: grey, the cab with its rear window seen over the load bed's tailgate, a black roll bar with two
+// lamps standing in the bed behind the cab, tall tail lights at the corners of the bed
+function pickupBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
+  for(const x of[-.03,.81]){R(x,.4,.22,.4,.04,'#151515');for(let k=0;k<4;k++)R(x+.01,.36-k*.085,.2,.03,.01,'#272727')}
+  const cb=ctx.createLinearGradient(0,by-chh*1.12,0,by-chh*.62);cb.addColorStop(0,'#a4aaaf');cb.addColorStop(1,'#73797e');
+  ctx.fillStyle=cb;ctx.beginPath();ctx.moveTo(x0+cw*.11,by-chh*.62);ctx.lineTo(x0+cw*.17,by-chh*1.1);ctx.lineTo(x0+cw*.83,by-chh*1.1);ctx.lineTo(x0+cw*.89,by-chh*.62);ctx.fill();
+  R(.17,1.13,.66,.05,.02,'#5f656a');R(.43,1.09,.14,.03,.01,brake?'#ff4a35':'#8e0f0b');// roof and third brake light
+  const gl=ctx.createLinearGradient(0,by-chh*1.03,0,by-chh*.76);gl.addColorStop(0,'#a9c6d4');gl.addColorStop(1,'#2a4250');
+  ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x0+cw*.22,by-chh*.76);ctx.lineTo(x0+cw*.25,by-chh*1.03);ctx.lineTo(x0+cw*.75,by-chh*1.03);ctx.lineTo(x0+cw*.78,by-chh*.76);ctx.fill();
+  // roll bar: two posts from the bed sides, a top bar, a diagonal brace and two lamps on top
+  const T='#1c1e20';R(.06,1.24,.05,.58,.02,T);R(.89,1.24,.05,.58,.02,T);R(.06,1.26,.88,.07,.03,T);
+  ctx.strokeStyle=T;ctx.lineWidth=cw*.03;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0+cw*.1,by-chh*1.2);ctx.lineTo(x0+cw*.88,by-chh*.72);ctx.stroke();
+  for(const lx of[.27,.6]){R(lx,1.33,.13,.09,.025,'#2b2d30');R(lx+.015,1.315,.1,.055,.02,'#f4ecc8')}
+  const bd=ctx.createLinearGradient(0,by-chh*.7,0,by-chh*.2);bd.addColorStop(0,'#acb2b7');bd.addColorStop(1,'#6b7176');
+  R(0,.7,1,.5,.035,bd);R(.01,.7,.98,.05,.02,'#c3c8cc');R(.1,.6,.8,.3,.02,'rgba(0,0,0,.08)');R(.44,.58,.12,.035,.01,'#3a3d40');
+  for(const lx of[.015,.905]){if(brake){ctx.globalAlpha=.45;circ(ctx,x0+cw*(lx+.04),by-chh*.52,cw*.1,'#ff3b2a');ctx.globalAlpha=1}
+    R(lx,.66,.08,.17,.015,brake?'#ff4a35':'#8e0f0b');R(lx,.47,.08,.05,.01,'#ffb02e')}
+  plate(x0+cw*.38,by-chh*.36,cw,chh);
+  R(-.02,.22,1.04,.1,.02,'#2a2c2e');R(.4,.15,.2,.04,.01,'#4a4d50')}
 // drive: top = top speed and acc = acceleration (x the base values); steer = steering strength;
 // offLim/offDec = off the road (grass, deep snow) it slows down only above offLim x the base limit, and offDec x as hard;
 // water = top speed in the ford (fraction of MAX) before the water brakes it; mud = same in the mud;
@@ -597,7 +617,9 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
 const VEH={
   rally:{name:'Rally',body:rallyBody,tl:[[.14,.45],[.86,.45]],drive:{top:1,acc:1,steer:1,offLim:1,offDec:1,water:.38,mud:.5,mudGrip:.55,slide:1},eng:{pitch:1,cut:500,cutSp:0,sub:0,lope:0,vol:1}},
   // jeep: slower on the road, but shrugs off grass, snow, mud and the ford
-  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}}};
+  jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}},
+  // pickup: halfway between the two, in handling and in sound (a lower, rounder note than the rally car, a light burble)
+  pickup:{name:'Pickup',body:pickupBody,tl:[[.055,.57],[.945,.57]],drive:{top:.93,acc:.9,steer:.95,offLim:1.7,offDec:.72,water:.5,mud:.62,mudGrip:.7,slide:.67},eng:{pitch:.84,cut:400,cutSp:125,sub:.28,lope:.2,vol:1.17}}};
 let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
 function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0&&!air?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),

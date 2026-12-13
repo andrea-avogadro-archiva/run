@@ -1,6 +1,13 @@
 # Ale Rally
 
-Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango, un guado da attraversare e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro. Si può installare sulla schermata Home come un'app e funziona anche offline.
+Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro. Si può installare sulla schermata Home come un'app e funziona anche offline.
+
+Ci sono due percorsi, ognuno giocabile di giorno, di notte o sulla neve:
+
+- **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
+- **Salti**: tre rampe da cui si salta (più si va veloci, più si vola lontano), un ponte di legno (prima ci si passa sotto, più avanti ci si passa sopra), curve strette e una lunga curva parabolica sopraelevata, con i cordoli bianchi e rossi, da fare a tutto gas.
+
+Nel menù iniziale si scelgono percorso, ambientazione (giorno, notte, neve) e veicolo. Il record è salvato separatamente per ogni percorso e ambientazione.
 
 ## Contenuto del repository
 

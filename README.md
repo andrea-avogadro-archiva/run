@@ -1,11 +1,12 @@
 # Ale Rally
 
-Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro: se li prendi in pieno senti il botto e la macchina si ferma. Si può installare sulla schermata Home come un'app e funziona anche offline.
+Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro: se li prendi in pieno senti il botto, diverso per ogni materiale (il fieno attutisce, i bidoni rimbombano, le gomme rimbalzano), e la macchina si ferma. Anche uscendo di strada si può sbattere contro alberi e rocce, ognuno con il suo rumore. Si può installare sulla schermata Home come un'app e funziona anche offline.
 
-Ci sono due percorsi, ognuno giocabile di giorno, di notte o sulla neve:
+Ci sono tre percorsi, ognuno giocabile di giorno, di notte o sulla neve:
 
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
 - **Salti**: tre rampe da cui si salta (più si va veloci, più si vola lontano), un ponte di legno (prima ci si passa sotto, più avanti ci si passa sopra), curve strette e una lunga curva parabolica sopraelevata, con i cordoli bianchi e rossi, da fare a tutto gas.
+- **Montagna**: una salita ripida a tornanti strettissimi fino al passo, con la parete di roccia da un lato e dall'altro il guardrail sopra lo strapiombo, da cui si vede la valle con i campi, il fiume e il paese. In cima la strada corre sulla cresta, con la valle da tutti e due i lati e le cime innevate che si abbassano all'orizzonte; poi una discesa veloce con dossi su cui si fanno piccoli salti. Qui gli ostacoli a sorpresa sono rocce cadute sulla strada.
 
 Nel menù iniziale si scelgono percorso, ambientazione (giorno, notte, neve) e veicolo. Il record è salvato separatamente per ogni percorso e ambientazione.
 

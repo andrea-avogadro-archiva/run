@@ -177,6 +177,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
     <div class="vehs" id="tracks" role="radiogroup" aria-label="Percorso">
       <button class="vb" data-t="bosco" role="radio"><canvas width="128" height="84"></canvas>Bosco</button>
       <button class="vb" data-t="salti" role="radio"><canvas width="128" height="84"></canvas>Salti</button>
+      <button class="vb" data-t="montagna" role="radio"><canvas width="128" height="84"></canvas>Montagna</button>
     </div>
     <div class="modes" id="modes" role="radiogroup" aria-label="Ambientazione">
       <button class="mode" data-m="giorno" role="radio"><span class="sw day"><i></i></span>Giorno</button>
@@ -215,6 +216,9 @@ const LIGHT={road:'#c79d66',grass:'#6c9c3e',edge:'#8f7443',track:'#a9824f',mid:'
 const DARK={road:'#bd935e',grass:'#618f37',edge:'#846a3c',track:'#a07a49',mid:'#738f3f'};
 const START={road:'#efe6cf',grass:'#6c9c3e',edge:'#8f7443',track:'#efe6cf',mid:'#efe6cf'};
 const FOG='#cfe2df';
+// mountain ground: alpine pasture higher up, then stony ground near the pass (seg.alt, see TRACKS.montagna)
+const ALPL={road:'#c2a074',grass:'#93a656',edge:'#8f7a55',track:'#a68858',mid:'#96a75c'},ALPD={road:'#b89668',grass:'#879b4c',edge:'#84704c',track:'#9c7f50',mid:'#8b9c52'};
+const STNL={road:'#bba98e',grass:'#9c977f',edge:'#857a68',track:'#a28f74',mid:'#9c977f'},STND={road:'#b2a086',grass:'#908b74',edge:'#7a705f',track:'#98866b',mid:'#908b74'};
 const WA={road:'#6aaccb',grass:'#3f86ad',edge:'#5598bd',track:'#5d9fc0',mid:'#6aaccb'},WB={road:'#77b6d3',grass:'#4a8fb5',edge:'#60a2c5',track:'#68a8c8',mid:'#77b6d3'};
 const MD=['#5a3f24','#664a2b'],MUD={road:'#8a6a40',grass:'#6b6a3a',edge:'#7a5e38',track:'#755834',mid:'#6e7a3a'};
 // Snow course: packed snow road with brown ruts, white snow banks at the edges, deep snow off the road,
@@ -226,6 +230,7 @@ const SNOWPAL=new Map([
   [WA,{road:'#7fa6bd',grass:'#9fbfd2',edge:'#c4dae6',track:'#7aa0b7',mid:'#7fa6bd'}],
   [WB,{road:'#8bb1c6',grass:'#a9c7d8',edge:'#cfe2ec',track:'#86abc0',mid:'#8bb1c6'}],
   [MUD,{road:'#b9b2a6',grass:'#e2e9ee',edge:'#eef3f6',track:'#a6998a',mid:'#c9c3b8'}]]);
+SNOWPAL.set(ALPL,SNOWPAL.get(LIGHT)).set(STNL,SNOWPAL.get(LIGHT)).set(ALPD,SNOWPAL.get(DARK)).set(STND,SNOWPAL.get(DARK));
 const SMD=['#8e8a83','#9a968e'];
 
 // ---------- seeded random ----------
@@ -262,7 +267,7 @@ SP.reed=mk(90,150,g=>{g.lineCap='round';[[20,60,4],[34,30,-3],[48,45,2],[60,25,5
 SP.ford=mk(110,210,g=>{g.fillStyle='#6b4a2c';g.fillRect(50,80,10,130);g.fillStyle='#fff';g.fillRect(12,10,86,76);g.fillStyle='#1f5fb4';g.fillRect(17,15,76,66);
   g.strokeStyle='#fff';g.lineWidth=5;g.lineCap='round';for(let r=0;r<3;r++){g.beginPath();for(let x=0;x<=56;x+=2){const y=32+r*16+Math.sin(x/56*Math.PI*2)*5;x?g.lineTo(27+x,y):g.moveTo(27+x,y)}g.stroke()}});
 SP.flag=mk(60,220,g=>{g.fillStyle='#ddd';g.fillRect(4,20,6,200);for(let r=0;r<4;r++)for(let c=0;c<5;c++){g.fillStyle=(r+c)%2?'#111':'#fff';g.fillRect(10+c*10,20+r*10,10,10)}});
-// road obstacles: hay bale, stack of tyres, oil drums (the boulder reuses the rock)
+// road obstacles: hay bale, stack of tyres, oil drums (the boulder and the fallen stones reuse the rock)
 const rrect=(g,x,y,w,h,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 SP.hay=mk(220,140,g=>{rrect(g,6,20,208,118,12,'#c9952f');rrect(g,6,20,208,96,12,'#ddb04a');rrect(g,6,20,208,22,10,'#efcd6c');
   g.strokeStyle='#b07f28';g.lineWidth=2;for(let k=0;k<70;k++){const x=14+(k*37)%192,y=48+(k*53)%80,a=Math.sin(k*2.3)*6;g.beginPath();g.moveTo(x,y);g.lineTo(x+9,y+a);g.stroke()}
@@ -274,6 +279,8 @@ function barrel(c,d){return mk(120,170,g=>{rrect(g,10,20,100,150,10,c);g.fillSty
   g.fillStyle=d;g.fillRect(10,58,100,8);g.fillRect(10,124,100,8);g.fillStyle='#f2f2f2';g.fillRect(10,82,100,22);
   g.fillStyle=d;g.beginPath();g.ellipse(60,22,50,10,0,0,7);g.fill();g.fillStyle=c;g.beginPath();g.ellipse(60,22,40,7,0,0,7);g.fill()})}
 SP.barrelR=barrel('#c63b2b','#8e2418');SP.barrelB=barrel('#2f62b0','#1d3f7a');SP.boulder=SP.rock;
+// fallen stones (mountain obstacle): the scenery rock three times, a big one in front of two smaller ones
+const pile=r=>mk(240,130,g=>{g.drawImage(r,4,40,110,71);g.drawImage(r,120,30,116,75);g.drawImage(r,40,20,160,110)});SP.stones=pile(SP.rock);
 // Snowman: obstacle on the snow course only
 SP.snowman=mk(170,260,g=>{
   for(const[y,r]of[[205,52],[128,38],[70,28]]){circ(g,85,y,r,'#d5e0ea');circ(g,85-r*.18,y-r*.16,r*.8,'#f4f8fb');circ(g,85-r*.32,y-r*.34,r*.35,'#ffffff')}
@@ -295,7 +302,23 @@ const SNOWSP={pine:snowy(SP.pine,capPine),pine2:snowy(SP.pine2,capPine),
   bush:snowy(SP.bush,g=>{[[35,52,30],[75,40,38],[115,52,30],[60,60,24],[100,62,22]].forEach(([x,y,r])=>circ(g,x,y-r*.7,r*.8,'#f6f9fb'))}),
   rock:snowy(SP.rock,g=>{g.fillStyle='#f6f9fb';g.beginPath();g.moveTo(0,0);g.lineTo(140,0);g.lineTo(140,30);for(let x=140;x>=0;x-=14)g.lineTo(x,30+Math.sin(x*.21)*6+(x>60&&x<100?10:0));g.fill()}),
   reed:snowy(SP.reed,g=>{g.fillStyle='#ffffff';g.fillRect(0,0,90,40)})};
-SNOWSP.boulder=SNOWSP.rock;
+SNOWSP.boulder=SNOWSP.rock;SNOWSP.stones=pile(SNOWSP.rock);
+// Rock wall on the uphill side of the mountain road: a tall face with layers and cracks, grass along the top.
+// One per segment, overlapping, so together they make a continuous wall; two variants alternate
+function cliff(sd){let r=sd;const R=()=>(r=(r*9301+49297)%233280)/233280,top=[];for(let x=0;x<=260;x+=26)top.push([x,18+R()*34]);
+  return mk(260,360,g=>{g.fillStyle='#857e71';g.beginPath();g.moveTo(0,360);top.forEach(([x,y])=>g.lineTo(x,y));g.lineTo(260,360);g.fill();
+    g.save();g.clip();
+    for(let k=0;k<8;k++){const y=62+k*38+R()*10,c=k%2?'#716b60':'#9a9283';g.fillStyle=c;g.beginPath();g.moveTo(0,y);
+      for(let x=0;x<=260;x+=20)g.lineTo(x,y+Math.sin(x*.04+k*1.7)*7);for(let x=260;x>=0;x-=20)g.lineTo(x,y+16+Math.sin(x*.04+k*1.7)*7+R()*3);g.fill()}
+    g.fillStyle='rgba(0,0,0,.16)';g.fillRect(190,0,70,360);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,60,360);
+    g.strokeStyle='#4f4a42';g.lineWidth=3;g.lineJoin='round';
+    for(let k=0;k<5;k++){let x=20+R()*220,y=50+R()*90;g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++){x+=R()*34-17;y+=28+R()*28;g.lineTo(x,y)}g.stroke()}
+    g.restore();
+    top.forEach(([x,y])=>{circ(g,x,y+4,13,'#56803a');circ(g,x+9,y,9,'#6a9445')})})}
+SP.cliffA=cliff(7);SP.cliffB=cliff(23);
+const capCliff=g=>{g.fillStyle='#f6f9fb';g.beginPath();g.moveTo(0,0);g.lineTo(260,0);for(let x=260;x>=0;x-=13)g.lineTo(x,62+Math.sin(x*.3)*8);g.fill();
+  g.fillStyle='rgba(246,249,251,.85)';for(let k=0;k<6;k++)g.fillRect(0,120+k*38,260,5)};
+SNOWSP.cliffA=snowy(SP.cliffA,capCliff);SNOWSP.cliffB=snowy(SP.cliffB,capCliff);
 // Bridge over the road, seen from the front: a wooden deck with railings on stone abutments, grassy embankments
 // beyond. 900 px = 6600 units: the opening is 1500 units high (above the camera) and wider than the road.
 function bridgeImg(snow){return mk(900,330,g=>{const Y=v=>330-v;// v = px up from the bottom
@@ -319,8 +342,8 @@ SP.jump=mk(110,210,g=>{g.fillStyle='#6b4a2c';g.fillRect(50,80,10,130);g.save();g
   g.save();g.translate(73,40);g.rotate(-.3);rrect(g,-16,-7,32,12,4,'#1a1a1a');circ(g,-9,6,5,'#1a1a1a');circ(g,9,6,5,'#1a1a1a');g.restore()});
 // world width in units, hit width in road half-widths (0 = no collision); pillar and bank have no picture, only a hit
 const SIZE={pine:[650,.1],pine2:[560,.09],oak:[1100,.13],rock:[330,.24],bush:[440,0],signR:[260,.07],signL:[260,.07],chevR:[520,.3],chevL:[520,.3],reed:[300,0],ford:[280,.07],flag:[180,.05],
-  hay:[400,.3],tyres:[300,.23],barrelR:[230,.17],barrelB:[230,.17],boulder:[440,.32],snowman:[300,.24],
-  bridge:[6600,0],pillar:[0,.6],bank:[0,.9],post:[60,.05],jump:[260,.07]};
+  hay:[400,.3],tyres:[300,.23],barrelR:[230,.17],barrelB:[230,.17],boulder:[440,.32],stones:[420,.3],snowman:[300,.24],
+  bridge:[6600,0],pillar:[0,.6],bank:[0,.9],post:[60,.05],jump:[260,.07],cliffA:[1500,1.3],cliffB:[1500,1.3]};
 
 // ---------- track ----------
 const segs=[],signs=[];
@@ -341,9 +364,10 @@ const BANKK=100,BANKGRIP=.8;
 function addMud(m0,ml){NOOBS.push([m0-12,m0+ml+12]);
   for(let k=0;k<=ml;k++){const e=Math.sin(k/ml*Math.PI),sg=segs[m0+k],j=Math.sin(k*1.7)*.12;sg.mud=k<ml;sg.mL=-(.15+e*.95)+j;sg.mR=.15+e*.95+Math.cos(k*1.3)*.12;if(k===0||k===ml){sg.mL=-.05;sg.mR=.05}}}
 // Ramp: the road rises by H over L segments (steeper towards the top, like a kicker), then drops straight back
-// in segment T. Driving into T launches the car with the slope of the lip (drop), see update().
-function addRamp(T,L=8,H=320){for(let k=1;k<=L;k++){const e=H*(k/L)**2;segs[T-L+k].p1.world.y+=e;segs[T-L+k-1].p2.world.y+=e}
-  for(let i=T-L;i<T;i++)segs[i].ramp=1;segs[T].drop=2*H/(L*SEG);NOOBS.push([T-35,T+110])}
+// in segment T. Driving into T launches the car with the slope of the lip (drop), see update(). A hump is the
+// same shape left as dirt road (no wooden ramp drawn), for small jumps
+function addRamp(T,L=8,H=320,hump=false){for(let k=1;k<=L;k++){const e=H*(k/L)**2;segs[T-L+k].p1.world.y+=e;segs[T-L+k-1].p2.world.y+=e}
+  if(!hump)for(let i=T-L;i<T;i++)segs[i].ramp=1;segs[T].drop=2*H/(L*SEG);NOOBS.push([T-35,T+110])}
 // Track pieces: [ease in, hold, ease out, curve, hill]. shape() marks the road (water, mud, ramps, bridge),
 // dress() adds the sprites that go with it after the common scenery. at = first segment of each piece.
 const TRACKS={
@@ -379,7 +403,35 @@ const TRACKS={
         put(T-1,'post',-1.2);put(T-1,'post',1.2);put(T-30,'jump',1.3)}
       for(let i=U-4;i<=U+6;i++)segs[i].sprites=[];
       for(let i=U;i<=U+3;i++){put(i,'bridge',0);for(const s of[-1,1]){put(i,'pillar',s*1.55);put(i,'bank',s*2.45)}}
-      for(let i=D0-3;i<=D1+3;i++)segs[i].sprites=[]}}};
+      for(let i=D0-3;i<=D1+3;i++)segs[i].sprites=[]}},
+  // Mountain: steep hairpins climbing to the pass (climbs sum to +215), a ridge road at the top with the valley on
+  // both sides, then a fast descent on long straights with humps for small jumps (-215). Obstacles: fallen rocks.
+  // On the slopes a rock wall rises on the uphill side (seg.wall) and the ground drops away on the other (seg.cliff,
+  // 2 = both sides): the valley in the background shows there, behind a guardrail. seg.alt = height from the bottom
+  // (0) to the pass (1): the trees thin out, the grass turns to pasture and stones, the far mountains sink (altV)
+  montagna:{road:[[30,40,30,0,0],[30,30,30,3,15],[20,40,20,0,28],
+    [20,25,20,-12,18],[15,30,15,0,25],[20,25,20,12,18],[15,30,15,0,25],[20,25,20,-12,18],[15,30,15,0,25],[20,25,20,12,18],// 3-9: hairpins
+    [20,40,20,0,25],[30,80,30,2,0],[30,60,30,-3,0],// 11-12: the ridge at the pass
+    [20,60,20,0,-45],[30,30,30,4,-30],[20,70,20,0,-45],[30,30,30,-5,-30],[20,60,20,0,-40],[30,30,30,3,-25],// 13-18: the descent
+    [30,40,30,0,0]],
+    obs:['boulder','boulder','stones','stones'],
+    // humps at the ends of the descent straights, where the road levels off: higher up the slope the road falls away
+    // under the car and even a low hump throws it as far as a ramp
+    humps:at=>[at[13]+90,at[15]+98,at[17]+90],
+    // [from, to, wall side]: the wall is on the inside of the next hairpin or bend; 0 = ridge, drops on both sides
+    sides:at=>[[at[2]+15,at[4],-1],[at[4],at[6],1],[at[6],at[8],-1],[at[8],at[10],1],[at[10],at[11],-1],[at[11],at[13],0],
+      [at[13],at[15],1],[at[15],at[17],-1],[at[17],at[19]-15,1]],
+    shape(at){const top=Math.max(...segs.map(s=>s.p2.world.y));
+      for(const s of segs){s.alt=Math.max(0,s.p1.world.y/top);const k=Math.floor(s.index/RUMBLE)%2;if(s.index>5&&s.alt>.45)s.color=s.alt>.8?(k?STND:STNL):(k?ALPD:ALPL)}
+      for(const[f,t,wl]of this.sides(at))for(let i=f;i<t;i++){segs[i].wall=wl;segs[i].cliff=wl?-wl:2}
+      this.humps(at).forEach(T=>addRamp(T,7,80,true))},
+    dress(at){const tree=n=>n==='pine'||n==='pine2'||n==='oak';
+      for(const s of segs){s.sprites=s.sprites.map(o=>o.n==='oak'?{...o,img:SP.pine,n:'pine',w:SIZE.pine[0],hit:SIZE.pine[1]}:o);// alpine: no oaks
+        // on the slopes only the roadside stays: past it is the drop on one side, the wall on the other
+        if(s.cliff)s.sprites=s.sprites.filter(o=>Math.abs(o.off)<=1.5);
+        const k=Math.min(1,(s.alt-.6)/.25);if(k>0)s.sprites=s.sprites.filter(o=>!(tree(o.n)||o.n==='bush')||rnd()>k);
+        if(s.wall)put(s.index,s.index%2?'cliffA':'cliffB',s.wall*(2+(s.index%3)*.07))}
+      for(const T of this.humps(at))put(T-30,'jump',1.3)}}};
 // Builds a track from scratch. The seed is reset first, so each track always gets the same scenery.
 function buildTrack(id){const T=TRACKS[id],at=[];segs.length=0;signs.length=0;NOOBS=[];seed=1234567;
   T.road.forEach(r=>{at.push(segs.length);road(...r)});LEN=segs.length*SEG;
@@ -393,11 +445,13 @@ function buildTrack(id){const T=TRACKS[id],at=[];segs.length=0;signs.length=0;NO
     if(rnd()<.12)put(i,'bush',s*(1.2+rnd()*2.5));
     if(rnd()<.05)put(i,'rock',s*(2+rnd()*3))}}
   T.dress(at)}
+let altV=0;// smoothed altitude on the mountain (0 bottom .. 1 pass), lowers the far mountains
 let track='bosco';try{track=localStorage.getItem('sterrato-track')||'bosco'}catch(e){}if(!TRACKS[track])track='bosco';
 buildTrack(track);
 
 // ---------- surprise obstacles ----------
 // 1..4 per lap (about 2.4 on average) at random spots, re-rolled every lap with Math.random (rnd() would reshuffle the scenery).
+// The mountain has its own list (TRACKS.montagna.obs: fallen rocks).
 // They start beyond the draw distance so they never pop up in view, keep clear of the NOOBS ranges (ford, mud, ramps, bridge),
 // and stay within |off| <= OBOFF so there is always room to drive around them.
 const OBS=['boulder','hay','tyres','barrelR','barrelB'],OBOFF=.65,OBGAP=100;
@@ -408,7 +462,7 @@ const putOb=(i,name,off)=>{segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name
 // The list of obstacles for one lap, [{i: segment, n: sprite name, off}], rolled before the start without placing anything
 function rollObs(){const r=Math.random(),n=r<.2?1:r<.55?2:r<.85?3:4,plan=[];
   for(let t=0;plan.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i,plan))continue;
-    const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,nm=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
+    const base=TRACKS[track].obs||OBS,list=mode==='neve'?base.concat('snowman','snowman'):base,nm=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
     plan.push({i,n:nm,off:(Math.random()*2-1)*OBOFF})}
   return plan}
 // Puts a list on the road, replacing the obstacles already there
@@ -465,13 +519,15 @@ function update(dt){
   if(off&&!air&&speed>OFFLIM*V.offLim)speed+=OFFDEC*V.offDec*dt;
   // on the bridge the railings keep the car on the deck, scraping off some speed
   if(!air&&ps.bridge&&Math.abs(px)>.97){px=Math.sign(px)*.97;if(speed>MAX*.25)speed-=MAX*.4*dt;shake=Math.max(shake,.06)}
+  // beside a drop the guardrail does the same (also after a jump)
+  if(ps.cliff)for(const sg of ps.cliff===2?[-1,1]:[ps.cliff])if(px*sg>GRX-.13){px=sg*(GRX-.13);if(speed>MAX*.25)speed-=MAX*.4*dt;shake=Math.max(shake,.06)}
   // scenery is only hit off the road; while the car keeps rubbing on it (bumpT = last contact) the bump sound plays once; road obstacles (ob) anywhere; nothing in the air. After an obstacle the car stops
   // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
   if(!air)for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
     if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5)bump(s.n);bumpT=clock}
     shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
   px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX*V.top,speed));
-  sky+=0.002*ps.curve*dt*speed/SEG;
+  sky+=0.002*ps.curve*dt*speed/SEG;altV+=((ps.alt||0)-altV)*Math.min(1,dt*1.5);
   tilt+=(st*Math.min(1,sp*2)-tilt)*Math.min(1,dt*8);
   shake=Math.max(0,shake-dt);
   if(!air&&(speed>MAX*.05&&Math.random()<(off?1:.6)*sp+.1||(inW||inMud)&&speed>MAX*.02))for(let k=0;k<(inW?3:inMud?2:1);k++)for(const s of[-1,1])dust.push({x:s*.36+(Math.random()-.5)*.1,y:0,vx:s*(.2+Math.random()*(inW?.9:.4)),vy:(.3+Math.random()*.5)*(inW?2.2:1),life:1,r:.05+Math.random()*.04,off,w:inW,m:inMud});
@@ -485,30 +541,54 @@ function update(dt){
 function ridge(base,amp,shift,col,f){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,h);const st=w/48;
   for(let X=0;X<=w+st;X+=st){const t=(X+shift)/w*6.283;const v=Math.sin(t*f[0])*.5+Math.sin(t*f[1]+1)*.3+Math.sin(t*f[2]+2)*.2;ctx.lineTo(X,base-amp*(.5+.5*v))}
   ctx.lineTo(w,h);ctx.fill()}
-function bg(){const gr=ctx.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,'#4fa3dc');gr.addColorStop(1,FOG);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+// Background ridge heights: on the mountain the far range towers over the climb and sinks below you at the pass
+function ridgeK(){if(track!=='montagna')return[1,1];const v=Math.max(0,Math.min(1,(altV-.55)/.45));return[1.8-1.3*v,1-.5*v]}
+// snow on the peaks of a ridge: the same ridge again, in white, only above a line near the top
+function caps(base,amp,shift,col,f){ctx.save();ctx.beginPath();ctx.rect(0,0,w,base-amp*.6);ctx.clip();ridge(base,amp,shift,col,f);ctx.restore()}
+// The valley far below the mountain road, seen past the drops: fields in perspective, a winding river, a lake and a
+// village. Drawn in the background under the horizon; it shows where the ground beside the road is cut away
+const VALE={day:{haze:'#bcd4d4',far:'#93b47e',near:'#5f8c40',fields:['#a7bb5e','#7fa24a',null,'#c4b66c','#6c9846',null],river:'#7db5d6',wall:'#f2efe6',roof:'#b5452e'},
+  night:{haze:'#1a2842',far:'#122019',near:'#0b1510',fields:['#16271b','#1c2c1f',null,'#21301e','#122017',null],river:'#2b3f63',wall:'#2b2b33',roof:'#1c1c22',light:'#ffd36b'},
+  snow:{haze:'#e6edf2',far:'#dde6ec',near:'#eef3f7',fields:['#f8fafc','#d6dfe7',null,'#e8eef2','#cdd8e0',null],river:'#9db5c7',wall:'#c8bfb1',roof:'#fbfcfd'}};
+function valley(P){const y0=h*.53,H=h-y0,gr=ctx.createLinearGradient(0,y0,0,h);gr.addColorStop(0,P.haze);gr.addColorStop(.3,P.far);gr.addColorStop(1,P.near);
+  ctx.fillStyle=gr;ctx.fillRect(0,y0,w,H);const sh=t=>sky*w*(.9+t*1.2);// nearer rows move a little more when the road turns
+  // seen from high above, so even the nearest fields stay small
+  for(let r=0;r<16;r++){const t0=(r/16)**1.3,t1=((r+1)/16)**1.3,ya=y0+H*t0+1,yb=y0+H*t1-1,fw=w*(.035+.07*t0),o=sh(t0);ctx.globalAlpha=.5+.4*t0;
+    for(let k=Math.floor(o/fw);k*fw-o<w;k++){const c=P.fields[((k*7+r*5)%6+6)%6];if(c){ctx.fillStyle=c;ctx.fillRect(k*fw-o+fw*.05,ya,fw*.9,yb-ya)}}}
+  ctx.globalAlpha=1;const PER=w*1.7,rx=t=>((w*.5+Math.sin(t*5+1)*w*.25-sh(t))%PER+PER)%PER-w*.35;// the river, repeating every PER
+  ctx.fillStyle=P.river;ctx.beginPath();for(let i=0;i<=24;i++){const t=i/24;ctx.lineTo(rx(t)-w*(.002+.012*t),y0+H*t)}
+  for(let i=24;i>=0;i--){const t=i/24;ctx.lineTo(rx(t)+w*(.002+.012*t),y0+H*t)}ctx.fill();
+  ctx.beginPath();ctx.ellipse(rx(0)+w*.05,y0+H*.03,w*.09,H*.025,0,0,7);ctx.fill();// the lake it comes from
+  for(const t of[.12,.16,.22,.3,.36,.45,.5]){const sz=w*(.005+.01*t),x=rx(t)+w*(.02+.05*t)*(t*10%2<1?1:-1)-sz/2,y=y0+H*t;// the village by the river
+    ctx.fillStyle=P.wall;ctx.fillRect(x,y-sz*.7,sz,sz*.7);ctx.fillStyle=P.roof;ctx.beginPath();ctx.moveTo(x-sz*.15,y-sz*.7);ctx.lineTo(x+sz/2,y-sz*1.2);ctx.lineTo(x+sz*1.15,y-sz*.7);ctx.fill();
+    if(P.light){ctx.fillStyle=P.light;ctx.fillRect(x+sz*.4,y-sz*.45,sz*.22,sz*.22)}}}
+const MTN=()=>track==='montagna';
+function bg(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,'#4fa3dc');gr.addColorStop(1,FOG);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const sx=((w*.78-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2;circ(ctx,sx,h*.14,h*.05,'#fff6d0');ctx.globalAlpha=.25;circ(ctx,sx,h*.14,h*.09,'#fff6d0');ctx.globalAlpha=1;
   ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<5;i++){const cx=((i*w*.37-sky*w*.6)%(w*1.6)+w*1.6)%(w*1.6)-w*.3,cy=h*(.08+.05*(i%3));
     [[0,0,1],[.6,.2,.8],[-.6,.25,.75],[1.1,.35,.6]].forEach(([a,b,r])=>{ctx.beginPath();ctx.ellipse(cx+a*h*.05,cy+b*h*.04,h*.05*r,h*.035*r,0,0,7);ctx.fill()})}
-  ridge(h*.5,h*.2,sky*w*.8,'#8fa9b4',[1.3,3.1,7]);ridge(h*.52,h*.11,sky*w*1.6,'#5f8a52',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#4d7a3f',[3.3,6.1,13]);
-  ctx.fillStyle=LIGHT.grass;ctx.fillRect(0,h*.53,w,h)}
+  ridge(h*.5,h*.2*RK[0],sky*w*.8,'#8fa9b4',[1.3,3.1,7]);if(MTN())caps(h*.5,h*.2*RK[0],sky*w*.8,'#f4f7f9',[1.3,3.1,7]);
+  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#5f8a52',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#4d7a3f',[3.3,6.1,13]);
+  if(MTN())valley(VALE.day);else{ctx.fillStyle=LIGHT.grass;ctx.fillRect(0,h*.53,w,h)}}
 const STARS=Array.from({length:220},()=>({x:rnd(),y:rnd()**1.6*.52,r:rnd()<.08?1.8:.6+rnd()*.9,t:rnd()*6.3}));
-function bgNight(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#030614');gr.addColorStop(.7,'#0e1a36');gr.addColorStop(1,'#1d2c4e');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+function bgNight(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#030614');gr.addColorStop(.7,'#0e1a36');gr.addColorStop(1,'#1d2c4e');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const d=Math.max(1,w/1000),sh=sky*w*.15;
   for(const st of STARS){ctx.globalAlpha=.55+.45*Math.sin(clock*2+st.t);ctx.fillStyle='#fff';const X=((st.x*w-sh)%w+w)%w;ctx.fillRect(X,st.y*h,st.r*d,st.r*d)}
   ctx.globalAlpha=1;const mx=((w*.6-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2,my=h*.13,mr=h*.045;
   ctx.globalAlpha=.18;circ(ctx,mx,my,mr*2.6,'#9fb3ff');ctx.globalAlpha=.25;circ(ctx,mx,my,mr*1.6,'#c6d2ff');ctx.globalAlpha=1;
   circ(ctx,mx,my,mr,'#eef1f8');circ(ctx,mx-mr*.3,my-mr*.2,mr*.22,'#d3d8e6');circ(ctx,mx+mr*.35,my+mr*.25,mr*.16,'#d3d8e6');circ(ctx,mx+mr*.1,my-mr*.45,mr*.1,'#d3d8e6');
-  ridge(h*.5,h*.2,sky*w*.8,'#17233d',[1.3,3.1,7]);ridge(h*.52,h*.11,sky*w*1.6,'#0f1c22',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#0b1519',[3.3,6.1,13]);
-  ctx.fillStyle='#0a120e';ctx.fillRect(0,h*.53,w,h)}
+  ridge(h*.5,h*.2*RK[0],sky*w*.8,'#17233d',[1.3,3.1,7]);if(MTN())caps(h*.5,h*.2*RK[0],sky*w*.8,'#4a5674',[1.3,3.1,7]);
+  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#0f1c22',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#0b1519',[3.3,6.1,13]);
+  if(MTN())valley(VALE.night);else{ctx.fillStyle='#0a120e';ctx.fillRect(0,h*.53,w,h)}}
 // Snow course: overcast sky, snowy mountains and hills, white ground; then flakes falling over everything
-function bgSnow(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#8fa6bb');gr.addColorStop(1,'#e6edf2');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+function bgSnow(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#8fa6bb');gr.addColorStop(1,'#e6edf2');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const sx=((w*.78-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2;ctx.globalAlpha=.35;circ(ctx,sx,h*.15,h*.06,'#fbfcfd');ctx.globalAlpha=.15;circ(ctx,sx,h*.15,h*.11,'#fbfcfd');
   ctx.globalAlpha=.8;ctx.fillStyle='#dfe6ec';for(let i=0;i<6;i++){const cx=((i*w*.31-sky*w*.6)%(w*1.6)+w*1.6)%(w*1.6)-w*.3,cy=h*(.07+.045*(i%3));
     [[0,0,1.3],[.7,.2,1],[-.7,.25,.95],[1.3,.35,.75]].forEach(([a,b,r])=>{ctx.beginPath();ctx.ellipse(cx+a*h*.06,cy+b*h*.04,h*.06*r,h*.035*r,0,0,7);ctx.fill()})}
   ctx.globalAlpha=1;
-  ridge(h*.5,h*.22,sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2,sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
-  ridge(h*.52,h*.11,sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
-  ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}
+  ridge(h*.5,h*.22*RK[0],sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2*RK[0],sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
+  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
+  if(MTN())valley(VALE.snow);else{ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}}
 const FLAKES=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75,t:Math.random()*6.3}));
 function snowfall(){const d=Math.max(1,w/900),sp=speed/MAX;ctx.fillStyle='#fff';
   for(const f of FLAKES){const Y=((f.y+clock*(.06+.1*f.z)*(1+sp*1.5))%1)*h,X=(((f.x+Math.sin(clock*.9+f.t)*.012-sky*.25*f.z)%1)+1)%1*w;
@@ -533,22 +613,37 @@ function poly(x1,y1,x2,y2,x3,y3,x4,y4,c){ctx.fillStyle=c;ctx.beginPath();ctx.mov
 let BK1=0,BK2=0;const BKOUT=1.3;
 function strip(x1,y1,w1,x2,y2,w2,a,b,c){poly(x1+w1*a,y1+.6-a*BK1,x1+w1*b,y1+.6-b*BK1,x2+w2*b,y2-b*BK2,x2+w2*a,y2-a*BK2,c)}
 // a full-width ground band between the segment's ends (a = near, b = far), tilted on banked segments
-function band(a,b,col){ctx.fillStyle=col;if(!BK1&&!BK2){ctx.fillRect(0,b.y,w,a.y-b.y);return}
+// CLF: drop side(s) of the segment being drawn (seg.cliff); the ground stops at CLX road half-widths there and the
+// background (the valley) shows beyond. CLW: its wall side (seg.wall); the ground stops just behind the wall's foot,
+// so where the wall doesn't hide it (far ahead, round the bends) the mountains behind show instead of a flat plain
+let CLF=0,CLW=0;const CLX=1.6,GRX=1.35,WLX=2.4;
+function band(a,b,col){ctx.fillStyle=col;
+  if(CLF){const L=p=>CLF<0||CLF===2?p.x-p.w*CLX:CLW<0?p.x-p.w*WLX:0,Rt=p=>CLF>0?p.x+p.w*CLX:CLW>0?p.x+p.w*WLX:w;poly(L(a),a.y+.6,Rt(a),a.y+.6,Rt(b),b.y,L(b),b.y,col);return}
+  if(!BK1&&!BK2){ctx.fillRect(0,b.y,w,a.y-b.y);return}
   const f=(X,p,B)=>p.y-Math.max(-BKOUT,Math.min(BKOUT,(X-p.x)/p.w))*B,xs=p=>[0,Math.max(0,Math.min(w,p.x-BKOUT*p.w)),Math.max(0,Math.min(w,p.x+BKOUT*p.w)),w];
   ctx.beginPath();for(const X of xs(a))ctx.lineTo(X,f(X,a,BK1)+.6);for(const X of xs(b).reverse())ctx.lineTo(X,f(X,b,BK2));ctx.fill()}
 // Bridge deck: planks, dark beams at the sides; below it (the ground band) grass or the road it crosses, far down
 const BRG={plank:['#9a7650','#8a6844'],rut:'#7a5a39',beam:'#5e4128',below:{g:'#55823a',r:'#b5905c',e:'#8f7443'}},
   BRGS={plank:['#a58b6c','#977e60'],rut:'#86705a',beam:'#6c5440',below:{g:'#dde6ec',r:'#cbc4b8',e:'#a8957c'}};
-function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve',S=(p,q,col)=>strip(a.x,a.y,a.w,b.x,b.y,b.w,p,q,col);
+function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve',S=(p,q,col)=>strip(a.x,a.y,a.w,b.x,b.y,b.w,p,q,col);CLF=s.cliff||0;CLW=s.wall||0;
   BK1=(s.bk||0)*a.scale*h/2;BK2=(segs[(s.index+1)%segs.length].bk||0)*b.scale*h/2;
   if(s.bridge){const P=snow?BRGS:BRG;band(a,b,P.below[s.below]);
     S(-1.18,-1,P.beam);S(1,1.18,P.beam);S(-1,1,P.plank[s.index%2]);S(-.62,-.42,P.rut);S(.42,.62,P.rut)}
   else if(s.ramp){const c=snow?SNOWPAL.get(s.color)||s.color:s.color,k=s.index%2;band(a,b,c.grass);
     S(-1.18,-1,k?'#f2c230':'#222');S(1,1.18,k?'#222':'#f2c230');S(-1,1,(snow?['#cfae7f','#bd9c6e']:['#c08d4c','#a97a3f'])[k]);S(-1,-.92,'#6b4a2c');S(.92,1,'#6b4a2c')}
   else drawRoad(s,a,b,snow);
+  if(CLF)for(const sg of CLF===2?[-1,1]:[CLF])S(sg*(CLX-.08),sg*CLX,snow?'#c9d3da':'#6f6658');// the crumbling edge of the drop
   if(s.shade)band(a,b,snow?'rgba(20,30,50,.22)':'rgba(0,0,0,.32)');
   if(fog<1){ctx.globalAlpha=1-fog;band(a,b,fogC);ctx.globalAlpha=1}
-  BK1=BK2=0}
+  BK1=BK2=CLF=CLW=0}
+// Guardrail along a drop (seg.cliff): a grey metal band on short posts, drawn with the sprites like the bridge railings
+function guard(s){const a=s.p1.screen,b=s.p2.screen,ra=240*a.scale*h/2,rb=240*b.scale*h/2,snow=mode==='neve';
+  ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip();ctx.globalAlpha=Math.min(1,s.fog*1.3);
+  for(const sg of s.cliff===2?[-1,1]:[s.cliff]){const xa=a.x+sg*a.w*GRX,xb=b.x+sg*b.w*GRX;
+    if(s.index%2===0){const pw=Math.max(1,a.w*.03);ctx.fillStyle='#5d6166';ctx.fillRect(xa-pw/2,a.y-ra*.9,pw,ra*.9)}
+    poly(xa,a.y-ra,xb,b.y-rb,xb,b.y-rb*.7,xa,a.y-ra*.7,'#b4babf');poly(xa,a.y-ra*.7,xb,b.y-rb*.7,xb,b.y-rb*.58,xa,a.y-ra*.58,'#7d848a');
+    if(snow)poly(xa,a.y-ra*1.08,xb,b.y-rb*1.08,xb,b.y-rb,xa,a.y-ra,'#f4f7f9')}
+  ctx.restore()}
 // Railings along the bridge deck, drawn with the sprites (far to near) so nearer ones cover farther ones
 function rails(s){const a=s.p1.screen,b=s.p2.screen,ra=420*a.scale*h/2,rb=420*b.scale*h/2,snow=mode==='neve';
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip();ctx.globalAlpha=Math.min(1,s.fog*1.3);
@@ -660,8 +755,11 @@ function render(){
   for(let n=0;n<DRAW;n++){const s=segs[(base.index+n)%segs.length],lp=s.index<base.index;s.fog=1/Math.exp((n/DRAW)**2*2.2);s.clip=maxy;
     project(s.p1,px*RW-x,py+CAMH,pos-(lp?LEN:0));project(s.p2,px*RW-x-dx,py+CAMH,pos-(lp?LEN:0));x+=dx;dx+=s.curve;
     if(s.p1.camera.z<=DEPTH||s.p2.screen.y>=s.p1.screen.y||s.p2.screen.y>=maxy)continue;
+    // on a descent the first segment in view can start above the bottom of the screen: stretch it down to the
+    // bottom, or the background (on the mountain, the valley) would show under the car
+    if(maxy===h&&s.p1.screen.y<h){const a=s.p1.screen;drawSeg({...s,mud:0,p1:{screen:{x:a.x,y:h,w:a.w,scale:a.scale}},p2:{screen:a}},s.fog)}
     drawSeg(s,s.fog);maxy=s.p1.screen.y}
-  for(let n=DRAW-1;n>0;n--){const s=segs[(base.index+n)%segs.length];if(s.p1.camera.z<=DEPTH)continue;if(s.bridge)rails(s);if(!s.sprites.length)continue;const sc=s.p1.screen.scale;
+  for(let n=DRAW-1;n>0;n--){const s=segs[(base.index+n)%segs.length];if(s.p1.camera.z<=DEPTH)continue;if(s.bridge)rails(s);if(s.cliff)guard(s);if(!s.sprites.length)continue;const sc=s.p1.screen.scale;
     for(const sp of s.sprites){const im=snow&&SNOWSP[sp.n]||sp.img;if(!im)continue;const dw=sp.w*sc*w/2,dh=dw*im.height/im.width,dX=s.p1.screen.x+sc*sp.off*RW*w/2-dw/2,
         bs=s.bk?-Math.max(-BKOUT,Math.min(BKOUT,sp.off))*s.bk*sc*h/2:0,dY=s.p1.screen.y-dh+bs;// on a banked curve: stands on the sloping ground
       if(dX>w||dX+dw<0||dw<1)continue;const cH=Math.max(0,dY+dh-s.clip-bs);if(cH>=dh)continue;
@@ -729,7 +827,7 @@ function crash(n){if(!ac||muted)return;try{
     nz('bandpass',4000,2500,1.5,.5,.12,.02,.5,.02);clicks(10,.07,2500,6000,true)}
   else if(n==='snowman'){// snowman: a soft "pouf" and a hiss of snow falling back down
     tone('sine',90,45,.2,.25);nz('lowpass',1500,250,.7,.45,.55,0,0,.008);nz('highpass',5000,5000,.7,.6,.08,.05,.7,.05)}
-  else{// boulder: a heavy deep thud, a crack of stone and gravel rattling off
+  else{// boulder or fallen stones: a heavy deep thud, a crack of stone and gravel rattling off
     body(.5);tone('sine',60,25,.5,.7);nz('lowpass',350,200,.7,.35,.6,0,0);nz('bandpass',2500,1200,2,.06,.4,0,.3);clicks(8,.15,1500,4000,true)}
   }catch(e){}}
 // Off-road hit on the scenery, different from the obstacle crash: on a tree a hollow wooden "tock" and a rustle
@@ -792,14 +890,15 @@ $('tiltB').addEventListener('click',()=>{useTilt=!useTilt;try{localStorage.setIt
 $('sensB').addEventListener('click',()=>{sens=(sens+1)%SENS.length;try{localStorage.setItem('sterrato-tiltsens',sens)}catch(e){}showTilt()});
 // The intro text follows the chosen track
 const MSGS={bosco:$('msg').innerHTML,
-  salti:"Salta dalle rampe e attraversa il ponte: prima ci passi sotto, più avanti ci passi sopra. Prendi le rampe veloce per volare lontano! Frena prima delle curve strette, ma nella curva parabolica sopraelevata puoi tenere giù il gas. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano, e occhio agli ostacoli a sorpresa.<br>Comandi: gas e freno a sinistra, frecce a destra."};
+  salti:"Salta dalle rampe e attraversa il ponte: prima ci passi sotto, più avanti ci passi sopra. Prendi le rampe veloce per volare lontano! Frena prima delle curve strette, ma nella curva parabolica sopraelevata puoi tenere giù il gas. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano, e occhio agli ostacoli a sorpresa.<br>Comandi: gas e freno a sinistra, frecce a destra.",
+  montagna:"Sali al passo lungo i tornanti, tra la parete di roccia e il guardrail sopra la valle. In cima la strada corre sulla cresta, poi giù a tutta velocità: sui dossi della discesa si fanno piccoli salti. Frena prima dei tornanti, sono strettissimi! Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano, e occhio alle rocce cadute sulla strada.<br>Comandi: gas e freno a sinistra, frecce a destra."};
 function showModes(){document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;try{localStorage.setItem('sterrato-mode',mode)}catch(e){}loadBest();showModes()}));showModes();
 // Track choice: rebuilds the road behind the menu, so the new track shows straight away
 function showTrack(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===track));$('msg').innerHTML=MSGS[track]}
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t===track)return;track=b.dataset.t;try{localStorage.setItem('sterrato-track',track)}catch(e){}
   clearObs();buildTrack(track);pos=0;px=0;air=false;airH=0;loadBest();showTrack()}));
-// Little front views: the forest road with the ford, and the jumps road with a ramp and the bridge
+// Little front views: the forest road with the ford, the mountain with its hairpins, the jumps road with a ramp and the bridge
 function drawTrackIcons(){document.querySelectorAll('[data-t]').forEach(b=>{const c=b.querySelector('canvas'),g=c.getContext('2d'),W=c.width,H=c.height,hz=H*.42,
   rx=y=>W*(.03+.33*(y-hz)/(H-hz)),R=(y0,y1,col,k=1)=>{g.fillStyle=col;g.beginPath();g.moveTo(W/2-rx(y0)*k,y0);g.lineTo(W/2+rx(y0)*k,y0);g.lineTo(W/2+rx(y1)*k,y1);g.lineTo(W/2-rx(y1)*k,y1);g.fill()};
   g.clearRect(0,0,W,H);g.save();g.beginPath();g.roundRect(0,0,W,H,10);g.clip();
@@ -807,6 +906,14 @@ function drawTrackIcons(){document.querySelectorAll('[data-t]').forEach(b=>{cons
   const tree=(x,s)=>{g.fillStyle='#4d321e';g.fillRect(x-2*s,hz-6*s,4*s,8*s);g.fillStyle='#2c5a29';g.beginPath();g.moveTo(x,hz-34*s);g.lineTo(x+11*s,hz-4*s);g.lineTo(x-11*s,hz-4*s);g.fill()};
   if(b.dataset.t==='bosco'){tree(14,1);tree(32,.8);tree(98,.85);tree(116,1.1);g.fillStyle='#5d9fc0';g.fillRect(0,H*.6,W,H*.11);
     g.strokeStyle='#e4f3fa';g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=4){const y=H*.655+Math.sin(x/7)*2;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+  else if(b.dataset.t==='montagna'){// a snowy peak with the road zigzagging up to the pass, a fallen rock on the road
+    g.fillStyle='#8a8f96';g.beginPath();g.moveTo(W*.06,hz);g.lineTo(W*.5,H*.05);g.lineTo(W*.94,hz);g.fill();
+    g.fillStyle='#6f747b';g.beginPath();g.moveTo(W*.5,H*.05);g.lineTo(W*.94,hz);g.lineTo(W*.6,hz);g.fill();
+    g.fillStyle='#f4f7f9';g.beginPath();g.moveTo(W*.5,H*.05);g.lineTo(W*.61,H*.19);g.lineTo(W*.55,H*.16);g.lineTo(W*.5,H*.21);g.lineTo(W*.45,H*.16);g.lineTo(W*.39,H*.19);g.fill();
+    g.strokeStyle='#c79d66';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(W*.5,hz);g.lineTo(W*.3,H*.36);g.lineTo(W*.66,H*.3);g.lineTo(W*.38,H*.25);g.lineTo(W*.52,H*.22);g.stroke();
+    tree(10,.8);tree(118,.8);
+    g.fillStyle='#7c7b74';g.beginPath();g.moveTo(W*.55,H*.84);g.lineTo(W*.58,H*.7);g.lineTo(W*.68,H*.67);g.lineTo(W*.73,H*.84);g.fill();
+    g.fillStyle='#a6a59c';g.beginPath();g.moveTo(W*.58,H*.7);g.lineTo(W*.68,H*.67);g.lineTo(W*.64,H*.75);g.fill()}
   else{tree(12,.9);tree(116,.9);
     g.fillStyle='#5f8f3a';g.beginPath();g.moveTo(0,hz);g.lineTo(0,H*.2);g.lineTo(W*.2,H*.2);g.lineTo(W*.3,hz);g.fill();g.beginPath();g.moveTo(W,hz);g.lineTo(W,H*.2);g.lineTo(W*.8,H*.2);g.lineTo(W*.7,hz);g.fill();
     g.fillStyle='#8d8a80';g.fillRect(W*.3,H*.28,W*.08,H*.24);g.fillRect(W*.62,H*.28,W*.08,H*.24);

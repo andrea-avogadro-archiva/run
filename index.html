@@ -150,7 +150,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.19</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v19) -->
+    <h1>ALE RALLY<span class="ver">v.20</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v20) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
@@ -402,16 +402,20 @@ buildTrack(track);
 // and stay within |off| <= OBOFF so there is always room to drive around them.
 const OBS=['boulder','hay','tyres','barrelR','barrelB'],OBOFF=.65,OBGAP=100;
 let obsAt=[];
-const obsFree=i=>!NOOBS.some(([a,b])=>i>=a&&i<=b)&&!obsAt.some(j=>Math.abs(j-i)<OBGAP);
+const obsFree=(i,plan)=>!NOOBS.some(([a,b])=>i>=a&&i<=b)&&!plan.some(o=>Math.abs(o.i-i)<OBGAP);
 function clearObs(){for(const i of obsAt)segs[i].sprites=segs[i].sprites.filter(s=>!s.ob);obsAt=[]}
 const putOb=(i,name,off)=>{segs[i].sprites.push({img:SP[name],n:name,w:SIZE[name][0],hit:SIZE[name][1],off,ob:true});obsAt.push(i)};
-function spawnObs(){clearObs();const r=Math.random(),n=r<.2?1:r<.55?2:r<.85?3:4;
-  for(let t=0;obsAt.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i))continue;
-    const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,name=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
-    putOb(i,name,(Math.random()*2-1)*OBOFF)}}
-// In a race between players everyone meets the same obstacles: the first turn rolls them, the others get the same plan
-const obsPlan=()=>obsAt.map(i=>{const s=segs[i].sprites.find(s=>s.ob);return{i,n:s.n,off:s.off}});
+// The list of obstacles for one lap, [{i: segment, n: sprite name, off}], rolled before the start without placing anything
+function rollObs(){const r=Math.random(),n=r<.2?1:r<.55?2:r<.85?3:4,plan=[];
+  for(let t=0;plan.length<n&&t<60;t++){const i=DRAW+10+Math.floor(Math.random()*(segs.length-DRAW-50));if(!obsFree(i,plan))continue;
+    const list=mode==='neve'?OBS.concat('snowman','snowman'):OBS,nm=list[Math.floor(Math.random()*list.length)];// on snow, 1 in 3 is a snowman
+    plan.push({i,n:nm,off:(Math.random()*2-1)*OBOFF})}
+  return plan}
+// Puts a list on the road, replacing the obstacles already there
 function placeObs(plan){clearObs();for(const o of plan)putOb(o.i,o.n,o.off)}
+const spawnObs=()=>placeObs(rollObs());
+// In a race between players the list is rolled once, when the race is created (rematch included), and every turn
+// places that same list: everyone meets the same obstacles in the same spots
 
 // ---------- state ----------
 let clock=0,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
@@ -795,7 +799,7 @@ showVeh();drawVehIcons();try{document.fonts.ready.then(drawVehIcons)}catch(e){}
 // ---------- players ----------
 // Alone: laps one after another, as always. More players (2-4, each with a name) take turns on the same device,
 // one lap each with the track, car and setting chosen in the menu and the same surprise obstacles; lowest time wins.
-// race = {pl:[{name,t}], cur: whose turn, obs: obstacle plan} while players are racing, else null
+// race = {pl:[{name,t}], cur: whose turn, obs: obstacle list rolled before the start} while players are racing, else null
 let multi=false,nPl=2,race=null;const names=['','','',''],nameIns=[...document.querySelectorAll('.nm input')];
 try{multi=localStorage.getItem('sterrato-multi')==='1';const n=parseInt(localStorage.getItem('sterrato-nplayers'),10);if(n>=2&&n<=4)nPl=n;
   const s=JSON.parse(localStorage.getItem('sterrato-names')||'[]');if(Array.isArray(s))s.slice(0,4).forEach((v,i)=>names[i]=String(v||'').slice(0,12))}catch(e){}
@@ -808,17 +812,17 @@ document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>
 nameIns.forEach((el,i)=>el.addEventListener('input',()=>{names[i]=el.value;el.classList.remove('err');savePl()}));
 showPlayers();
 // A new race with the names typed in the menu (null, with the empty ones marked, if a name is missing), or a rematch of prev
-function newRace(prev){if(prev)return{pl:prev.pl.map(p=>({name:p.name,t:null})),cur:0,obs:null};
+function newRace(prev){if(prev)return{pl:prev.pl.map(p=>({name:p.name,t:null})),cur:0,obs:rollObs()};
   let bad=null;const pl=[];for(let i=0;i<nPl;i++){const n=names[i].trim();if(!n){nameIns[i].classList.add('err');bad=bad||nameIns[i]}pl.push({name:n,t:null})}
   if(bad){$('nhint').hidden=false;bad.focus();return null}
-  savePl();return{pl,cur:0,obs:null}}
+  savePl();return{pl,cur:0,obs:rollObs()}}
 // times in the ranking to the hundredth
 const fmtR=t=>{const c=Math.round(t*100);return Math.floor(c/6000)+':'+(c%6000/100).toFixed(2).padStart(5,'0')};
 function hudWho(){$('lapRow').hidden=!!race;$('who').hidden=!race;$('who').textContent=race&&race.pl[race.cur]?race.pl[race.cur].name:''}
 // Start a lap from the line: the solo run, or the turn of the player whose turn it is
 function startTurn(){for(const k in key)key[k]=false;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));
   dirt=0;pos=0;px=0;speed=0;slide=0;shake=0;tilt=0;air=false;airH=0;inWater=false;inMud=false;dust.length=0;lapT=0;lap=1;state='count';cdT=3;
-  if(!race)spawnObs();else if(race.obs)placeObs(race.obs);else{spawnObs();race.obs=obsPlan()}
+  if(race)placeObs(race.obs);else spawnObs();// a race: the list rolled before the start, the same for every player
   hudWho();$('board').hidden=true;const t=$('turn');t.hidden=!race;if(race)t.textContent='Tocca a '+race.pl[race.cur].name}
 // The ranking: players who have run by time (ties share the place), then those still waiting
 function showBoard(){const ol=$('board'),ran=race.pl.filter(p=>p.t!=null).sort((a,b)=>a.t-b.t);let place=0;ol.textContent='';

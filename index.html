@@ -37,13 +37,16 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 .times{text-align:right;font-size:clamp(14px,1.8vw,19px);line-height:1.35}
 .times b{font-size:clamp(20px,3vw,30px);font-weight:400}
 .tools{display:flex;gap:8px;pointer-events:auto}
+.pen{color:#ff6a55;font-size:clamp(16px,2.2vw,22px);animation:pen 1.6s ease-out forwards}
+.pen[hidden]{display:none}
+@keyframes pen{0%{transform:scale(1.5);opacity:1}20%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 .tools button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,24,18,.55);color:#fff;font:18px system-ui;cursor:pointer}
 .tools button.arm{width:auto;padding:0 14px;background:#ffcf4a;color:#3a1f08;font:inherit;font-size:16px}
 </style>
 <div class="hud">
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
   <div class="tools"><button id="snd" aria-label="Audio">🔊</button><button id="fs" aria-label="Schermo intero">⛶</button><button id="pz" aria-label="Pausa">❚❚</button><button id="rst" aria-label="Ricomincia da capo" title="Ricomincia da capo">↻</button></div>
-  <div class="box times"><div id="who" class="whohud" hidden></div><div id="lapRow">Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div>Record <span id="best">--</span></div></div>
+  <div class="box times"><div id="who" class="whohud" hidden></div><div id="lapRow">Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div id="pen" class="pen" hidden>+3 s</div><div>Record <span id="best">--</span></div></div>
 </div>
 <div class="turn" id="turn" hidden></div>
 
@@ -147,7 +150,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.17</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v17) -->
+    <h1>ALE RALLY<span class="ver">v.18</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v18) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
@@ -711,9 +714,10 @@ for(const id in map){const el=$(id),k=map[id];
   const off=()=>{key[k]=false;el.classList.remove('on')};
   el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,off))}
 const kmap={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'g',KeyW:'g',ArrowDown:'b',KeyS:'b',Space:'b'};
-// Back on track: shown when the car is well off the road, puts it back in the middle at a standstill
-const BK=$('bk'),BKOFF=1.2;
-function backOnTrack(){if(state!=='run'||paused)return;px=0;speed=0;slide=0;tilt=0;shake=.2;air=false}
+// Back on track: shown when the car is well off the road, puts it back in the middle at a standstill; costs PEN seconds on the lap
+const BK=$('bk'),BKOFF=1.2,PEN=3;
+function backOnTrack(){if(state!=='run'||paused)return;px=0;speed=0;slide=0;tilt=0;shake=.2;air=false;lapT+=PEN;
+  const p=$('pen');p.hidden=true;void p.offsetWidth;p.hidden=false}// restart the "+3 s" animation
 BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter')$('go').click();return}// typing a player's name
   if(kmap[e.code]){key[kmap[e.code]]=true;e.preventDefault()}if(e.code==='KeyP'||e.code==='Escape')togglePause();if(e.code==='KeyR'&&Math.abs(px)>BKOFF)backOnTrack()});

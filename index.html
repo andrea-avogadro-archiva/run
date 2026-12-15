@@ -150,7 +150,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.21</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v21) -->
+    <h1>ALE RALLY<span class="ver">v.22</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v22) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
@@ -418,7 +418,7 @@ const spawnObs=()=>placeObs(rollObs());
 // places that same list: everyone meets the same obstacles in the same spots
 
 // ---------- state ----------
-let clock=0,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
+let clock=0,bumpT=-9,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
 let useTilt=false,tiltOK=false,steerT=0,steerS=0;// tilt steering: enabled, sensor alive, raw and smoothed value (-1..1)
 // Jumps: the car sticks to the road except after a ramp lip; then it flies (height cy, vertical speed vy) until it
 // lands. airH = height above the road; the camera rises CAMK of it. GRAV is gravity in units/s^2 (arcade-strong).
@@ -465,10 +465,10 @@ function update(dt){
   if(off&&!air&&speed>OFFLIM*V.offLim)speed+=OFFDEC*V.offDec*dt;
   // on the bridge the railings keep the car on the deck, scraping off some speed
   if(!air&&ps.bridge&&Math.abs(px)>.97){px=Math.sign(px)*.97;if(speed>MAX*.25)speed-=MAX*.4*dt;shake=Math.max(shake,.06)}
-  // scenery is only hit off the road; road obstacles (ob) anywhere; nothing in the air. After an obstacle the car stops
+  // scenery is only hit off the road; while the car keeps rubbing on it (bumpT = last contact) the bump sound plays once; road obstacles (ob) anywhere; nothing in the air. After an obstacle the car stops
   // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
   if(!air)for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
-    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash()}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN}
+    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5)bump(s.n);bumpT=clock}
     shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
   px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX*V.top,speed));
   sky+=0.002*ps.curve*dt*speed/SEG;
@@ -700,18 +700,43 @@ function thump(v){if(!ac||muted)return;try{const t=ac.currentTime,o=ac.createOsc
   if(noise){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),ng=ac.createGain();s.buffer=noise;f.type='lowpass';f.frequency.value=650;
     ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.12+.25*v,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+.25);
     s.connect(f);f.connect(ng);ng.connect(ac.destination);s.start(t,Math.random());s.stop(t+.3)}}catch(e){}}
-// Crash into a road obstacle: always the same sound, a bright crunch of noise, a low thud and a short metallic clang
-function crash(){if(!ac||muted)return;try{const t=ac.currentTime,D=ac.destination;
-  if(noise){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type='bandpass';f.Q.value=.9;
-    f.frequency.setValueAtTime(1800,t);f.frequency.exponentialRampToValueAtTime(400,t+.35);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.7,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.4);
-    s.connect(f);f.connect(g);g.connect(D);s.start(t,0);s.stop(t+.45)}// offset 0: the same stretch of noise every time
-  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(35,t+.25);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.32);
-  o.connect(g);g.connect(D);o.start(t);o.stop(t+.35);
-  for(const fr of[523,787]){const c=ac.createOscillator(),cg=ac.createGain();c.type='triangle';c.frequency.value=fr;
-    cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(.09,t+.004);cg.gain.exponentialRampToValueAtTime(.0001,t+.3);
-    c.connect(cg);cg.connect(D);c.start(t);c.stop(t+.32)}}catch(e){}}
+// One-shot pieces for the hit sounds. tone: a wave gliding f0 -> f1; nz: a burst of the noise through a filter
+// sweeping f0 -> f1, starting at offset off (a fixed offset gives the same burst every time). at = delay in s
+function tone(type,f0,f1,dur,vol,at=0){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;
+  o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur*.8);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+function nz(type,f0,f1,Q,dur,vol,at=0,off=Math.random(),rise=.004){if(!noise)return;const t=ac.currentTime+at,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noise;f.type=type;f.Q.value=Q;f.frequency.setValueAtTime(f0,t);if(f1!==f0)f.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t,off);s.stop(t+dur+.02)}
+// gravel or crackle: k tiny clicks spread over the next 0.3 s; fixed=true puts them in the same places every time
+function clicks(k,vol,lo,hi,fixed){for(let i=0;i<k;i++){const r=fixed?(i*.618+.13)%1:Math.random(),q=fixed?(i*.382+.71)%1:Math.random();
+  nz('bandpass',lo+(hi-lo)*q,lo+(hi-lo)*q,4,.03,vol*(1+r),.03+r*.3,fixed?i*.11:Math.random(),.002)}}
+// Crash into a road obstacle: each material has its own sound, the same every time. On the hard ones (drums, tyres,
+// boulder) it starts with the crunch of the car's body; hay and snowmen are soft and only go "whump"
+function crash(n){if(!ac||muted)return;try{
+  const body=v=>nz('bandpass',1800,400,.9,.35,v,0,0);
+  if(n==='barrelR'||n==='barrelB'){// empty oil drum: a hollow metal "bong" that rings on, then rings again as it hits the ground
+    body(.4);tone('sine',90,40,.3,.4);tone('triangle',1250,1250,.18,.08);
+    for(const[fr,v]of[[182,.16],[291,.1],[437,.07],[618,.05]]){tone('sine',fr,fr*.98,.9,v);tone('sine',fr,fr*.98,.5,v*.45,.32)}
+    nz('bandpass',2600,2600,6,.6,.05,0,.4,.01)}// the sheet metal shimmering
+  else if(n==='tyres'){// stack of tyres: a rubbery "boing" that bounces twice
+    body(.25);tone('sine',170,70,.22,.55);tone('sine',140,65,.16,.3,.17);tone('sine',120,60,.12,.15,.3);
+    nz('lowpass',600,300,.7,.15,.35,0,.2)}
+  else if(n==='hay'){// hay bale: a soft muffled "whump" and the dry crackle of straw
+    tone('sine',75,40,.25,.35);nz('lowpass',900,300,.7,.35,.5,0,0,.01);
+    nz('bandpass',4000,2500,1.5,.5,.12,.02,.5,.02);clicks(10,.07,2500,6000,true)}
+  else if(n==='snowman'){// snowman: a soft "pouf" and a hiss of snow falling back down
+    tone('sine',90,45,.2,.25);nz('lowpass',1500,250,.7,.45,.55,0,0,.008);nz('highpass',5000,5000,.7,.6,.08,.05,.7,.05)}
+  else{// boulder: a heavy deep thud, a crack of stone and gravel rattling off
+    body(.5);tone('sine',60,25,.5,.7);nz('lowpass',350,200,.7,.35,.6,0,0);nz('bandpass',2500,1200,2,.06,.4,0,.3);clicks(8,.15,1500,4000,true)}
+  }catch(e){}}
+// Off-road hit on the scenery, different from the obstacle crash: on a tree a hollow wooden "tock" and a rustle
+// of leaves, on anything else (rocks, signs, banks) a dull thud and a rattle of gravel
+function bump(n){if(!ac||muted)return;try{
+  if(n==='pine'||n==='pine2'||n==='oak'){tone('triangle',240,150,.18,.4);nz('bandpass',700,700,3,.09,.5);nz('highpass',3500,3500,.7,.7,.12,0,Math.random(),.08)}
+  else{tone('sine',75,30,.38,.6);nz('lowpass',420,420,.7,.2,.45);clicks(6,.15,1500,4000)}}catch(e){}}
 // in the air the wheels spin free: the engine revs up, more with the gas pressed
 function engine(sp){if(!ac||!osc)return;const t=ac.currentTime,E=(VEH[veh]||VEH.rally).eng,f0=E.pitch*(48+sp*170+(key.g?12:0)+(air?(key.g?45:18):0));
   osc.frequency.setTargetAtTime(f0,t,.05);sub.frequency.setTargetAtTime(f0/2,t,.05);subG.gain.setTargetAtTime(E.sub,t,.1);

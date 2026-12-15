@@ -20,7 +20,7 @@ I veicoli sono tre:
 In cima al menù si sceglie la modalità:
 
 - **Da solo**: si gira quanto si vuole, giro dopo giro, cercando di battere il record.
-- **Più giocatori**: da 2 a 4 giocatori, a turno sullo stesso tablet. Si sceglie quanti sono e ognuno scrive il proprio nome (il gioco non parte se ne manca uno). Ogni giocatore fa un giro, con lo stesso percorso, la stessa auto, la stessa ambientazione e gli stessi ostacoli a sorpresa: vengono estratti una volta prima della partenza e ogni giocatore li trova negli stessi punti (la rivincita ne estrae di nuovi, uguali per tutti). Dopo ogni giro compare la classifica e il pulsante per il turno successivo; alla fine vince chi ha fatto il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori, **Torna al menù** permette di cambiare nomi o impostazioni. I nomi restano salvati per la volta dopo.
+- **Più giocatori**: da 2 a 4 giocatori, a turno sullo stesso tablet. Si sceglie quanti sono e ognuno scrive il proprio nome (il gioco non parte se ne manca uno o se due giocatori hanno lo stesso nome; maiuscole e spazi in più non contano, quindi "Anna" e "anna" sono lo stesso nome). Ogni giocatore fa un giro, con lo stesso percorso, la stessa auto, la stessa ambientazione e gli stessi ostacoli a sorpresa: vengono estratti una volta prima della partenza e ogni giocatore li trova negli stessi punti (la rivincita ne estrae di nuovi, uguali per tutti). Dopo ogni giro compare la classifica e il pulsante per il turno successivo; alla fine vince chi ha fatto il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori, **Torna al menù** permette di cambiare nomi o impostazioni. I nomi restano salvati per la volta dopo.
 
 ## Contenuto del repository
 

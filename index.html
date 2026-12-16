@@ -151,7 +151,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 </style>
 <div class="ov" id="ov">
   <div class="card">
-    <h1>ALE RALLY<span class="ver">v.24</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v24) -->
+    <h1>ALE RALLY<span class="ver">v.25</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v25) -->
     <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
@@ -497,14 +497,35 @@ const key={l:false,r:false,g:false,b:false};
 const seg=z=>segs[Math.floor(z/SEG)%segs.length];
 const fmt=t=>t==null?'--':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 const $=id=>document.getElementById(id);
-const dust=[];
+const dust=[],sparks=[];let flash=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,PG=7;// PG: gravity for flying bits, in car widths per s²
 
 // ---------- update ----------
 // Landing after a jump; v = downward speed at touchdown. Soft drops just settle; big ones shake, thump, raise dust
 // and, from high up, cost some speed
 function land(v){if(v<1200)return;const k=Math.min(1,v/7000);shake=.12+k*.3;if(v>4500)speed*=.88;
   try{navigator.vibrate&&navigator.vibrate(Math.round(30+k*70))}catch(e){}thump(k);
-  for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({x:s*(.2+Math.random()*.3),y:0,vx:s*(.6+Math.random()*1.2),vy:.2+Math.random()*.6,life:1,r:.06+Math.random()*.05,off:Math.abs(px)>1,w:false,m:false})}}
+  for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({k:'c',x:s*(.2+Math.random()*.3),y:0,vx:s*(.6+Math.random()*1.2),vy:.2+Math.random()*.6,life:1,dec:1.1,r:.06+Math.random()*.05,off:Math.abs(px)>1,g:i%3===0})}}
+// What the rear wheels throw up, in car widths from the car's centre (x) and height above the road (y, drawn at half
+// scale for the perspective). k: 'c' a cloud that swells and drifts (dust, snow powder, a haze of mud), 'g' a bit of gravel,
+// 'm' a clod of mud flying in an arc and 's' its splat on the road, 'd' a drop of the spray, 'f' a ring of foam round the wheel
+function wheelFx(off,inW,sp){const R=Math.random,snow=mode==='neve';for(const s of[-1,1]){const x=s*.36+(R()-.5)*.1;
+  if(inW){for(let i=0;i<3;i++){const a=.15+R()*.9,v=(2.4+R()*2.6)*(.6+sp);dust.push({k:'d',x,y:.05,vx:s*Math.sin(a)*v*.5,vy:Math.cos(a)*v,life:1,dec:.8,r:.008+R()*.01})}
+    if(R()<.2)dust.push({k:'f',x:s*.36,y:0,vx:0,vy:0,life:1,dec:1.4,r:.08})}
+  else if(inMud){dust.push({k:'m',x,y:.05,vx:s*(.2+R()*1.1),vy:1.6+R()*2.2,life:1,dec:.5,r:.018+R()*.026});
+    if(R()<.5)dust.push({k:'c',x,y:0,vx:s*(.1+R()*.3),vy:.2+R()*.3,life:1,dec:1.3,r:.05+R()*.03,m:1})}
+  else{dust.push({k:'c',x,y:0,vx:s*(.15+R()*.5),vy:.25+R()*(snow?.7:.5),life:1,dec:1.4-sp*.6,r:.05+R()*.05,off,g:R()<.5});
+    if(!snow&&R()<.35*sp+.05)dust.push({k:'g',x,y:.03,vx:s*(.2+R()),vy:1+R()*1.8,life:1,dec:.9,r:.006+R()*.008,off})}}}
+// A hit: what flies off depends on what was hit (p: 1 a full crash, less for a knock off the road). Stone and metal throw
+// sparks, and on a crash bits of the car, with a quick flash; hay throws straw, a snowman lumps of snow, a tree leaves and bark.
+// In car widths from the car's centre, y up from its bottom edge (no perspective squash: they fly at the screen)
+function hitFx(n,p){const R=Math.random,tree=n==='pine'||n==='pine2'||n==='oak',
+  col=n==='hay'?['#e8c65a','#b98f2e']:n==='snowman'?['#ffffff','#dfe9f2']:tree?['#3f7a2e','#6b4a2a']:null,N=Math.round((col?26:60)*p);
+  for(let i=0;i<N;i++){const a=(R()-.5)*2.6,v=(col?1.2:2)+R()*(col?1.6:3.2);
+    sparks.push({k:col?'b':'s',x:(R()-.5)*.6,y:.5,vx:Math.sin(a)*v,vy:Math.cos(a)*v*.9+.4,life:1,dec:col?.7+R()*.4:1.2+R(),r:.01+R()*.02,c:col?col[i%2]:0,rot:R()*6,vr:(R()-.5)*14})}
+  if(!col&&p>=1)for(let i=0;i<10;i++){const a=(R()-.5)*2.2,v=1.5+R()*2;
+    sparks.push({k:'b',x:(R()-.5)*.5,y:.45,vx:Math.sin(a)*v,vy:Math.cos(a)*v+.5,life:1,dec:.6,r:.015+R()*.02,c:i%3?'#3b3b3b':'#9aa1a8',rot:R()*6,vr:(R()-.5)*16})}
+  if(!col&&!RM)flash=Math.max(flash,.3*p)}
 function update(dt){
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;$('turn').hidden=true;state='run'}else $('cd').hidden=false}
   const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp,V=(VEH[veh]||VEH.rally).drive;
@@ -537,16 +558,20 @@ function update(dt){
   // scenery is only hit off the road; while the car keeps rubbing on it (bumpT = last contact) the bump sound plays once; road obstacles (ob) anywhere; nothing in the air. After an obstacle the car stops
   // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
   if(!air)for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
-    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5)bump(s.n);bumpT=clock}
+    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n);hitFx(s.n,1)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5){bump(s.n);hitFx(s.n,.35)}bumpT=clock}
     shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
   px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX*V.top,speed));
   sky+=0.002*ps.curve*dt*speed/SEG;altV+=((ps.alt||0)-altV)*Math.min(1,dt*1.5);
   tilt+=(st*Math.min(1,sp*2)-tilt)*Math.min(1,dt*8);
   shake=Math.max(0,shake-dt);
-  if(!air&&(speed>MAX*.05&&Math.random()<(off?1:.6)*sp+.1||(inW||inMud)&&speed>MAX*.02))for(let k=0;k<(inW?3:inMud?2:1);k++)for(const s of[-1,1])dust.push({x:s*.36+(Math.random()-.5)*.1,y:0,vx:s*(.2+Math.random()*(inW?.9:.4)),vy:(.3+Math.random()*.5)*(inW?2.2:1),life:1,r:.05+Math.random()*.04,off,w:inW,m:inMud});
-  for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=dt*.25;d.life-=dt*(1.4-sp*.4)}
-  while(dust.length&&dust[0].life<=0)dust.shift();
-  if(dust.length>160)dust.splice(0,dust.length-160);
+  if(!air&&(speed>MAX*.05&&Math.random()<(off?1:.6)*sp+.1||(inW||inMud)&&speed>MAX*.02))wheelFx(off,inW,sp);
+  for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt*d.dec;
+    if(d.k==='c'){d.r+=dt*(.25+sp*.3);d.vx*=1-dt*1.5;d.vy*=1-dt*1.5}else if(d.k==='f')d.r+=dt*.25;
+    else if(d.k!=='s'){d.vy-=PG*dt;if(d.y<0)if(d.k==='m'){d.k='s';d.y=0;d.vx=0;d.vy=-sp*3;d.dec=1.5;d.life=Math.min(d.life,.6)}else d.life=0}}// a clod lands as a splat, slipping away under the car
+  for(const f of sparks){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=PG*(f.k==='s'?.8:1)*dt;f.vx*=1-dt*(f.k==='b'&&f.c==='#3f7a2e'?2:.3);f.rot+=f.vr*dt;f.life-=dt*f.dec}
+  for(const a of[dust,sparks]){let j=0;for(const d of a)if(d.life>0)a[j++]=d;a.length=j}
+  if(dust.length>240)dust.splice(0,dust.length-240);
+  flash=Math.max(0,flash-dt*2.5);
   engine(sp);
 }
 
@@ -602,10 +627,18 @@ function bgSnow(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.5
   ridge(h*.5,h*.22*RK[0],sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2*RK[0],sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
   ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
   if(MTN())valley(VALE.snow);else{ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}}
+// Flakes at different depths (z): the near ones bigger, faster and brighter. They sway, drift with the turns and, with
+// speed, stream outwards from the middle of the screen and stretch into streaks. They move only while the game runs (clock)
 const FLAKES=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75,t:Math.random()*6.3}));
-function snowfall(){const d=Math.max(1,w/900),sp=speed/MAX;ctx.fillStyle='#fff';
-  for(const f of FLAKES){const Y=((f.y+clock*(.06+.1*f.z)*(1+sp*1.5))%1)*h,X=(((f.x+Math.sin(clock*.9+f.t)*.012-sky*.25*f.z)%1)+1)%1*w;
-    ctx.globalAlpha=.45+.5*f.z;ctx.beginPath();ctx.arc(X,Y,(.8+f.z*2.4)*d,0,7);ctx.fill()}ctx.globalAlpha=1}
+let flC=0,flS=0;
+function snowfall(){const d=Math.max(1,w/900),sp=speed/MAX,dt=Math.min(.1,Math.max(0,clock-flC)),ds=Math.abs(sky-flS)<.5?sky-flS:0;flC=clock;flS=sky;
+  ctx.fillStyle=ctx.strokeStyle='#fff';ctx.lineCap='round';
+  for(const f of FLAKES){const vy=(.06+.1*f.z)*(1+sp*1.5),vx=Math.cos(clock*.9+f.t)*.011+(f.x-.5)*sp*f.z*1.4;
+    f.y+=vy*dt;f.x+=vx*dt-ds*.25*f.z;if(f.y>1){f.y-=1;f.x=Math.random()}else if(f.x<0||f.x>1){f.x=Math.random();f.y=Math.random()*.6}
+    const X=f.x*w,Y=f.y*h,r=(.8+f.z*2.4)*d;ctx.globalAlpha=.45+.5*f.z;
+    if(sp<.25){ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill()}
+    else{const k=.07*sp;ctx.lineWidth=r*2;ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-vx*w*k,Y-vy*h*k);ctx.stroke()}}
+  ctx.globalAlpha=1;ctx.lineCap='butt'}
 function buildMask(){mask.width=Math.round(w*1.3);mask.height=h;const M=mctx,cx=mask.width/2,cw=Math.min(w*.21,h*.42),chh=cw*.6,by=h*.965,y0=by-chh*.95,y1=h*.47;
   M.globalCompositeOperation='source-over';M.clearRect(0,0,mask.width,h);M.fillStyle='rgba(3,6,16,.9)';M.fillRect(0,0,mask.width,h);
   M.globalCompositeOperation='destination-out';
@@ -813,7 +846,23 @@ function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),ch
     ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=Math.max(2,cw*.012);ctx.beginPath();for(let i=0;i<=24;i++){const X=x0-cw*.05+cw*1.1*i/24,Y=by-chh*.13+Math.sin(i*1.3+clock*14)*chh*.02;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.stroke()}
   ctx.restore();
   CG={x0,cw,chh,by,brake,tl:(VEH[veh]||VEH.rally).tl};
-  const u=cw;for(const d of dust){ctx.globalAlpha=Math.max(0,d.life)*(d.w?.75:d.m?.85:d.off?.55:.35);circ(ctx,bx+d.x*u,by-chh*.1-d.y*u*.5,d.r*u*(d.w?.7:d.m?.55:1),d.w?'#e4f3fa':d.m?(snow?'#8e8a83':'#4a331d'):snow?(d.off?'#ffffff':'#f2f5f8'):d.off?'#9a8a55':'#d8bf8f')}ctx.globalAlpha=1}
+  const u=cw,y0=by-chh*.1;ctx.lineCap='round';
+  for(const d of dust){const a=Math.max(0,d.life),X=bx+d.x*u,Y=y0-d.y*u*.5,r=d.r*u;
+    if(d.k==='c'){// a cloud: two overlapping puffs, a lighter and a darker shade so they read as billowing
+      const col=d.m?(snow?'#8e8a83':'#5b4128'):snow?(d.off?'#ffffff':'#f2f5f8'):d.off?(d.g?'#a8975f':'#9a8a55'):(d.g?'#e0c99c':'#cfb07c');
+      ctx.globalAlpha=a*(d.m?.6:snow?(d.off?.55:.45):d.off?.5:.38);circ(ctx,X,Y,r,col);circ(ctx,X+r*.55*Math.sign(d.x),Y-r*.35,r*.7,col)}
+    else if(d.k==='g'){ctx.globalAlpha=a;ctx.fillStyle=d.off?'#6b5a3a':'#7a6448';ctx.fillRect(X-r,Y-r,r*2,r*2)}
+    else if(d.k==='m'||d.k==='s'){ctx.globalAlpha=Math.min(1,a*1.5);ctx.fillStyle=snow?'#6f6b65':'#3b2714';ctx.beginPath();
+      if(d.k==='s')ctx.ellipse(X,Y,r*1.8,r*.5,0,0,7);else ctx.ellipse(X,Y,r,r*.8,d.vx*.3,0,7);ctx.fill()}
+    else if(d.k==='d'){ctx.globalAlpha=a*.85;ctx.strokeStyle='#eef8fd';ctx.lineWidth=Math.max(1,r);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-d.vx*u*.04,Y+d.vy*u*.02);ctx.stroke()}
+    else{ctx.globalAlpha=a*.8;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.5,u*.008);ctx.beginPath();ctx.ellipse(X,Y+chh*.05,r*1.6,r*.4,0,0,7);ctx.stroke()}}
+  ctx.globalAlpha=1;ctx.lineCap='butt'}
+// Sparks and flying bits from a hit, and the flash: drawn last, over the night's darkness, since sparks give their own light
+function drawFx(){if(!CG||(!sparks.length&&!flash))return;const{x0,cw,by}=CG,bx=x0+cw/2;ctx.lineCap='round';
+  for(const f of sparks){const a=Math.max(0,f.life),X=bx+f.x*cw,Y=by-f.y*cw,r=f.r*cw;
+    if(f.k==='s'){ctx.globalAlpha=a;ctx.strokeStyle=a>.6?'#fff1a8':a>.3?'#ffc02e':'#ff7a1a';ctx.lineWidth=Math.max(2,r);ctx.beginPath();ctx.moveTo(X,Y);ctx.lineTo(X-f.vx*cw*.03,Y+f.vy*cw*.03);ctx.stroke()}
+    else{ctx.globalAlpha=Math.min(1,a*2);ctx.fillStyle=f.c;ctx.save();ctx.translate(X,Y);ctx.rotate(f.rot);ctx.fillRect(-r,-r*.6,r*2,r*1.2);ctx.restore()}}
+  ctx.lineCap='butt';if(flash){ctx.globalAlpha=flash;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.globalAlpha=1}
 function render(){
   const base=seg(pos),bp=(pos%SEG)/SEG,ps=seg(pos+PZ),pp=((pos+PZ)%SEG)/SEG,
     bkP=(ps.bk||0)+((segs[(ps.index+1)%segs.length].bk||0)-(ps.bk||0))*pp,// banking under the car: the camera rides at its height
@@ -841,6 +890,7 @@ function render(){
       ctx.globalAlpha=Math.min(1,s.fog*1.3);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH)}}
   ctx.globalAlpha=1;car();if(snow)snowfall();
   if(night){ctx.globalCompositeOperation='source-atop';ctx.drawImage(mask,(w-mask.width)/2+tilt*w*.05,0);ctx.globalCompositeOperation='source-over';ctx=main;ctx.drawImage(layer,0,0);nightLights()}
+  drawFx();
   const showBk=state==='run'&&!paused&&Math.abs(px)>BKOFF;if(BK.hidden===showBk)BK.hidden=!showBk;
   $('spd').textContent=Math.round(speed/MAX*160);$('tm').textContent=fmt(lapT);$('lap').textContent=lap;$('best').textContent=fmt(best)}
 
@@ -1081,7 +1131,7 @@ const fmtR=t=>{const c=Math.round(t*100);return Math.floor(c/6000)+':'+(c%6000/1
 function hudWho(){$('lapRow').hidden=!!race;$('who').hidden=!race;$('who').textContent=race&&race.pl[race.cur]?race.pl[race.cur].name:''}
 // Start a lap from the line: the solo run, or the turn of the player whose turn it is
 function startTurn(){for(const k in key)key[k]=false;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));
-  dirt=0;pos=0;px=0;speed=0;slide=0;shake=0;tilt=0;air=false;airH=0;inWater=false;inMud=false;dust.length=0;lapT=0;lap=1;state='count';cdT=3;
+  dirt=0;pos=0;px=0;speed=0;slide=0;shake=0;tilt=0;air=false;airH=0;inWater=false;inMud=false;dust.length=0;sparks.length=0;flash=0;lapT=0;lap=1;state='count';cdT=3;
   if(race)placeObs(race.obs);else spawnObs();// a race: the list rolled before the start, the same for every player
   hudWho();$('board').hidden=true;const t=$('turn');t.hidden=!race;if(race)t.textContent='Tocca a '+race.pl[race.cur].name}
 // The ranking: players who have run by time (ties share the place), then those still waiting

@@ -1,6 +1,6 @@
 # Ale Rally
 
-Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro: se li prendi in pieno senti il botto, diverso per ogni materiale (il fieno attutisce, i bidoni rimbombano, le gomme rimbalzano), e la macchina si ferma. Anche uscendo di strada si può sbattere contro alberi e rocce, ognuno con il suo rumore. Si può installare sulla schermata Home come un'app e funziona anche offline.
+Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro: se li prendi in pieno senti il botto, diverso per ogni materiale (il fieno attutisce, i bidoni rimbombano, le gomme rimbalzano), e la macchina si ferma. Anche uscendo di strada si può sbattere contro alberi e rocce, ognuno con il suo rumore. Dietro le ruote si alzano nuvole di polvere e sassolini, nel fango volano zolle che ricadono sulla strada e nel guado l'acqua schizza in alto con la schiuma attorno alle ruote; sulla neve, più si va veloci, più i fiocchi diventano strisce. Negli urti volano scintille e pezzi della macchina (di notte le scintille illuminano il buio), oppure paglia, neve o foglie, a seconda di cosa si colpisce. Si può installare sulla schermata Home come un'app e funziona anche offline.
 
 Ci sono tre percorsi, ognuno giocabile di giorno, di notte o sulla neve:
 
@@ -27,7 +27,7 @@ In cima al menù si sceglie la modalità:
 
 | File | A cosa serve |
 |---|---|
-| `index.html` | Il gioco completo (grafica, comandi, suoni) |
+| `index.html` | Il gioco completo (grafica, comandi, suoni, musica) |
 | `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
 | `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
@@ -79,4 +79,5 @@ Poi apri `http://localhost:8000`.
 - Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
 - Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.
 - Se esci di strada e finisci sull'erba compare sopra il GAS il pulsante **↩ In pista**: riporta la macchina al centro della strada, da ferma, ma aggiunge 3 secondi di penalità al tempo del giro (compare **+3 s** sotto il cronometro).
+- In alto, accanto al tachimetro: **🔊** spegne e riaccende tutti i suoni, **🎵** solo la musica di sottofondo (la scelta resta salvata). La musica parte al primo tocco, già nel menù, e durante la corsa si abbassa un po' per lasciar sentire il motore; il suono della melodia cambia con l'ambientazione (giorno, notte, neve).
 - Tastiera: frecce oppure W A S D, spazio per frenare, R per tornare in pista, P o Esc per la pausa.

@@ -6,7 +6,7 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Salti, si potrà
 
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
 - **Salti**: tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.
-- **Montagna**: tornanti in salita tra parete di roccia e strapiombo sulla valle, strada di cresta al passo, discesa veloce con dossi; ostacoli a sorpresa: rocce cadute.
+- **Montagna**: tornanti in salita tra il fianco della montagna e lo strapiombo sulla valle, strada di cresta al passo, discesa veloce con dossi; ostacoli a sorpresa: rocce cadute.
 
 ## Proposte
 
@@ -32,7 +32,7 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Salti, si potrà
   - `dress()`, che aggiunge gli oggetti a bordo strada;
   - `obs` (facoltativo), l'elenco degli ostacoli a sorpresa del percorso (la Montagna ha solo rocce).
 - La somma delle salite (ultimo numero di ogni pezzo) deve fare 0, altrimenti all'arrivo c'è uno scalino.
-- Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), parete di roccia e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
+- Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), fianco della montagna e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
 - Per mostrare il nuovo percorso nel menù servono:
   - un pulsante con la sua icona (`drawTrackIcons`);
   - un testo di presentazione (`MSGS`).

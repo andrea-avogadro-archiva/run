@@ -42,7 +42,6 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 @keyframes pen{0%{transform:scale(1.5);opacity:1}20%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 .tools button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(20,24,18,.55);color:#fff;font:18px system-ui;cursor:pointer}
 .tools button.off{opacity:.4;text-decoration:line-through}
-.tools button.arm{width:auto;padding:0 14px;background:#ffcf4a;color:#3a1f08;font:inherit;font-size:16px}
 </style>
 <div class="hud">
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
@@ -152,7 +151,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 <div class="ov" id="ov">
   <div class="card">
     <h1>ALE RALLY<span class="ver">v.25</span></h1><!-- keep the version in step with CACHE in sw.js (sterrato-v25) -->
-    <p id="msg">Guida lungo la strada sterrata tra boschi e colline. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano e nel guado devi andare piano. Occhio al fango e ai tornanti: frena prima della curva!<br>Comandi: gas e freno a sinistra, frecce a destra.</p>
+    <p id="msg" hidden></p><!-- only for pause and race results: the start menu has no intro text -->
     <ol class="board" id="board" hidden></ol>
     <div class="pl" id="players">
       <div class="plrow">
@@ -189,6 +188,7 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
       <button class="vb" data-v="rally" role="radio"><canvas width="128" height="84"></canvas>Rally</button>
       <button class="vb" data-v="jeep" role="radio"><canvas width="128" height="84"></canvas>Jeep</button>
       <button class="vb" data-v="pickup" role="radio"><canvas width="128" height="84"></canvas>Pickup</button>
+      <button class="vb" data-v="monster" role="radio"><canvas width="128" height="84"></canvas>Monster</button>
     </div>
     <div class="opts" id="opts" hidden>
       <button class="opt" id="tiltB" aria-pressed="false">Sterzo: frecce</button>
@@ -485,7 +485,7 @@ const spawnObs=()=>placeObs(rollObs());
 // places that same list: everyone meets the same obstacles in the same spots
 
 // ---------- state ----------
-let clock=0,bumpT=-9,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
+let wph=0,clock=0,bumpT=-9,inWater=false,inMud=false,dirt=0,slide=0,pos=0,px=0,speed=0,sky=0,state='ready',lapT=0,lap=1,best=null,tilt=0,shake=0,cdT=0,paused=false;
 let useTilt=false,tiltOK=false,steerT=0,steerS=0;// tilt steering: enabled, sensor alive, raw and smoothed value (-1..1)
 // Jumps: the car sticks to the road except after a ramp lip; then it flies (height cy, vertical speed vy) until it
 // lands. airH = height above the road; the camera rises CAMK of it. GRAV is gravity in units/s^2 (arcade-strong).
@@ -505,16 +505,17 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,PG=7;// PG: grav
 // and, from high up, cost some speed
 function land(v){if(v<1200)return;const k=Math.min(1,v/7000);shake=.12+k*.3;if(v>4500)speed*=.88;
   try{navigator.vibrate&&navigator.vibrate(Math.round(30+k*70))}catch(e){}thump(k);
-  for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({k:'c',x:s*(.2+Math.random()*.3),y:0,vx:s*(.6+Math.random()*1.2),vy:.2+Math.random()*.6,life:1,dec:1.1,r:.06+Math.random()*.05,off:Math.abs(px)>1,g:i%3===0})}}
+  for(let i=0;i<14;i++){const s=i%2?1:-1;dust.push({k:'c',x:s*(.2+Math.random()*.3),y:0,vx:s*(.6+Math.random()*1.2),vy:.15+Math.random()*.4,life:1,dec:1.5,r:.05+Math.random()*.04,off:Math.abs(px)>1,g:i%3===0})}}
 // What the rear wheels throw up, in car widths from the car's centre (x) and height above the road (y, drawn at half
 // scale for the perspective). k: 'c' a cloud that swells and drifts (dust, snow powder, a haze of mud), 'g' a bit of gravel,
 // 'm' a clod of mud flying in an arc and 's' its splat on the road, 'd' a drop of the spray, 'f' a ring of foam round the wheel
+// Clouds stay low, faint and short-lived so they never hide the road ahead
 function wheelFx(off,inW,sp){const R=Math.random,snow=mode==='neve';for(const s of[-1,1]){const x=s*.36+(R()-.5)*.1;
   if(inW){for(let i=0;i<3;i++){const a=.15+R()*.9,v=(2.4+R()*2.6)*(.6+sp);dust.push({k:'d',x,y:.05,vx:s*Math.sin(a)*v*.5,vy:Math.cos(a)*v,life:1,dec:.8,r:.008+R()*.01})}
     if(R()<.2)dust.push({k:'f',x:s*.36,y:0,vx:0,vy:0,life:1,dec:1.4,r:.08})}
   else if(inMud){dust.push({k:'m',x,y:.05,vx:s*(.2+R()*1.1),vy:1.6+R()*2.2,life:1,dec:.5,r:.018+R()*.026});
-    if(R()<.5)dust.push({k:'c',x,y:0,vx:s*(.1+R()*.3),vy:.2+R()*.3,life:1,dec:1.3,r:.05+R()*.03,m:1})}
-  else{dust.push({k:'c',x,y:0,vx:s*(.15+R()*.5),vy:.25+R()*(snow?.7:.5),life:1,dec:1.4-sp*.6,r:.05+R()*.05,off,g:R()<.5});
+    if(R()<.35)dust.push({k:'c',x,y:0,vx:s*(.1+R()*.3),vy:.12+R()*.2,life:1,dec:1.8,r:.04+R()*.03,m:1})}
+  else{dust.push({k:'c',x,y:0,vx:s*(.15+R()*.5),vy:.12+R()*(snow?.35:.25),life:1,dec:1.9-sp*.5,r:.04+R()*.035,off,g:R()<.5});
     if(!snow&&R()<.35*sp+.05)dust.push({k:'g',x,y:.03,vx:s*(.2+R()),vy:1+R()*1.8,life:1,dec:.9,r:.006+R()*.008,off})}}}
 // A hit: what flies off depends on what was hit (p: 1 a full crash, less for a knock off the road). Stone and metal throw
 // sparks, and on a crash bits of the car, with a quick flash; hay throws straw, a snowman lumps of snow, a tree leaves and bark.
@@ -533,6 +534,7 @@ function update(dt){
   if(pos>=LEN){pos-=LEN;if(run){const rec=best==null||lapT<best;if(rec){best=lapT;try{localStorage.setItem(bkey(),best)}catch(e){}}
     if(race)endTurn(lapT,rec);else{lap++;lapT=0;spawnObs()}}}// with more players the turn ends after one lap
   if(run)lapT+=dt;
+  wph+=dt*Math.min(18,speed/MAX*18);// the tyres' tread: lugs gone by (capped so it never strobes backwards)
   // height: on the road, or flying after driving off a ramp lip (entering its drop segment from the ramp)
   const zc=pos+PZ,cs=seg(zc),ry=cs.p1.world.y+(cs.p2.world.y-cs.p1.world.y)*(zc%SEG)/SEG,prevI=curI;curI=cs.index;
   if(air){vy-=GRAV*dt;cy+=vy*dt;if(cy<=ry){air=false;land(-vy)}}
@@ -566,7 +568,7 @@ function update(dt){
   shake=Math.max(0,shake-dt);
   if(!air&&(speed>MAX*.05&&Math.random()<(off?1:.6)*sp+.1||(inW||inMud)&&speed>MAX*.02))wheelFx(off,inW,sp);
   for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt*d.dec;
-    if(d.k==='c'){d.r+=dt*(.25+sp*.3);d.vx*=1-dt*1.5;d.vy*=1-dt*1.5}else if(d.k==='f')d.r+=dt*.25;
+    if(d.k==='c'){d.r+=dt*(.12+sp*.14);d.vx*=1-dt*1.5;d.vy*=1-dt*1.5}else if(d.k==='f')d.r+=dt*.25;
     else if(d.k!=='s'){d.vy-=PG*dt;if(d.y<0)if(d.k==='m'){d.k='s';d.y=0;d.vx=0;d.vy=-sp*3;d.dec=1.5;d.life=Math.min(d.life,.6)}else d.life=0}}// a clod lands as a splat, slipping away under the car
   for(const f of sparks){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy-=PG*(f.k==='s'?.8:1)*dt;f.vx*=1-dt*(f.k==='b'&&f.c==='#3f7a2e'?2:.3);f.rot+=f.vr*dt;f.life-=dt*f.dec}
   for(const a of[dust,sparks]){let j=0;for(const d of a)if(d.life>0)a[j++]=d;a.length=j}
@@ -716,25 +718,45 @@ function mass(i0,D,snow){const Y0=Math.round(h*.53),cw=w/MASSN,sp=1.4*w/h;let n1
       ctx.fillStyle=mix(m.mc[snow?'snow':'day'],fogC,1-m.fog);ctx.beginPath();cols(MTOP,MBOT,cw);ctx.fill()}
     n1=n0-1}}
 // Adds to the current path the columns where top < bottom, each run of them as one closed shape
-function cols(T,B,cw){for(let i=0;i<=MASSN;){if(T[i]>=B[i]){i++;continue}let j=i;while(j<MASSN&&T[j+1]<B[j+1])j++;
+// Adds to the current path the columns i0..i1 where top < bottom, each run of them as one closed shape
+function cols(T,B,cw,i0=0,i1=MASSN){for(let i=i0;i<=i1;){if(T[i]>=B[i]){i++;continue}let j=i;while(j<i1&&T[j+1]<B[j+1])j++;
   ctx.moveTo(i*cw,T[i]);for(let k=i+1;k<=j;k++)ctx.lineTo(k*cw,T[k]);for(let k=j;k>=i;k--)ctx.lineTo(k*cw,B[k]);ctx.closePath();i=j+1}}
+// What hides the mountains beside the road: for each of MASSN columns, the top of the road and ground drawn so far
+// (TOPC), updated by the near-to-far road pass, which keeps a copy for each segment with a hillside (CLIPS, by
+// distance n). A mountain is cut there and nowhere else: over the valley beyond a drop it goes down to its foot
+const TOPC=new Float32Array(MASSN+1),CLIPS=new Float32Array((DRAWM+1)*(MASSN+1));
+function clipKeep(s,n){if(s.wall)CLIPS.set(TOPC,n*(MASSN+1))}
+// The road and ground of a drawn segment (as band() draws them: beside a drop only out to CLX, or WLX on the wall side)
+function clipAdd(s){const a=s.p1.screen,b=s.p2.screen,cf=s.cliff||0,wl=s.wall||0,cw=w/MASSN,
+    L=p=>cf?(cf<0||cf===2?p.x-p.w*CLX:wl<0?p.x-p.w*WLX:0):0,R=p=>cf?(cf>0?p.x+p.w*CLX:wl>0?p.x+p.w*WLX:w):w,
+    La=L(a),Ra=R(a),Lb=L(b),Rb=R(b),i0=Math.max(0,Math.ceil(Math.min(La,Lb)/cw)),i1=Math.min(MASSN,Math.floor(Math.max(Ra,Rb)/cw));
+  for(let i=i0;i<=i1;i++){const X=i*cw,y=X>=Lb&&X<=Rb?b.y:a.y;if(y<TOPC[i])TOPC[i]=y}}
 // The mountain beside the road, behind the hillside: from the hillside's foot the slope goes on up and out at the same
-// angle to a summit (sideH), then down again as far on the other side: together the segments make a jagged ridge. Like mass(), a silhouette per band of distance
-// (MASSB), here for each column the top of the slopes and the lowest foot under them; drawn with the sprites when the
-// far-to-near pass reaches the band, so a nearer mountain hides the road and scenery behind it. c = clip line (the
-// top of the road nearer than the band)
-const STOP=new Float32Array(MASSN+1),SBOT=new Float32Array(MASSN+1);
-function side(i0,n1,n0,snow){const cw=w/MASSN,kk=HRUN*w/h;STOP.fill(1e9);SBOT.fill(-1e9);let any=false,m=null;
+// angle to a summit (sideH), then down again as far on the other side: together the segments make a jagged ridge.
+// Drawn with the sprites, one band of distance (MASSB) at a time when the far-to-near pass reaches it, so a nearer
+// mountain hides the road and scenery behind it, in one colour per band. Each segment's slopes are cut by the road and
+// ground in front of it (CLIPS), column by column. The segments of a band are gathered far to near into one shape,
+// for each column the span from the highest top to the lowest bottom; when a nearer segment's span doesn't touch the
+// one gathered so far in some column (the road between them shows there), what is gathered is drawn first
+const STOP=new Float32Array(MASSN+1),SBOT=new Float32Array(MASSN+1),TT=new Float32Array(MASSN+1),TB=new Float32Array(MASSN+1);
+function side(i0,n1,n0,snow){const cw=w/MASSN,kk=HRUN*w/h,Y0=Math.round(h*.53);let m=null,has=false;STOP.fill(1e9);SBOT.fill(-1e9);
+  const flush=()=>{if(!has)return;ctx.beginPath();cols(STOP,SBOT,cw);ctx.fill();STOP.fill(1e9);SBOT.fill(-1e9);has=false};
   for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],sg=s.wall,p=s.p1.screen;if(!sg||s.p1.camera.z<=DEPTH)continue;
     const xf=p.x+sg*p.w*HFOOT,yf=p.y,hp=Math.max(0,Math.min(MPEAK-s.p1.world.y,sideH(s.index)))*s.hk*p.scale*h/2,x2=xf+sg*hp*kk*2;
     if(hp<1||yf-hp>=h)continue;
-    const a=Math.max(0,Math.ceil(Math.min(xf,x2)/cw)),b=Math.min(MASSN,Math.floor(Math.max(xf,x2)/cw));
-    for(let i=a;i<=b;i++){const d=sg*(i*cw-xf)/kk,y=yf-Math.min(d,2*hp-d);if(y<STOP[i])STOP[i]=y;if(yf>SBOT[i])SBOT[i]=yf}
-    if(a<=b){any=true;m=m||s}}
-  if(!any)return;const c=segs[(i0+n0)%segs.length].clip;
-  if(!m.mc)m.mc={day:mix(m.color.grass,'#2b2a20',.14),snow:mix((SNOWPAL.get(m.color)||m.color).grass,'#2b2a20',.08)};
-  const cl=c<h;if(cl){ctx.save();ctx.beginPath();ctx.rect(0,0,w,c);ctx.clip()}
-  ctx.fillStyle=mix(m.mc[snow?'snow':'day'],fogC,1-m.fog);ctx.beginPath();cols(STOP,SBOT,cw);ctx.fill();if(cl)ctx.restore()}
+    // below its foot the mountain goes on down into the valley like the flanks under the road (mass()), so it never
+    // floats: only the road and ground in front of it cut it
+    const bot=Math.max(yf,Y0,p.y+RIDGED*p.scale*h/2),a=Math.max(0,Math.ceil(Math.min(xf,x2)/cw)),b=Math.min(MASSN,Math.floor(Math.max(xf,x2)/cw)),C=n*(MASSN+1);
+    let any=false,apart=false;
+    for(let i=a;i<=b;i++){const d=sg*(i*cw-xf)/kk;TT[i]=yf-Math.min(d,2*hp-d);TB[i]=Math.min(bot,CLIPS[C+i]);
+      if(TT[i]<TB[i]){any=true;if(STOP[i]<SBOT[i]&&(TT[i]>SBOT[i]+1||TB[i]<STOP[i]-1))apart=true}}
+    if(!any)continue;
+    if(!m){m=s;if(!m.mc)m.mc={day:mix(m.color.grass,'#2b2a20',.14),snow:mix((SNOWPAL.get(m.color)||m.color).grass,'#2b2a20',.08)};
+      ctx.fillStyle=mix(m.mc[snow?'snow':'day'],fogC,1-m.fog)}
+    if(apart)flush();
+    for(let i=a;i<=b;i++)if(TT[i]<TB[i]){if(TT[i]<STOP[i])STOP[i]=TT[i];if(TB[i]>SBOT[i])SBOT[i]=TB[i]}
+    has=true}
+  flush()}
 // One segment's slice of the hillside on its wall side (see HFOOT), clipped like the sprites; far away in one colour
 function hill(s,snow){const a=s.p1.screen,b=s.p2.screen,sg=s.wall,Ha=hillH(s.index)*s.hk,Hb=hillH(s.index+1)*(segs[(s.index+1)%segs.length].hk||s.hk),ka=a.scale*h/2,kb=b.scale*h/2;
   if(Math.min(a.y-Ha*ka,b.y-Hb*kb)>=s.clip)return;// all of it behind the nearer road
@@ -768,11 +790,21 @@ function drawRoad(s,a,b,snow){let c=s.water===2?MUD:s.water?((s.index+Math.floor
     if(s.index%5===2)poly(a.x+a.w*(s.mL*.4),a.y+.6,a.x+a.w*(s.mR*.2),a.y+.6,b.x+b.w*(nx.mR*.2),b.y,b.x+b.w*(nx.mL*.4),b.y,snow?'#aaa69e':'#7d6a52')}}
 // ---------- vehicles, seen from behind ----------
 // Each draws its body into ctx: x0 = left edge, by = ground line, cw = width, chh = height unit (y counts up from by).
-// tl = tail-light centres (fractions of cw and chh) for the glow at night. The plate always reads ALE.
+// tl = tail-light centres (fractions of cw and chh) for the glow at night; ht = height (chh units) if over 1.35.
+// The plate always reads ALE.
 function plate(x,y,cw,chh){rrect(ctx,x,y,cw*.24,chh*.13,cw*.01,'#f4f4ee');ctx.fillStyle='#1d3f8f';ctx.fillRect(x,y,cw*.03,chh*.13);
   ctx.fillStyle='#222';ctx.font=`${Math.round(chh*.1)}px 'Russo One',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ALE',x+cw*.135,y+chh*.067)}
+// A tyre's tread seen from behind: n lugs on the half of the tyre facing us, rolling upwards as the car drives
+// forward (wph counts the lugs gone by). Each is thinner and darker towards the top and bottom, where the tyre
+// curves away; at speed they blur into the rubber. x, y = top-left corner, ww, hh = size (in cw and chh, y up from
+// by); st = staggered blocks (offset, width) as on a lugged off-road tyre, else ribs across the whole tread
+function tread(x0,by,cw,chh,x,y,ww,hh,n,col,st){const f=wph-Math.floor(wph),b=Math.floor(wph),a=1-Math.min(.65,speed/MAX*.75);
+  ctx.fillStyle=col;for(let k=0;k<n;k++){const th=(k+f)/n*Math.PI,sn=Math.sin(th);if(sn<.1)continue;
+    const u=y-hh/2-hh/2*Math.cos(th),t=hh/n*.8*sn,j=(k-b)&1,lx=st?x+(j?st[0]:ww-st[0]-st[1]):x+ww*.06,lw=st?st[1]:ww*.88;
+    ctx.globalAlpha=a*(.45+.55*sn);ctx.beginPath();ctx.roundRect(x0+cw*lx,by-chh*(u+t/2),cw*lw,chh*t,cw*.01);ctx.fill()}
+  ctx.globalAlpha=1}
 function rallyBody(x0,by,cw,chh,brake){const rr=(x,y,ww,hh,r,c)=>rrect(ctx,x,y,ww,hh,r,c);
-  rr(x0+cw*.02,by-chh*.3,cw*.2,chh*.3,cw*.03,'#151515');rr(x0+cw*.78,by-chh*.3,cw*.2,chh*.3,cw*.03,'#151515');
+  for(const x of[.02,.78]){rr(x0+cw*x,by-chh*.3,cw*.2,chh*.3,cw*.03,'#151515');tread(x0,by,cw,chh,x,.3,.2,.3,5,'#2c2c2c')}
   ctx.fillStyle='#8a1712';ctx.beginPath();ctx.moveTo(x0+cw*.17,by-chh*.6);ctx.lineTo(x0+cw*.25,by-chh*.98);ctx.lineTo(x0+cw*.75,by-chh*.98);ctx.lineTo(x0+cw*.83,by-chh*.6);ctx.fill();
   const gl=ctx.createLinearGradient(0,by-chh*.95,0,by-chh*.62);gl.addColorStop(0,'#9cc4d8');gl.addColorStop(1,'#1f3442');
   ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x0+cw*.22,by-chh*.63);ctx.lineTo(x0+cw*.28,by-chh*.93);ctx.lineTo(x0+cw*.72,by-chh*.93);ctx.lineTo(x0+cw*.78,by-chh*.63);ctx.fill();
@@ -787,7 +819,7 @@ function rallyBody(x0,by,cw,chh,brake){const rr=(x,y,ww,hh,r,c)=>rrect(ctx,x,y,w
   rr(x0+cw*.18,by-chh*.17,cw*.07,chh*.06,cw*.02,'#555')}
 // Jeep: olive tub on big chunky tyres, black soft top with a clear rear window, spare wheel on the tailgate
 function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
-  for(const x of[-.04,.79]){R(x,.46,.25,.46,.05,'#141414');for(let k=0;k<5;k++)R(x+.01,.42-k*.085,.23,.03,.01,'#262626')}
+  for(const x of[-.04,.79]){R(x,.46,.25,.46,.05,'#141414');tread(x0,by,cw,chh,x,.46,.25,.46,7,'#2a2a2a')}
   ctx.fillStyle='#2e3524';ctx.beginPath();ctx.moveTo(x0+cw*.05,by-chh*.75);ctx.lineTo(x0+cw*.1,by-chh*1.17);ctx.lineTo(x0+cw*.9,by-chh*1.17);ctx.lineTo(x0+cw*.95,by-chh*.75);ctx.fill();
   R(.1,1.18,.8,.06,.02,'#3e4732');
   const gl=ctx.createLinearGradient(0,by-chh*1.08,0,by-chh*.8);gl.addColorStop(0,'#a9c6d4');gl.addColorStop(1,'#2a4250');
@@ -803,7 +835,7 @@ function jeepBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x
 // Pickup: grey, the cab with its rear window seen over the load bed's tailgate, a black roll bar with two
 // lamps standing in the bed behind the cab, tall tail lights at the corners of the bed
 function pickupBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
-  for(const x of[-.03,.81]){R(x,.4,.22,.4,.04,'#151515');for(let k=0;k<4;k++)R(x+.01,.36-k*.085,.2,.03,.01,'#272727')}
+  for(const x of[-.03,.81]){R(x,.4,.22,.4,.04,'#151515');tread(x0,by,cw,chh,x,.4,.22,.4,7,'#2b2b2b')}
   const cb=ctx.createLinearGradient(0,by-chh*1.12,0,by-chh*.62);cb.addColorStop(0,'#a4aaaf');cb.addColorStop(1,'#73797e');
   ctx.fillStyle=cb;ctx.beginPath();ctx.moveTo(x0+cw*.11,by-chh*.62);ctx.lineTo(x0+cw*.17,by-chh*1.1);ctx.lineTo(x0+cw*.83,by-chh*1.1);ctx.lineTo(x0+cw*.89,by-chh*.62);ctx.fill();
   R(.17,1.13,.66,.05,.02,'#5f656a');R(.43,1.09,.14,.03,.01,brake?'#ff4a35':'#8e0f0b');// roof and third brake light
@@ -819,6 +851,30 @@ function pickupBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw
     R(lx,.66,.08,.17,.015,brake?'#ff4a35':'#8e0f0b');R(lx,.47,.08,.05,.01,'#ffb02e')}
   plate(x0+cw*.38,by-chh*.36,cw,chh);
   R(-.02,.22,1.04,.1,.02,'#2a2c2e');R(.4,.15,.2,.04,.01,'#4a4d50')}
+// Monster truck: blue, lifted high on huge lugged tyres that stick out past the body under black flared fenders;
+// the axle with its yellow shock absorbers shows underneath, a light bar on the cab roof
+function monsterBody(x0,by,cw,chh,brake){const R=(x,y,ww,hh,r,c)=>rrect(ctx,x0+cw*x,by-chh*y,cw*ww,chh*hh,cw*r,c);// y = top edge, up from by
+  const L=(xa,ya,xb,yb,lw,c)=>{ctx.strokeStyle=c;ctx.lineWidth=cw*lw;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x0+cw*xa,by-chh*ya);ctx.lineTo(x0+cw*xb,by-chh*yb);ctx.stroke()};
+  // underneath: axle, differential, shocks from the axle up to the body
+  R(.12,.5,.76,.08,.03,'#2b2d30');circ(ctx,x0+cw*.5,by-chh*.45,cw*.085,'#3a3d41');circ(ctx,x0+cw*.5,by-chh*.45,cw*.04,'#55595e');
+  for(const[xa,xb]of[[.24,.32],[.76,.68]]){L(xa,.48,xb,.74,.05,'#f2c230');for(let k=1;k<4;k++){const f=k/4;L(xa+(xb-xa)*f-.03,.48+.26*f,xa+(xb-xa)*f+.03,.48+.26*f,.012,'#9c7a12')}}
+  // the cab with its rear window, a light bar on the roof
+  const cb=ctx.createLinearGradient(0,by-chh*1.52,0,by-chh*1.08);cb.addColorStop(0,'#3d7ef0');cb.addColorStop(1,'#1f4fb8');
+  ctx.fillStyle=cb;ctx.beginPath();ctx.moveTo(x0+cw*.16,by-chh*1.08);ctx.lineTo(x0+cw*.22,by-chh*1.51);ctx.lineTo(x0+cw*.78,by-chh*1.51);ctx.lineTo(x0+cw*.84,by-chh*1.08);ctx.fill();
+  const gl=ctx.createLinearGradient(0,by-chh*1.45,0,by-chh*1.13);gl.addColorStop(0,'#a9c6d4');gl.addColorStop(1,'#2a4250');
+  ctx.fillStyle=gl;ctx.beginPath();ctx.moveTo(x0+cw*.24,by-chh*1.13);ctx.lineTo(x0+cw*.275,by-chh*1.45);ctx.lineTo(x0+cw*.725,by-chh*1.45);ctx.lineTo(x0+cw*.76,by-chh*1.13);ctx.fill();
+  R(.26,1.58,.48,.07,.02,'#1c1e20');for(const lx of[.29,.41,.53,.65])R(lx,1.565,.06,.045,.01,'#ffd36a');
+  // the body: blue tailgate with a white stripe, tail lights, the plate, a black bumper with a tow hook
+  const bd=ctx.createLinearGradient(0,by-chh*1.12,0,by-chh*.6);bd.addColorStop(0,'#3f86f5');bd.addColorStop(1,'#1a43a3');
+  R(.1,1.12,.8,.52,.04,bd);R(.11,1.12,.78,.04,.02,'rgba(255,255,255,.3)');R(.1,.78,.8,.035,0,'rgba(255,255,255,.75)');
+  for(const lx of[.19,.72]){if(brake){ctx.globalAlpha=.45;circ(ctx,x0+cw*(lx+.045),by-chh*.97,cw*.1,'#ff3b2a');ctx.globalAlpha=1}
+    R(lx,1.07,.09,.19,.015,brake?'#ff4a35':'#8e0f0b');R(lx,.86,.09,.05,.01,'#ffb02e')}
+  plate(x0+cw*.38,by-chh*1.0,cw,chh);
+  R(.06,.66,.88,.08,.025,'#1d1f21');R(.46,.6,.08,.06,.02,'#55595e');
+  // huge tyres with chunky lugs, sticking out past the body, under flared black fenders
+  for(const x of[-.11,.83]){R(x,.92,.28,.92,.08,'#111');
+    tread(x0,by,cw,chh,x,.92,.28,.92,10,'#2e2e2e',[.025,.13]);
+    R(x+.03,.84,.025,.76,.012,'rgba(255,255,255,.07)');R(x-.02,1.0,.32,.1,.04,'#1b1b1b')}}
 // drive: top = top speed and acc = acceleration (x the base values); steer = steering strength;
 // offLim/offDec = off the road (grass, deep snow) it slows down only above offLim x the base limit, and offDec x as hard;
 // water = top speed in the ford (fraction of MAX) before the water brakes it; mud = same in the mud;
@@ -830,7 +886,10 @@ const VEH={
   // jeep: slower on the road, but shrugs off grass, snow, mud and the ford
   jeep:{name:'Jeep',body:jeepBody,tl:[[.07,.59],[.93,.59]],drive:{top:.85,acc:.8,steer:.9,offLim:2.4,offDec:.45,water:.62,mud:.75,mudGrip:.85,slide:.35},eng:{pitch:.68,cut:300,cutSp:250,sub:.55,lope:.4,vol:1.35}},
   // pickup: halfway between the two, in handling and in sound (a lower, rounder note than the rally car, a light burble)
-  pickup:{name:'Pickup',body:pickupBody,tl:[[.055,.57],[.945,.57]],drive:{top:.93,acc:.9,steer:.95,offLim:1.7,offDec:.72,water:.5,mud:.62,mudGrip:.7,slide:.67},eng:{pitch:.84,cut:400,cutSp:125,sub:.28,lope:.2,vol:1.17}}};
+  pickup:{name:'Pickup',body:pickupBody,tl:[[.055,.57],[.945,.57]],drive:{top:.93,acc:.9,steer:.95,offLim:1.7,offDec:.72,water:.5,mud:.62,mudGrip:.7,slide:.67},eng:{pitch:.84,cut:400,cutSp:125,sub:.28,lope:.2,vol:1.17}},
+  // monster truck: as fast as the pickup, but heavy and tall, so it turns worst of all; its big tyres climb over grass,
+  // snow and mud almost like the jeep's. Engine lower and darker than the jeep, with a heavier, slower burble
+  monster:{name:'Monster',body:monsterBody,tl:[[.235,.97],[.765,.97]],ht:1.66,drive:{top:.93,acc:.9,steer:.78,offLim:2.1,offDec:.5,water:.58,mud:.72,mudGrip:.8,slide:.45},eng:{pitch:.54,cut:230,cutSp:190,sub:.8,lope:.6,vol:1.5}}};
 let veh='rally';try{veh=localStorage.getItem('sterrato-veh')||'rally'}catch(e){}if(!VEH[veh])veh='rally';
 function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),chh=cw*.6,bx=w/2+tilt*cw*.06,
   off=Math.abs(px)>1,bump=(shake>0?(Math.random()-.5)*cw*.06:0)+(speed>0&&!air?(Math.random()-.5)*cw*(off?.025:.007)*sp:0),
@@ -850,7 +909,7 @@ function car(){const sp=speed/MAX,snow=mode==='neve',cw=Math.min(w*.21,h*.42),ch
   for(const d of dust){const a=Math.max(0,d.life),X=bx+d.x*u,Y=y0-d.y*u*.5,r=d.r*u;
     if(d.k==='c'){// a cloud: two overlapping puffs, a lighter and a darker shade so they read as billowing
       const col=d.m?(snow?'#8e8a83':'#5b4128'):snow?(d.off?'#ffffff':'#f2f5f8'):d.off?(d.g?'#a8975f':'#9a8a55'):(d.g?'#e0c99c':'#cfb07c');
-      ctx.globalAlpha=a*(d.m?.6:snow?(d.off?.55:.45):d.off?.5:.38);circ(ctx,X,Y,r,col);circ(ctx,X+r*.55*Math.sign(d.x),Y-r*.35,r*.7,col)}
+      ctx.globalAlpha=a*a*(d.m?.38:snow?(d.off?.32:.26):d.off?.3:.22);circ(ctx,X,Y,r,col);circ(ctx,X+r*.55*Math.sign(d.x),Y-r*.35,r*.7,col)}
     else if(d.k==='g'){ctx.globalAlpha=a;ctx.fillStyle=d.off?'#6b5a3a':'#7a6448';ctx.fillRect(X-r,Y-r,r*2,r*2)}
     else if(d.k==='m'||d.k==='s'){ctx.globalAlpha=Math.min(1,a*1.5);ctx.fillStyle=snow?'#6f6b65':'#3b2714';ctx.beginPath();
       if(d.k==='s')ctx.ellipse(X,Y,r*1.8,r*.5,0,0,7);else ctx.ellipse(X,Y,r,r*.8,d.vx*.3,0,7);ctx.fill()}
@@ -873,14 +932,15 @@ function render(){
   for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length],lp=s.index<base.index;s.fog=1/Math.exp((n/D)**2*2.2);s.far=n>=DRAW;
     project(s.p1,px*RW-x,py+CAMH,pos-(lp?LEN:0));project(s.p2,px*RW-x-dx,py+CAMH,pos-(lp?LEN:0));x+=dx;dx+=s.curve}
   if(MTN())mass(base.index,D,snow);
-  for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length];s.clip=maxy;
+  const mt=MTN();if(mt)TOPC.fill(h);
+  for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length];s.clip=maxy;if(mt)clipKeep(s,n);
     if(s.p1.camera.z<=DEPTH||s.p2.screen.y>=s.p1.screen.y||s.p2.screen.y>=maxy)continue;
     // on a descent the first segment in view can start above the bottom of the screen: stretch it down to the
     // bottom, or the background (on the mountain, the valley) would show under the car
     if(maxy===h&&s.p1.screen.y<h){const a=s.p1.screen;drawSeg({...s,mud:0,p1:{screen:{x:a.x,y:h,w:a.w,scale:a.scale}},p2:{screen:a}},s.fog)}
-    drawSeg(s,s.fog);maxy=s.p1.screen.y}
+    drawSeg(s,s.fog);if(mt)clipAdd(s);maxy=s.p1.screen.y}
   // road obstacles only show within DRAW, as on every track, so they still come into view small and far away
-  let bi=0;const mt=MTN();
+  let bi=0;
   for(let n=D-1;n>0;n--){
     if(mt){while(bi<MASSB.length&&MASSB[bi]>n)bi++;if(bi<MASSB.length&&(n===D-1||n===MASSB[bi-1]-1))side(base.index,n,MASSB[bi],snow)}
     const s=segs[(base.index+n)%segs.length];if(s.p1.camera.z<=DEPTH)continue;if(s.bridge)rails(s);if(s.wall)hill(s,snow);if(s.cliff)guard(s);if(!s.sprites.length)continue;const sc=s.p1.screen.scale;
@@ -1057,14 +1117,10 @@ addEventListener('deviceorientation',e=>{if(e.beta==null||e.gamma==null)return;
 $('opts').hidden=!canTilt;showTilt();
 $('tiltB').addEventListener('click',()=>{useTilt=!useTilt;try{localStorage.setItem('sterrato-tilt',useTilt?'1':'0')}catch(e){}askTilt();showTilt()});
 $('sensB').addEventListener('click',()=>{sens=(sens+1)%SENS.length;try{localStorage.setItem('sterrato-tiltsens',sens)}catch(e){}showTilt()});
-// The intro text follows the chosen track
-const MSGS={bosco:$('msg').innerHTML,
-  salti:"Salta dalle rampe e attraversa il ponte: prima ci passi sotto, più avanti ci passi sopra. Prendi le rampe veloce per volare lontano! Frena prima delle curve strette, ma nella curva parabolica sopraelevata puoi tenere giù il gas. Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano, e occhio agli ostacoli a sorpresa.<br>Comandi: gas e freno a sinistra, frecce a destra.",
-  montagna:"Sali al passo lungo i tornanti, tra il fianco della montagna, di terra e sassi, e il guardrail sopra la valle. In cima la strada corre sulla cresta, poi giù a tutta velocità: sui dossi della discesa si fanno piccoli salti. Frena prima dei tornanti, sono strettissimi! Resta sulla strada: l'erba ti rallenta, alberi e sassi ti fermano, e occhio alle rocce cadute sulla strada.<br>Comandi: gas e freno a sinistra, frecce a destra."};
 function showModes(){document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',b.dataset.m===mode))}
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;try{localStorage.setItem('sterrato-mode',mode)}catch(e){}loadBest();showModes()}));showModes();
 // Track choice: rebuilds the road behind the menu, so the new track shows straight away
-function showTrack(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===track));$('msg').innerHTML=MSGS[track]}
+function showTrack(){document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-checked',b.dataset.t===track))}
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t===track)return;track=b.dataset.t;try{localStorage.setItem('sterrato-track',track)}catch(e){}
   clearObs();buildTrack(track);pos=0;px=0;air=false;airH=0;loadBest();showTrack()}));
 // Little front views: the forest road with the ford, the mountain with its hairpins, the jumps road with a ramp and the bridge
@@ -1092,7 +1148,8 @@ function drawTrackIcons(){document.querySelectorAll('[data-t]').forEach(b=>{cons
   g.restore()})}
 showTrack();drawTrackIcons();
 // Vehicle choice: each button shows a little picture drawn by the same code as the car on the road
-function drawVehIcons(){const keep=ctx;document.querySelectorAll('[data-v]').forEach(b=>{const c=b.querySelector('canvas'),g=c.getContext('2d'),cw=c.width*.78;
+// (a tall vehicle, ht = height in chh units, is drawn smaller so it fits the button)
+function drawVehIcons(){const keep=ctx;document.querySelectorAll('[data-v]').forEach(b=>{const c=b.querySelector('canvas'),g=c.getContext('2d'),cw=Math.min(c.width*.78,(c.height-4)/(.6*(VEH[b.dataset.v].ht||1.35)));
   ctx=g;g.clearRect(0,0,c.width,c.height);VEH[b.dataset.v].body((c.width-cw)/2,c.height-3,cw,cw*.6,false)});ctx=keep}
 function showVeh(){document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===veh))}
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{veh=b.dataset.v;try{localStorage.setItem('sterrato-veh',veh)}catch(e){}showVeh()}));
@@ -1151,7 +1208,7 @@ function endTurn(t,rec){const p=race.pl[race.cur];p.t=t;race.cur++;state='ready'
   else{b.textContent=fmtR(t);m.append(p.name+': ',b,'. Ora tocca a '+next.name+'.')}
   if(rec)m.append(' Nuovo record del percorso!');
   showBoard();$('go').textContent=done?'Rivincita':'Tocca a '+next.name;choices(false);$('opts').hidden=!canTilt;$('menu').hidden=false;$('ov').hidden=false}
-const choices=on=>{for(const id of['players','tracks','modes','vehs'])$(id).hidden=!on};
+const choices=on=>{for(const id of['players','tracks','modes','vehs'])$(id).hidden=!on;$('msg').hidden=on};// the message only in pause and between turns
 function menu(){paused=false;state='ready';race=null;speed=0;pos=0;px=0;dirt=0;air=false;airH=0;clearObs();showTrack();showPlayers();hudWho();
   $('board').hidden=true;$('turn').hidden=true;$('go').textContent='Partenza';choices(true);$('opts').hidden=!canTilt;$('menu').hidden=true;$('ov').hidden=false}
 $('menu').addEventListener('click',menu);
@@ -1165,13 +1222,8 @@ $('pz').addEventListener('click',togglePause);
 // Restart from scratch. The service worker serves files cache-first, so a plain reload would show the
 // cached copy: when the network answers (checked with reg.update(), which bypasses the worker) drop the
 // worker and its caches first, so the page and any new version come straight from the server.
-// Offline the cache is kept and the page simply reloads from it.
-// During a race the first tap only asks "Sicuro?" on the button itself (no confirm(): some in-app
-// browsers never show it and answer Cancel); a second tap within 3 s restarts.
-let rstArm=0;
-function disarm(){clearTimeout(rstArm);rstArm=0;const b=$('rst');b.textContent='↻';b.classList.remove('arm')}
-async function restart(){if((state!=='ready'||race)&&!rstArm){const b=$('rst');b.textContent='Sicuro?';b.classList.add('arm');rstArm=setTimeout(disarm,3000);return}
-  disarm();$('rst').disabled=true;
+// Offline the cache is kept and the page simply reloads from it. One tap restarts, with no confirmation.
+async function restart(){$('rst').disabled=true;
   try{const sw=navigator.serviceWorker,regs=sw?await sw.getRegistrations():[];
     if(regs.length){await Promise.race([regs[0].update(),new Promise((_,no)=>setTimeout(no,4000))]);
       await Promise.all(regs.map(r=>r.unregister()));

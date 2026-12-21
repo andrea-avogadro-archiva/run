@@ -33,8 +33,6 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Salti, si potrà
   - `obs` (facoltativo), l'elenco degli ostacoli a sorpresa del percorso (la Montagna ha solo rocce).
 - La somma delle salite (ultimo numero di ogni pezzo) deve fare 0, altrimenti all'arrivo c'è uno scalino.
 - Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), fianco della montagna e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
-- Per mostrare il nuovo percorso nel menù servono:
-  - un pulsante con la sua icona (`drawTrackIcons`);
-  - un testo di presentazione (`MSGS`).
+- Per mostrare il nuovo percorso nel menù serve un pulsante con la sua icona (`drawTrackIcons`).
 - I record si salvano da soli, separati per ogni percorso.
 - Ricordarsi di aumentare la versione (titolo in `index.html` e `CACHE` in `sw.js`) e di aggiornare il README.

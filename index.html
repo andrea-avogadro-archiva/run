@@ -1007,6 +1007,7 @@ function hitFx(n,p){const R=Math.random,tree=/^(pine2?|oak|cactus2?|dead)$/.test
   if(!col&&p>=1)for(let i=0;i<10;i++){const a=(R()-.5)*2.2,v=1.5+R()*2;
     sparks.push({k:'b',x:(R()-.5)*.5,y:.45,vx:Math.sin(a)*v,vy:Math.cos(a)*v+.5,life:1,dec:.6,r:.015+R()*.02,c:i%3?'#3b3b3b':'#9aa1a8',rot:R()*6,vr:(R()-.5)*16})}
   if(!col&&!RM)flash=Math.max(flash,.3*p)}
+let esc=-1,escX=0,escW=0;const ESCV=1.2;// half road widths a second
 function update(dt){
   if(state==='count'){cdT-=dt;const n=Math.ceil(cdT);$('cd').textContent=n>0?n:'VIA!';if(cdT<=-0.6){$('cd').hidden=true;$('turn').hidden=true;state='run'}else $('cd').hidden=false}
   const run=state==='run',ps=seg(pos+PZ),sp=speed/MAX,dx=dt*2*sp,V=(VEH[veh]||VEH.rally).drive;
@@ -1021,7 +1022,12 @@ function update(dt){
   else if(cs.drop&&prevI===cs.index-1&&speed>0){air=true;cy=Math.max(ry,cs.p1.world.y);vy=cs.drop*speed}
   if(!air)cy=ry;airH=cy-ry;
   steerS+=((useTilt&&tiltOK?steerT:0)-steerS)*Math.min(1,dt*12);
-  const st=run?(key.l?-1:key.r?1:steerS):0,grip=(inMud?V.mudGrip:1)*V.steer*(air?.35:1);px+=dx*grip*st;// little steering in the air
+  const st=run?(key.l?-1:key.r?1:steerS):0,grip=(inMud?V.mudGrip:1)*V.steer*(air?.35:1);// little steering in the air
+  // After a hit, until there is room to get past what was hit (esc = its segment, escX and escW = where it is and how
+  // far from there the car is clear of it), the arrows move the car aside even from a standstill: steering
+  // depends on the speed, and from the few metres left before the obstacle it took many goes to get round it
+  const el=(esc+1)*SEG-pos-PZ;if(esc>=0&&(el<=0||el>SEG*5))esc=-1;
+  px+=st*Math.max(dx*grip,esc>=0&&!air&&Math.abs(px-escX)<escW?dt*ESCV*V.steer:0);
   px-=dx*sp*ps.curve*CENTRI*(ps.bk?1-BANKGRIP:1);// the banking holds the car in the curve
   if(!air){if(run&&key.g)speed+=ACC*V.acc*dt;else if(run&&key.b)speed+=BRK*dt;else speed+=DEC*dt}
   const zt=((pos+PZ)%SEG)/SEG,at2=(p,q)=>p+(q-p)*zt;edge=ps.slot?at2(ps.p1.nw,ps.p2.nw):1;
@@ -1043,11 +1049,11 @@ function update(dt){
   // scenery is only hit off the road; while the car keeps rubbing on it (bumpT = last contact) the bump sound plays once; road obstacles (ob) anywhere; nothing in the air. After an obstacle the car stops
   // 3 segments short of it, so it stays in view in front of the car and the player can steer around it
   if(!air)for(const s of ps.sprites)if(s.hit&&(off||s.ob)&&Math.abs(px-s.off)<(PW+s.hit)/2){
-    if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n);hitFx(s.n,1)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5){bump(s.n);hitFx(s.n,.35)}bumpT=clock}
+    esc=ps.index;escX=s.off;escW=(PW+s.hit)/2+.08;if(s.ob){speed=0;pos=(ps.p1.world.z-PZ-SEG*3+LEN)%LEN;crash(s.n);hitFx(s.n,1)}else{speed=MAX/6;pos=(ps.p1.world.z-PZ+LEN)%LEN;if(clock-bumpT>.5){bump(s.n);hitFx(s.n,.35)}bumpT=clock}
     shake=.35;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}break}
   px=Math.max(-3,Math.min(3,px));speed=Math.max(0,Math.min(MAX*V.top,speed));
   sky+=0.002*ps.curve*dt*speed/SEG;altV+=((ps.alt||0)-altV)*Math.min(1,dt*1.5);
-  tilt+=(st*Math.min(1,sp*2)-tilt)*Math.min(1,dt*8);
+  tilt+=(st*Math.min(1,Math.max(sp*2,esc>=0?.5:0))-tilt)*Math.min(1,dt*8);
   shake=Math.max(0,shake-dt);
   if(!air&&(speed>MAX*.05&&Math.random()<(off?1:.6)*sp+.1||(inW||inMud)&&speed>MAX*.02))wheelFx(off,inW,sp);
   for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.life-=dt*d.dec;

@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ale Rally">
+<!-- media=print until it has come: the page doesn't wait for the typeface -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -19,7 +21,6 @@
    PICTURE: full-screen canvas road with trees, rocks, hills
    COLOUR and TYPE: dirt ochre, meadow green, sky blue, rally red; Russo One
    LAYOUT: full-bleed game, HUD on top, big touch pads at the bottom corners */
-@import url('https://fonts.googleapis.com/css2?family=Russo+One&display=swap');
 html,body{margin:0;height:100%;overflow:hidden;background:#1b2a1a;overscroll-behavior:none}
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
@@ -207,7 +208,8 @@ const layer=document.createElement('canvas'),lctx=layer.getContext('2d'),mask=do
 let w=0,h=0,mode='giorno',fogC='#cfe2df',CG=null;
 // Saved settings and records keep the old "sterrato-" key prefix, so renaming the app loses nothing
 try{mode=localStorage.getItem('sterrato-mode')||'giorno'}catch(e){}
-function resize(){const d=Math.min(window.devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);w=cv.width;h=cv.height;layer.width=w;layer.height=h;buildMask()}
+let lowQ=0;// 0..3: how much is given up on a device that can't keep up (see autoQ())
+function resize(){const d=Math.min(window.devicePixelRatio||1,1.5)*[1,1,.8,.6][lowQ];cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d);w=cv.width;h=cv.height;layer.width=w;layer.height=h;buildMask()}
 addEventListener('resize',resize);
 
 // ---------- constants ----------
@@ -456,38 +458,18 @@ const rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
 // The ranges on the horizon, always there from the start to the finish: a landscape of noise seen from the front and lit
 // from the right, with woods, meadows, rock and snow by height and steepness, painted once per setting as two strips that
 // repeat: the high range far away and the wooded mountains in front of it
-let PEAKS=null,SLOPE=null,FLANK=null;
-function range(o,snow,night){const W=2048,H=o.H,n=o.n,F=new Float32Array((n+1)*W),Y=(k,i)=>(k/n*o.rise+F[k*W+i])*H;
-  for(let k=0;k<=n;k++){const z=k/n,e=(o.lo+(1-o.lo)*sm(z*1.15))*Math.min(1,.04+z*7);for(let x=0;x<W;x++){const X=x/W*o.per,b=vn(X*.5,z*o.dz*.5+o.sd+90,o.per/2);F[k*W+x]=o.amp*e*(.35+.65*b)*(.1+.62*rdg(X,z*o.dz+o.sd,o.per,5)+.5*fbm(X,z*o.dz+o.sd+50,o.per,4))}}
-  const hz=rgb(night?'#1a2640':snow?'#dbe4ec':'#b9cfda'),C={rock:rgb('#8b8580'),rock2:rgb('#6d655f'),snow:rgb('#f6f9fc'),mead:rgb(snow?'#e4ebf1':'#7f9455'),wood:rgb(snow?'#7d8f8c':'#39563a')};
-  return mk(W,H,g=>{const im=g.createImageData(W,H),D=im.data,c=[0,0,0],q=[0,0,0];
-    for(let x=0;x<W;x++){let top=H;const xa=(x+W-1)%W,xb=(x+1)%W;let yp=0,al=1;
-      for(let k=0;k<n;k++){const y=H-Y(k,x),i=k*W+x,f=F[i],z=k/n;if(y>=top){yp=0;continue}
-        const dx=(F[k*W+xb]-F[k*W+xa])*H*.5,dz=(F[i+W]-f)*H/o.zpx,l=1/Math.hypot(dx,dz,1),nl=(-dx*.62+.5+dz*.48)*l,st=1-l,d=fbm(x/W*o.per*16,z*o.dz*16,o.per*16,2)-.5;
-        const v=f/o.amp+d*.16,sn=sm((v-o.snow+(snow?.35:0))/.07)*(1-.75*sm((st-.62)/.2)),wd=(1-sm((v-o.wood)/.06))*(1-.6*sm((st-.6)/.2)),rk=sm((st-.3)/.25+(v-o.wood-.1)*2),lit=.42+.95*Math.max(0,nl)+d*.2,ha=Math.min(.96,o.h0+o.h1*z+(1-Math.min(1,f/o.amp*2))*o.h2);
-        for(let j=0;j<3;j++){let r=C.rock2[j]+(C.rock[j]-C.rock2[j])*(d+.5);r=C.mead[j]+(r-C.mead[j])*rk;r+=(C.wood[j]*(.8+d*.9)-r)*wd;r+=(C.snow[j]-r)*sn;r*=j===2?Math.min(1.2,lit*.86+.18):lit;// shadows a little blue
-          if(night)r=r*[.17,.2,.34][j]+[2,5,14][j];q[j]=r+(hz[j]-r)*ha}
-        // from this point up to where the last visible one was: one colour fading into the next
-        const y1=Math.floor(top),y0=Math.max(0,Math.floor(y));if(!yp)for(let j=0;j<3;j++)c[j]=q[j];
-        for(let t=y1-1;t>=y0;t--){const m=(y1-t)/(y1-y0),I=(t*W+x)*4;for(let j=0;j<3;j++)D[I+j]=c[j]+(q[j]-c[j])*m;D[I+3]=255}
-        if(y0<y1)al=1-(y-y0);
-        for(let j=0;j<3;j++)c[j]=q[j];top=Math.min(top,y0);yp=1}
-      if(top>0)D[(top*W+x)*4+3]=255*al}
-    g.putImageData(im,0,0)})}
+let PEAKS=null,SLOPE=false;// SLOPE: the textures of the slopes are on the graphics card
+function range(o,snow,night){const W=2048,H=o.H,hz=night?'#1a2640':snow?'#dbe4ec':'#b9cfda';
+  const c=gBake(0,W,H,o.n+1,{A:[o.per,o.dz,o.sd,o.lo],B:[o.amp,o.rise,o.zpx,o.snow],D:[o.wood,o.h0,o.h1,o.h2],n:o.n,snow,night,C:['#8b8580','#6d655f','#f6f9fc',snow?'#e4ebf1':'#7f9455',snow?'#7d8f8c':'#39563a',hz]});
+  // without WebGL just the outline, in one colour
+  return c||mk(W,H,g=>{g.fillStyle=mix(hz,night?'#0a1020':'#4a6058',o.wood);g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=4){const X=x/W*o.per;g.lineTo(x,H-H*o.amp*(.2+.5*rdg(X,o.sd+o.dz*.6,o.per,4)))}g.lineTo(W,H);g.fill()})}
 // The mountainside beside the road, one texture per height (woods and earth, pasture and rock, stones near the pass): SLN
-// segments long, SLU px each, foot at the bottom, with a ragged top. m = it and its halvings; f = the small ones faded by fog
-const SLN=64,SLU=32,SLW=SLN*SLU,SLH=640,SFOG=14;
+// segments long, SLU px each, foot at the bottom, with a ragged top.
+const SLN=64,SLU=32,SLW=SLN*SLU,SLH=640;
 // the ragged top edge of the slope: its row in the texture at column x, the same for all three
 const crest=x=>SLH*(.01+.085*fbm(x/SLW*16,3,16,3));
-function slopeTex(kd,snow,fog){const W=SLW/2,H=SLH/2,P=[['#6f9040','#7d6446','#5c4730'],['#8b9a52','#8c7f6b','#665a49'],['#99927c','#948d82','#6b645b']][kd].map(rgb),SN=rgb('#f3f7fb'),R=prng(300+kd),F=new Float32Array(W*(H+1)),cut=[.4,.55,.7][kd];
-  // relief: gullies running down the slope and rocky lumps, stronger where the rock is bare
-  for(let y=0;y<=H;y++)for(let x=0;x<W;x++){const u=x/W*8,v=y/H*3;F[y*W+x]=rdg(u+0,v*.8+kd*40,8,5)*.75+fbm(u*4,v*3+kd*17,32,3)*.4}
-  const base=mk(W,H,g=>{const im=g.createImageData(W,H),D=im.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,I=i*4,t=1-y/H,u=x/W*8,f=F[i],dx=(F[y*W+(x+1)%W]-F[y*W+(x+W-1)%W])*17,dy=(F[i+W]-f)*34,l=1/Math.hypot(dx,dy,1),nl=(dx*-.5+dy*.35+.75)*l,b=fbm(u*2,t*5+kd*9,16,4);
-      // bare rock and earth low down (the road is cut into the slope there) and in the gullies; grass elsewhere
-      const bare=sm((cut-t+(b-.5)*1.1)/.16)*.95+(1-l)*.9,k=sm(bare),band=.5+.5*Math.sin(t*46+b*16+Math.sin(u*.785)*3),lit=.5+.72*Math.max(0,nl)+(b-.5)*.3;
-      const sn=snow?sm((nl-.5+(b-.5)*.9+(1-k)*.5)/.22):0;
-      for(let j=0;j<3;j++){let r=P[2][j]+(P[1][j]-P[2][j])*(.35+.65*band*(.4+b));r=P[0][j]*(.72+b*.55)+(r-P[0][j]*(.72+b*.55))*k;r*=lit;r+=(SN[j]*(.8+.22*Math.max(0,nl))-r)*sn;D[I+j]=r}D[I+3]=255}
-    g.putImageData(im,0,0)});
+function slopeTex(kd,snow){const W=SLW/2,H=SLH/2,R=prng(300+kd),
+    base=gBake(1,W,H,H+1,{kd,snow,cut:[.4,.55,.7][kd],C:[...[['#6f9040','#7d6446','#5c4730'],['#8b9a52','#8c7f6b','#665a49'],['#99927c','#948d82','#6b645b']][kd],'#f3f7fb']});
   const c=mk(SLW,SLH,g=>{g.imageSmoothingQuality='high';g.drawImage(base,0,0,SLW,SLH);
     const wx=(x,r,fn)=>{fn(x);if(x<r)fn(x+SLW);if(x>SLW-r)fn(x-SLW)};
     // grit, stones (more low down, where they roll to) and tufts of grass
@@ -497,45 +479,135 @@ function slopeTex(kd,snow,fog){const W=SLW/2,H=SLH/2,P=[['#6f9040','#7d6446','#5
     // the foot runs into the ground of the roadside, the top is ragged
     const f=g.createLinearGradient(0,SLH*.9,0,SLH),cc=snow?'#f0f4f8':['#6b8c40','#93a656','#9c977f'][kd];f.addColorStop(0,cc+'00');f.addColorStop(1,cc+'d0');g.fillStyle=f;g.fillRect(0,SLH*.9,SLW,SLH*.1);
     g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(0,0);for(let x=0;x<=SLW;x+=4)g.lineTo(x,crest(x));g.lineTo(SLW,0);g.fill()});
-  free(base);return fogged(c,fog)}
-function fogged(c,fog){const m=[c];for(let l=1;l<6;l++){const p=m[l-1];m.push(mk(c.width>>l,c.height>>l,g=>{g.imageSmoothingQuality='high';g.drawImage(p,0,0,c.width>>l,c.height>>l)}))}
-  const f=[null];for(let k=1;k<=SFOG;k++)f.push(m.map((s,l)=>l<3?null:mk(s.width,s.height,g=>{g.drawImage(s,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=k/SFOG;g.fillStyle=fog;g.fillRect(0,0,s.width,s.height)})));
-  return{m,f}}
+  free(base);return c}
 // The slopes going down beside the road into the valley: a square texture that repeats both ways, SLN segments long and
 // FLU units across, with hollows and spurs, grass, bare earth and stones
 const FLU=9000,FLW=1024;
-function flankTex(kd,snow,fog){const W=FLW/2,R=prng(400+kd),F=new Float32Array(W*W),P=[['#6b8c40','#7d6a48'],['#8b9c50','#8c7f68'],['#96917a','#8b857a']][kd].map(rgb),SN=rgb('#eef3f8');
-  for(let y=0;y<W;y++)for(let x=0;x<W;x++)F[y*W+x]=rdg(x/W*4,y/W*3+kd,4,5,3)*.8+fbm(x/W*16,y/W*12,16,3,12)*.35;
-  const base=mk(W,W,g=>{const im=g.createImageData(W,W),D=im.data;for(let y=0;y<W;y++)for(let x=0;x<W;x++){const i=y*W+x,I=i*4,dx=(F[y*W+(x+1)%W]-F[y*W+(x+W-1)%W])*13,dy=(F[(y+1)%W*W+x]-F[(y+W-1)%W*W+x])*13,l=1/Math.hypot(dx,dy,1),nl=(dx*-.5+dy*.4+.75)*l,b=fbm(x/W*8,y/W*8,8,5,8),
-        k=sm(((b-.5)*2.2+(1-l)*1.5-[.35,.2,.02][kd])/.3)*.85,lit=.42+.75*Math.max(0,nl)+(b-.5)*.35,sn=snow?sm((nl-.42+(b-.5)*.8)/.25)*.95:0;
-      for(let j=0;j<3;j++){let r=P[0][j]+(P[1][j]-P[0][j])*k;r*=lit;r+=(SN[j]*(.78+.24*Math.max(0,nl))-r)*sn;D[I+j]=r}D[I+3]=255}g.putImageData(im,0,0)});
+function flankTex(kd,snow){const W=FLW/2,R=prng(400+kd),
+    base=gBake(2,W,W,W,{kd,snow,cut:[.35,.2,.02][kd],C:[...[['#6b8c40','#7d6a48'],['#8b9c50','#8c7f68'],['#96917a','#8b857a']][kd],'#eef3f8']});
   const c=mk(FLW,FLW,g=>{g.imageSmoothingQuality='high';g.drawImage(base,0,0,FLW,FLW);const cc=['#5f7f38','#879a4c','#8f8b74'][kd];
     for(let k=0;k<(snow?3000:15000);k++){const q=1+R()*2.2;g.globalAlpha=.3+R()*.4;g.fillStyle=snow?'#ffffff':kd===2?mix(cc,R()<.5?'#4a453c':'#d8d2c2',R()*.6):grassCol(R,cc);g.fillRect(R()*FLW,R()*FLW,q,q*1.5)}g.globalAlpha=1;
     for(let k=0;k<[260,520,1300][kd]*(snow?.5:1);k++)stone(g,R,8+R()*(FLW-16),8+R()*(FLW-16),1+R()*R()*5,'#8a8479')});
-  free(base);const T=fogged(c,fog),pt=C=>C&&C.getContext('2d').createPattern(C,'repeat');T.pm=T.m.map(pt);T.pf=T.f.map(r=>r&&r.map(pt));return T}
-// Lays a slice of it, sw columns wide from column u, below the edge of the road a-b (screen points); va, vb = the way
-// down the slope at each end, on screen per unit, d how many units to go and op the opacity
-function fall(ax,ay,bx,by,va,vb,d,u,sw,al,fog,op=1){const e=FLU/FLW,ux=(bx-ax)/sw,uy=(by-ay)/sw,vx=(va[0]+vb[0])/2*e,vy=(va[1]+vb[1])/2*e,H=d/e;
-  if(Math.max(ax,bx,ax+vx*H)<0||Math.min(ax,bx,ax+vx*H)>w||Math.min(ay,by)>h)return;
-  const sp=sm((al-.34)/.2),st=sm((al-.68)/.2),fg=Math.round(fog*SFOG),th=Math.abs(ux*vy-uy*vx)/Math.max(.001,Math.hypot(vx,vy),Math.hypot(ux,uy)),L=Math.max(fg?3:0,Math.min(5,Math.round(Math.log2(1/Math.max(th,.02))-.6))),q=1<<L,W=sw+q*1.5;
-  ctx.setTransform(ux*q,uy*q,vx*q,vy*q,ax-ux*u,ay-uy*u);
-  const D=(T,a)=>{ctx.globalAlpha=a*op;ctx.fillStyle=(fg?T.pf[fg]:T.pm)[L];ctx.fillRect(u/q,0,W/q,H/q)};
-  if(st<1){if(sp<1)D(FLANK[0],1);if(sp>0)D(FLANK[1],sp)}if(st>0)D(FLANK[2],st);
-  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
-// Lays a slice of the slope texture on the ground from A to B (each [x, y] of the lower end, then of the upper end), from
-// column u, sw px wide, between the rows y0 and y1 of the texture; al = altitude (which texture), fog 0..1, op = opacity
-function slab(A,B,u,sw,y0,y1,al,fog,op=1){if(Math.max(A[0],A[2],B[0],B[2])<0||Math.min(A[0],A[2],B[0],B[2])>w)return;const H=y1-y0,sp=sm((al-.34)/.2),st=sm((al-.68)/.2),fg=Math.round(fog*SFOG);
-  // along the road: the line halfway up the slope; up the slope: the average of the two ends
-  const ux=(B[0]+B[2]-A[0]-A[2])/2/sw,uy=(B[1]+B[3]-A[1]-A[3])/2/sw,vx=(A[0]-A[2]+B[0]-B[2])/2/H,vy=(A[1]-A[3]+B[1]-B[3])/2/H,
-    th=Math.abs(ux*vy-uy*vx)/Math.max(.001,Math.hypot(vx,vy)),L=Math.max(fg?3:0,Math.min(5,Math.round(Math.log2(1/Math.max(th,.02))-.6))),W=sw+Math.min((2<<L)*.75,SLW-u-sw),q=1<<L;
-  ctx.setTransform(ux,uy,vx,vy,(A[2]+A[0])/2-vx*H/2,(A[1]+A[3])/2-vy*H/2);
-  const D=(T,a)=>{ctx.globalAlpha=a*op;ctx.drawImage((fg?T.f[fg]:T.m)[L],u/q,y0/q,Math.max(1,W/q),H/q,0,0,W,H)};
-  if(st<1){if(sp<1)D(SLOPE[0],1);if(sp>0)D(SLOPE[1],sp)}if(st>0)D(SLOPE[2],st);
-  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
-function dropPeaks(){if(!PEAKS)return;PEAKS.forEach(free);for(const T of[...SLOPE,...FLANK]){T.m.forEach(free);T.f.forEach(r=>r&&r.forEach(c=>c&&free(c)))}PEAKS=SLOPE=FLANK=null}
+  free(base);return c}
+// ---------- the mountainsides, drawn by the graphics card (WebGL) ----------
+// The slopes, the far mist, the guardrails and what stands along the Mountain road are collected as four-cornered pieces
+// (gQuad) in the order they have to be painted, then drawn all at once on a canvas of their own and laid over the picture
+// (gFlush), twice a frame: what lies under the road, and what stands beside it. With the 2D canvas the slopes had to be
+// cut in strips: Safari leaves out many of the ones leaning to the right, and they show as teeth along a bend.
+// Each corner has 11 numbers: x, y, distance (for the perspective), u, v, then four that depend on the kind, kind, clip.
+//   kind 0 flank, 1 slope: u, v on the texture; height (which of the three textures), fog, opacity, -
+//   kind 2 silhouette, 3 plain colour: u, v and the next one are the colour; fog, opacity
+//   kind 4 roadside sprite, 5 its shadow: u, v on the picture; -, -, opacity
+// clip = the screen row below which nothing is drawn (the nearer road is there)
+const GC=document.createElement('canvas'),GN=11,GCOL=new Map(),GSPR=new Map();
+let gl=null,gP=null,gBk=null,gBad=false,gU=null,gV=new Float32Array(6*GN*2000),gC=0,gB=[],gT=[];
+const GVS=`#version 300 es
+in vec3 p;in vec2 t;in vec4 k;in vec2 c;uniform vec2 S;out vec2 T;out vec4 K;flat out vec2 C;
+void main(){T=t;K=k;C=c;gl_Position=vec4((p.x/S.x*2.-1.)*p.z,(1.-p.y/S.y*2.)*p.z,0.,p.z);}`,
+GFS=`#version 300 es
+precision highp float;in vec2 T;in vec4 K;flat in vec2 C;uniform vec2 S;uniform vec3 F,G0,G1;uniform sampler2D a0,a1,a2,b0,b1,b2,sh,im;out vec4 o;
+void main(){float y=S.y-gl_FragCoord.y;if(y>C.y)discard;vec4 c;
+if(C.x<1.5){float s=smoothstep(.34,.54,K.x),t=smoothstep(.68,.88,K.x);
+if(C.x<.5)c=mix(mix(texture(a0,T),texture(a1,T),s),texture(a2,T),t);else c=mix(mix(texture(b0,T),texture(b1,T),s),texture(b2,T),t);
+c.rgb=mix(c.rgb,F*c.a,K.y);}
+else if(C.x<2.5){vec3 q=mix(vec3(T,K.x),F,K.y);float g=y/(S.y*.62);c=vec4(g<.6?mix(mix(q,G0,.3),q,g/.6):mix(q,mix(q,G1,.28),min(1.,(g-.6)/.4)),1.);}
+else if(C.x<3.5)c=vec4(T,K.x,1.);
+else if(C.x<4.5)c=texture(im,T,-.4);else c=texture(sh,T);
+o=c*K.z;}`;
+function gProg(v,f){const P=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const q=gl.createShader(t);gl.shaderSource(q,c);gl.compileShader(q);gl.attachShader(P,q)}
+  gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P)||'link');return P}
+// false where WebGL isn't there (or was taken away while the app was in the background): then the slopes are plain shapes
+function gInit(){if(gl&&!gl.isContextLost())return true;if(gBad)return false;
+  try{gl=GC.getContext('webgl2',{alpha:true,antialias:true,depth:false,powerPreference:'high-performance'});if(!gl)throw 0;
+    const P=gP=gProg(GVS,GFS);gBk=null;gl.useProgram(P);
+    gU={};for(const n of['S','F','G0','G1'])gU[n]=gl.getUniformLocation(P,n);['a0','a1','a2','b0','b1','b2','sh','im'].forEach((n,i)=>gl.uniform1i(gl.getUniformLocation(P,n),i));
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());let o=0;for(const[n,z]of[['p',3],['t',2],['k',4],['c',2]]){const l=gl.getAttribLocation(P,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,z,gl.FLOAT,false,GN*4,o);o+=z*4}
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);GSPR.clear();gT=[];return true}
+  catch(e){gl=null;gBad=true;return false}}
+GC.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;gBad=true;SLOPE=false});
+GC.addEventListener('webglcontextrestored',()=>{gBad=false;texK=''});// texK: all the textures are made again
+function gTex(unit,c,rep){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+  const P=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);P(gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(rep<2)P(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(!rep)P(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  const an=rep&&gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);return t}
+const gSpr=im=>{let t=GSPR.get(im);if(!t)GSPR.set(im,t=gTex(7,im,0));return t};
+const gCol=c=>{let q=GCOL.get(c);if(!q)GCOL.set(c,q=rgb(c).map(v=>v/255));return q};
+// a, b, c, d = the corners in turn, each [x, y, distance, u, v]; op2 = the opacity at c and d, if not the same
+function gQuad(a,b,c,d,kind,k0,k1,op,clip,op2=op){if(gC+6*GN>gV.length){const v=new Float32Array(gV.length*2);v.set(gV);gV=v}
+  for(const q of[a,b,c,a,c,d]){const V=gV,n=gC;V[n]=q[0];V[n+1]=q[1];V[n+2]=q[2];V[n+3]=q[3];V[n+4]=q[4];V[n+5]=k0;V[n+6]=k1;V[n+7]=q===c||q===d?op2:op;V[n+8]=0;V[n+9]=kind;V[n+10]=clip;gC+=GN}}
+function gFlat(x0,y0,x1,y1,x2,y2,x3,y3,col,op,clip=1e6,kind=3,fog=0,op2=op){const[r,g,b]=gCol(col);gQuad([x0,y0,1,r,g],[x1,y1,1,r,g],[x2,y2,1,r,g],[x3,y3,1,r,g],kind,b,fog,op,clip,op2)}
+// the picture im, down to the part cut of its height, at x, y
+function gPic(im,x,y,dw,dh,cut,op){const sh=im===SHD;if(!sh){const t=gSpr(im),l=gB[gB.length-1];if(!l||l[1]&&l[1]!==t)gB.push([gC/GN,t]);else l[1]=t}
+  gQuad([x,y,1,0,0],[x+dw,y,1,1,0],[x+dw,y+dh*cut,1,1,cut],[x,y+dh*cut,1,0,cut],sh?5:4,0,0,op,1e6)}
+function gFlush(snow){if(!gC)return;if(GC.width!==w||GC.height!==h){GC.width=w;GC.height=h}
+  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(gU.S,w,h);gl.uniform3fv(gU.F,gCol(fogC));gl.uniform3fv(gU.G0,gCol(snow?'#ffffff':'#d8d2a4'));gl.uniform3fv(gU.G1,gCol(snow?'#7f93a8':'#1e2a18'));
+  gl.bufferData(gl.ARRAY_BUFFER,gV.subarray(0,gC),gl.STREAM_DRAW);gl.activeTexture(gl.TEXTURE7);
+  // one call for each run of pieces that use the same picture
+  if(!gB.length||gB[0][0]>0)gB.unshift([0,null]);gB.forEach(([i,t],k)=>{const e=k+1<gB.length?gB[k+1][0]:gC/GN;if(t)gl.bindTexture(gl.TEXTURE_2D,t);if(e>i)gl.drawArrays(gl.TRIANGLES,i,e-i)});
+  gC=0;gB=[];ctx.globalAlpha=1;ctx.drawImage(GC,0,0)}
+// A slice of the flank texture, sw columns wide from column u, below the edge of the road a-b (screen points at the
+// distances za, zb); va, vb = the way down the slope at each end, on screen per unit; d how many units to go
+function fall(ax,ay,za,bx,by,zb,va,vb,d,u,sw,al,fog,op){const U=u/FLW,V=(u+sw)/FLW,D=d/FLU,cx=bx+vb[0]*d,dx=ax+va[0]*d;
+  if(Math.max(ax,bx,cx,dx)<0||Math.min(ax,bx,cx,dx)>w||Math.min(ay,by)>h)return;
+  gQuad([ax,ay,za,U,0],[bx,by,zb,V,0],[cx,by+vb[1]*d,zb,V,D],[dx,ay+va[1]*d,za,U,D],0,al,fog,op,1e6)}
+// A slice of the slope texture on the ground from A to B (each [x, y] of the lower end, then of the upper end, then the
+// distance), from column u, sw px wide, from the row y0 of the texture to its foot
+function slab(A,B,u,sw,y0,al,fog,op,clip){if(Math.max(A[0],A[2],B[0],B[2])<0||Math.min(A[0],A[2],B[0],B[2])>w)return;const U=u/SLW,V=(u+sw)/SLW,t=y0/SLH;
+  gQuad([A[0],A[1],A[4],U,1],[B[0],B[1],B[4],V,1],[B[2],B[3],B[4],V,t],[A[2],A[3],A[4],U,t],1,al,fog,op,clip)}
+// The pictures of the mountains are worked out by the graphics card as well: the same sums took a second or more, with
+// the start page waiting. Two steps: the heights (F, one number a point, kept as the bits of a float), then the colours.
+//   kind 0 a range on the horizon (rows of F = how far away), 1 the slope beside the road, 2 the flank below it
+const GBH=`#version 300 es
+precision highp float;precision highp int;precision highp sampler2D;precision highp usampler2D;
+uniform sampler2D NG;uniform usampler2D HF;uniform int kind,n,kd,W,H;uniform bool snow,night;uniform vec4 A,B,D;uniform float cut;uniform vec3 C[6];
+float sm(float t){t=clamp(t,0.,1.);return t*t*(3.-2.*t);}
+float ng(int i){return texelFetch(NG,ivec2(i&255,i>>8),0).r;}
+float vn(float x,float y,int p,int py,int o){float i=floor(x),j=floor(y),f=x-i,g=y-j,u=f*f*(3.-2.*f),v=g*g*(3.-2.*g);int a=int(i)%p,b=(a+1)%p,J=((int(j)%py+o)&255)<<8,K=(((int(j)+1)%py+o)&255)<<8;
+return mix(mix(ng(J+a),ng(J+b),u),mix(ng(K+a),ng(K+b),u),v);}
+float fbm(float x,float y,int p,int n,int py){float s=0.,a=.5;for(int o=0;o<n;o++){s+=a*vn(x,y,p,py,o*31);x*=2.;y*=2.;p*=2;py=min(256,py*2);a*=.5;}return s/(1.-a*2.);}
+float rdg(float x,float y,int p,int n,int py){float s=0.,a=.55,k=1.;for(int o=0;o<n;o++){float r=1.-abs(2.*vn(x,y,p,py,o*31)-1.);r*=r*k;k=min(1.,r*1.7);s+=a*r;x*=2.;y*=2.;p*=2;py=min(256,py*2);a*=.5;}return s;}
+float F(int x,int y){return uintBitsToFloat(texelFetch(HF,ivec2(x,y),0).r);}
+`,GBF=GBH+`out uint o;void main(){int x=int(gl_FragCoord.x),y=int(gl_FragCoord.y);float X=float(x)/float(W),f;
+if(kind==0){float z=float(y)/float(n),p=A.x,q=z*A.y+A.z,e=(A.w+(1.-A.w)*sm(z*1.15))*min(1.,.04+z*7.);int P=int(p);X*=p;
+f=B.x*e*(.35+.65*vn(X*.5,z*A.y*.5+A.z+90.,P/2,256,0))*(.1+.62*rdg(X,q,P,5,256)+.5*fbm(X,q+50.,P,4,256));}
+else if(kind==1){float u=X*8.,v=float(y)/float(H)*3.,k=float(kd);f=rdg(u,v*.8+k*40.,8,5,256)*.75+fbm(u*4.,v*3.+k*17.,32,3,256)*.4;}
+else{float v=float(y)/float(W);f=rdg(X*4.,v*3.+float(kd),4,5,3)*.8+fbm(X*16.,v*12.,16,3,12)*.35;}
+o=floatBitsToUint(f);}`,
+GBC=GBH+`out vec4 o;
+// the colour of a range at the point x, k: woods, meadows, rock and snow by height and steepness, then the haze
+vec3 far(int x,int k){float f=F(x,k),h=float(H),z=float(k)/float(n),fa=f/B.x,dx=(F((x+1)%W,k)-F((x+W-1)%W,k))*h*.5,dz=(F(x,k+1)-f)*h/B.z,l=1./length(vec3(dx,dz,1.)),nl=(-dx*.62+.5+dz*.48)*l,st=1.-l,d=fbm(float(x)/float(W)*A.x*16.,z*A.y*16.,int(A.x)*16,2,256)-.5,
+v=fa+d*.16,sn=sm((v-B.w+(snow?.35:0.))/.07)*(1.-.75*sm((st-.62)/.2)),wd=(1.-sm((v-D.x)/.06))*(1.-.6*sm((st-.6)/.2)),rk=sm((st-.3)/.25+(v-D.x-.1)*2.),lit=.42+.95*max(0.,nl)+d*.2,ha=min(.96,D.y+D.z*z+(1.-min(1.,fa*2.))*D.w);
+vec3 r=mix(C[1],C[0],d+.5);r=mix(C[3],r,rk);r=mix(r,C[4]*(.8+d*.9),wd);r=mix(r,C[2],sn);r*=vec3(lit,lit,min(1.2,lit*.86+.18));if(night)r=r*vec3(.17,.2,.34)+vec3(2,5,14)/255.;return mix(r,C[5],ha);}
+void main(){int x=int(gl_FragCoord.x),y=H-1-int(gl_FragCoord.y);float X=float(x)/float(W),h=float(H);
+if(kind==0){// from the nearest row to the farthest: this point belongs to the first one that rises above it
+float t=float(y),top=h,al=1.;bool vis=false,got=false;vec3 c;
+for(int k=0;k<n;k++){float Y=h-(float(k)/float(n)*B.y+F(x,k))*h;if(Y>=top){vis=false;continue;}if(got){al=1.;break;}float y0=max(0.,floor(Y));
+if(t>=y0){vec3 q=far(x,k);c=mix(vis?far(x,k-1):q,q,(top-t)/(top-y0));got=true;if(t>y0||y0==0.)break;al=min(1.,1.-(Y-y0));}
+top=y0;vis=true;}
+o=got?vec4(clamp(c,0.,1.)*al,al):vec4(0);return;}
+float f=F(x,y),nl,l,dx,dy,k,lit,sn;vec3 r;
+if(kind==1){float t=1.-float(y)/h,u=X*8.;dx=(F((x+1)%W,y)-F((x+W-1)%W,y))*17.;dy=(F(x,y+1)-f)*34.;l=1./length(vec3(dx,dy,1.));nl=(dx*-.5+dy*.35+.75)*l;float b=fbm(u*2.,t*5.+float(kd)*9.,16,4,256);
+// bare rock and earth low down (the road is cut into the slope there) and in the gullies; grass elsewhere
+k=sm(sm((cut-t+(b-.5)*1.1)/.16)*.95+(1.-l)*.9);float band=.5+.5*sin(t*46.+b*16.+sin(u*.785)*3.);lit=.5+.72*max(0.,nl)+(b-.5)*.3;sn=snow?sm((nl-.5+(b-.5)*.9+(1.-k)*.5)/.22):0.;
+r=mix(C[2],C[1],.35+.65*band*(.4+b));r=mix(C[0]*(.72+b*.55),r,k)*lit;r=mix(r,C[3]*(.8+.22*max(0.,nl)),sn);}
+else{dx=(F((x+1)%W,y)-F((x+W-1)%W,y))*13.;dy=(F(x,(y+1)%W)-F(x,(y+W-1)%W))*13.;l=1./length(vec3(dx,dy,1.));nl=(dx*-.5+dy*.4+.75)*l;float b=fbm(X*8.,float(y)/float(W)*8.,8,5,8);
+k=sm(((b-.5)*2.2+(1.-l)*1.5-cut)/.3)*.85;lit=.42+.75*max(0.,nl)+(b-.5)*.35;sn=snow?sm((nl-.42+(b-.5)*.8)/.25)*.95:0.;r=mix(C[0],C[1],k)*lit;r=mix(r,C[2]*(.78+.24*max(0.,nl)),sn);}
+o=vec4(clamp(r,0.,1.),1);}`;
+// rows = how many rows of heights; u = the numbers and colours the two programs need. Gives a canvas, or null without WebGL
+function gBake(kind,W,H,rows,u){if(!gInit())return null;const T=(i,w,h,a,b,c,d)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,a,w,h,0,b,c,d);for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);return t};
+  try{if(!gBk){const v='#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}';gBk={P:[gProg(v,GBF),gProg(v,GBC)],V:gl.createVertexArray(),B:gl.createFramebuffer()};
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);T(8,256,256,gl.R32F,gl.RED,gl.FLOAT,NG);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)}}
+  catch(e){gBad=true;gl=null;return null}
+  const hf=T(9,W,rows,gl.R32UI,gl.RED_INTEGER,gl.UNSIGNED_INT,null);GC.width=W;GC.height=H;gl.bindVertexArray(gBk.V);gl.disable(gl.BLEND);
+  gBk.P.forEach((P,i)=>{const L=k=>gl.getUniformLocation(P,k);gl.useProgram(P);gl.uniform1i(L('NG'),8);gl.uniform1i(L('HF'),i?9:10);for(const[k,x]of Object.entries({kind,W,H,...u})){const l=L(k);if(!l)continue;
+      if(k==='C')gl.uniform3fv(l,x.flatMap(gCol));else if(Array.isArray(x))gl.uniform4fv(l,x);else if(k==='cut')gl.uniform1f(l,x);else gl.uniform1i(l,x)}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,i?null:gBk.B);if(!i)gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,hf,0);gl.viewport(0,0,W,i?H:rows);gl.drawArrays(gl.TRIANGLES,0,3)});
+  gl.deleteTexture(hf);gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.useProgram(gP);return mk(W,H,g=>g.drawImage(GC,0,0))}
+function dropPeaks(){if(!PEAKS)return;PEAKS.forEach(free);PEAKS=null;SLOPE=false;if(gl){for(const t of[...gT,...GSPR.values()])gl.deleteTexture(t);gT=[];GSPR.clear()}GC.width=GC.height=1}
 function warmPeaks(){dropPeaks();const night=mode==='notte',snow=mode==='neve';
-  PEAKS=[{H:400,n:420,per:8,dz:2.6,sd:4,lo:.25,amp:1.05,rise:.06,zpx:1.6,snow:.5,wood:.26,h0:.2,h1:.25,h2:.25},{H:260,n:300,per:16,dz:3,sd:60,lo:.35,amp:.85,rise:.1,zpx:1.6,snow:.95,wood:.52,h0:.06,h1:.3,h2:.14}].map(o=>range(o,snow,night));
-  const fog=night?'#0a1222':snow?'#e6edf2':'#a2b6bc';SLOPE=[0,1,2].map(k=>slopeTex(k,snow,fog));FLANK=[0,1,2].map(k=>flankTex(k,snow,fog))}
+  gInit();PEAKS=[{H:400,n:420,per:8,dz:2.6,sd:4,lo:.25,amp:1.05,rise:.06,zpx:1.6,snow:.5,wood:.26,h0:.2,h1:.25,h2:.25},{H:260,n:300,per:16,dz:3,sd:60,lo:.35,amp:.85,rise:.1,zpx:1.6,snow:.95,wood:.52,h0:.06,h1:.3,h2:.14}].map(o=>range(o,snow,night));
+  if(!gInit())return;const up=(i,c)=>{gT.push(gTex(i,c,i<3?2:1));free(c)};
+  for(const k of[0,1,2]){up(k,flankTex(k,snow));up(3+k,slopeTex(k,snow))}gT.push(gTex(6,SHD,0));
+  for(const s of segs)for(const sp of s.sprites){const im=snow&&SNOWSP[sp.n]||sp.img;if(im)gSpr(im)}SLOPE=true}
 function peaks(){if(!PEAKS)return;const K=ridgeK();for(const[i,hh,k]of[[0,.27*K[0],.8],[1,.2*K[1],1.6]]){const im=PEAKS[i],H=h*hh,W=h*[.44,.24][i]*im.width/im.height,o=MD2(-sky*w*k,W);for(let x=o-W;x<w;x+=W)ctx.drawImage(im,x,h*.535-H,W+1,H)}}
 
 // ---------- ground textures ----------
@@ -546,10 +618,12 @@ function peaks(){if(!PEAKS)return;const K=ridgeK();for(const[i,hh,k]of[[0,.27*K[
 const TRW=1.5,RTL=6400,GTL=3000,MTL=26000,TEXPAD=24,MD2=(a,b)=>((a%b)+b)%b;
 // freeing a canvas at once (size 0) instead of waiting for the garbage collector: tablets have little canvas memory
 const free=c=>{c.width=c.height=0};
-function tex(W,H,fn){const c=mk(W,H,fn),pad=(s,ww,hh)=>mk(ww,hh+TEXPAD,g=>{g.drawImage(s,0,0,ww,hh);g.drawImage(s,0,0,s.width,s.height*TEXPAD/hh,0,hh,ww,TEXPAD)}),m=[];
-  let s=c,ww=W,hh=H;for(let l=0;l<6;l++){m.push(pad(s,ww,hh));ww/=2;hh/=2;const p=s;s=mk(ww,hh,g=>g.drawImage(p,0,0,ww,hh));if(p!==c)free(p)}free(s);
+// rep: a texture that repeats sideways too. Its halvings are stored already repeated (r times), so a far row takes one or
+// two drawImage calls and not dozens: on a tablet it is the number of calls that costs, not their size
+function tex(W,H,fn,rep){const c=mk(W,H,fn),pad=(s,ww,hh,r)=>mk(ww*r,hh+TEXPAD,g=>{for(let k=0;k<r;k++){g.drawImage(s,0,0,s.width,s.height,k*ww,0,ww,hh);g.drawImage(s,0,0,s.width,s.height*TEXPAD/hh,k*ww,hh,ww,TEXPAD)}}),m=[],R=l=>rep?1<<l:1;
+  let s=c,ww=W,hh=H;for(let l=0;l<6;l++){m.push(pad(s,ww,hh,R(l)));ww/=2;hh/=2;const p=s;s=mk(ww,hh,g=>g.drawImage(p,0,0,ww,hh));if(p!==c)free(p)}free(s);
   const bw=W/2,bh=H/2,b=mk(bw,bh,g=>{for(let k=0;k<16;k++){g.globalAlpha=1/(k+1);const o=k*bh/16*.09;g.drawImage(c,0,o,bw,bh);g.drawImage(c,0,o-bh,bw,bh)}});
-  const o={W,H,m,b:pad(b,bw,bh)};free(b);free(c);return o}
+  const o={W,H,m,rep:!!rep,b:pad(b,bw,bh,R(1))};free(b);free(c);return o}
 // draws fn at y and, near the ends, again one length on, so the texture repeats without a seam
 const wrapY=(g,H,y,r,fn)=>{fn(y);if(y<r)fn(y+H);if(y>H-r)fn(y-H)};
 function blade(g,R,x,y,l,c){g.strokeStyle=c;g.lineWidth=1+R()*1.3;const a=(R()-.5)*2.2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(a)*l,y-Math.cos(a)*l);g.stroke()}
@@ -587,16 +661,16 @@ function sandTex(c,snow){const N=1024,R=prng(98);return tex(N,N,g=>{g.fillStyle=
   for(let k=0;k<150;k++){const x=R()*N,y=R()*N,l=60+R()*160,b=R()*16-8,cc=R()<.5?'rgba(90,36,16,.12)':'rgba(255,214,170,.13)';at(x,y,30,(X,Y)=>{for(const o of[0,-N]){g.strokeStyle=cc;g.lineWidth=2+R()*4;g.beginPath();g.moveTo(X+o,Y);g.quadraticCurveTo(X+o+l/2,Y+b,X+o+l,Y);g.stroke()}})}
   for(let k=0;k<(snow?7000:24000);k++){g.fillStyle=R()<.5?`rgba(80,30,14,${.08+R()*.26})`:`rgba(255,220,180,${.08+R()*.26})`;const q=1+R()*2;g.fillRect(R()*N,R()*N,q*1.4,q)}
   for(let k=0;k<(snow?380:1300);k++){const q=1.2+R()*R()*R()*15;at(R()*N,R()*N,20,(x,y)=>stone(g,R,x,y,q,R()<.7?'#a9593a':'#c98a62'))}
-  if(!snow){g.lineCap='round';for(let k=0;k<90;k++){const cx=R()*N,cy=R()*N;for(let j=0;j<16;j++){const cc=mix(R()<.5?'#a8915a':'#8a7a44','#e0cf96',R()*.5),l=6+R()*10,x=cx+R()*20-10,y=cy+R()*10-5;at(x,y,18,(X,Y)=>blade(g,R,X,Y,l,cc))}}}})}
+  if(!snow){g.lineCap='round';for(let k=0;k<90;k++){const cx=R()*N,cy=R()*N;for(let j=0;j<16;j++){const cc=mix(R()<.5?'#a8915a':'#8a7a44','#e0cf96',R()*.5),l=6+R()*10,x=cx+R()*20-10,y=cy+R()*10-5;at(x,y,18,(X,Y)=>blade(g,R,X,Y,l,cc))}}}},1)}
 function grassTex(c,snow,stony){const N=1024,R=prng(99);return tex(N,N,g=>{g.fillStyle=c.grass;g.fillRect(0,0,N,N);
   const at=(x,y,r,fn)=>{for(const X of x<r?[x,x+N]:x>N-r?[x,x-N]:[x])wrapY(g,N,y,r,Y=>fn(X,Y))};
   for(let k=0;k<90;k++){const r=40+R()*90,dk=R()<.5;at(R()*N,R()*N,r,(x,y)=>{const q=g.createRadialGradient(x,y,0,x,y,r),a=snow?(dk?'120,145,175':'255,255,255'):(dk?'20,40,10':'205,200,110');q.addColorStop(0,`rgba(${a},.15)`);q.addColorStop(1,`rgba(${a},0)`);g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)})}
   if(snow){for(let k=0;k<2600;k++){const r=2+R()*9;at(R()*N,R()*N,12,(x,y)=>{g.fillStyle='rgba(125,150,180,.09)';g.beginPath();g.ellipse(x+2,y+2,r*1.5,r*.8,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(x,y,r*1.4,r*.7,0,0,7);g.fill()})}return}
   g.lineCap='round';for(let k=0;k<(stony?9000:26000);k++){const cc=grassCol(R,c.grass),l=5+R()*10;at(R()*N,R()*N,16,(x,y)=>blade(g,R,x,y,l,cc))}
   if(stony)for(let k=0;k<1500;k++){const r=1.5+R()*R()*12;at(R()*N,R()*N,18,(x,y)=>stone(g,R,x,y,r,c.edge))}
-  else for(let k=0;k<70;k++){const fc=R()<.6?'#f1efe2':'#e6c84a';at(R()*N,R()*N,5,(x,y)=>circ(g,x,y,1.6+R()*1.2,fc))}})}
+  else for(let k=0;k<70;k++){const fc=R()<.6?'#f1efe2':'#e6c84a';at(R()*N,R()*N,5,(x,y)=>circ(g,x,y,1.6+R()*1.2,fc))}},1)}
 // large soft patches of light and shade over road and ground, so the repeats don't show
-const PATCH=tex(256,256,g=>{const R=prng(5);for(let k=0;k<70;k++){const x=R()*256,y=R()*256,r=16+R()*46,dk=R()<.6;for(const X of[x-256,x,x+256])for(const Y of[y-256,y,y+256]){const q=g.createRadialGradient(X,Y,0,X,Y,r),a=dk?'25,30,10':'255,240,180';q.addColorStop(0,`rgba(${a},.17)`);q.addColorStop(1,`rgba(${a},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)}}});
+const PATCH=tex(256,256,g=>{const R=prng(5);for(let k=0;k<70;k++){const x=R()*256,y=R()*256,r=16+R()*46,dk=R()<.6;for(const X of[x-256,x,x+256])for(const Y of[y-256,y,y+256]){const q=g.createRadialGradient(X,Y,0,X,Y,r),a=dk?'25,30,10':'255,240,180';q.addColorStop(0,`rgba(${a},.17)`);q.addColorStop(1,`rgba(${a},0)`);g.fillStyle=q;g.fillRect(X-r,Y-r,2*r,2*r)}}},1);
 // The river at the ford (seg.river: the water and RVB segments of bank on each side), one texture from bank to bank:
 // ragged shores with damp ground and gravel, a stony bed seen through shallow water, darker where it gets deep, and
 // shallower where the road crosses it (u = 0). On snow the shores are frozen. RVW = its width before it repeats, RVL = length
@@ -629,7 +703,7 @@ function riverTex(L,snow){const W=2048,H=1536,R=prng(61),px=H/L,sn=(x,p)=>Math.s
 function surfTex(){const N=1024,R=prng(62);return tex(N,N,g=>{g.lineCap='round';
   for(let k=0;k<2300;k++){const big=k<160,x=R()*N,y=R()*N,l=(big?70:10)+R()*(big?150:46),q=(big?5:1)+R()*(big?9:2.6),b=(R()-.5)*(big?44:20),a=(big?.05:.1)+R()*(big?.08:.24);g.strokeStyle=R()<.52?`rgba(222,240,244,${a})`:`rgba(10,38,44,${a})`;g.lineWidth=q;
     for(const X of[x-N,x,x+N])for(const Y of[y-N,y,y+N]){if(X>N+9||X+l<-9||Y>N+30||Y<-30)continue;g.beginPath();g.moveTo(X,Y);g.quadraticCurveTo(X+l/2,Y+b,X+l,Y);g.stroke()}}
-  for(let k=0;k<260;k++){g.fillStyle=`rgba(255,255,255,${.35+R()*.5})`;g.fillRect(R()*(N-14),R()*N,3+R()*10,1+R()*1.2)}})}
+  for(let k=0;k<260;k++){g.fillStyle=`rgba(255,255,255,${.35+R()*.5})`;g.fillRect(R()*(N-14),R()*N,3+R()*10,1+R()*1.2)}},1)}
 // foam round a stone standing in the river, with its wake downstream (the river flows to the right)
 const FOAM=mk(320,64,g=>{const R=prng(63);for(let k=0;k<520;k++){const a=R()*6.283,up=.5-.5*Math.cos(a),gap=.5+.5*Math.sin(a*5+1)*Math.sin(a*2.3);if(R()>.2+.5*up+.3*gap)continue;const q=.8+R()*.34,x=110+Math.cos(a)*90*q,y=32+Math.sin(a)*19*q;circ(g,x,y,.8+R()*2.6,`rgba(255,255,255,${(.08+R()*.3)*(.4+.6*up)})`)}
   for(let k=0;k<260;k++){const u=R(),s=R()<.5?-1:1,x=150+u*165,y=32+s*(17-u*6)*(.5+R()*.6);g.fillStyle=`rgba(255,255,255,${(1-u)*(.1+R()*.4)})`;g.fillRect(x,y,4+R()*16,1+R()*1.8)}});
@@ -647,21 +721,21 @@ let texK='';function warmTex(){const snow=mode==='neve',k=track+mode;if(k===texK
   if(rv.length){RIV=riverTex(rv.length*SEG,snow);RIV.v0=rv[0].index*SEG;RIV.len=rv.length*SEG;SURF=SURF||surfTex()}}
 // Calls fn for each thin row of the ground between b (far) and a (near): y, height, road centre, road half-width,
 // scale, and the distances of its top and bottom edge. 1/z is linear down the screen, like x and w
-// lowQ (0..2): thicker rows, then no motion blur or patches either, on a device that can't keep up (see frame())
-let lowQ=0;
+// lowQ: thicker rows from 1, no motion blur or patches from 2
 function rows(a,b,st,fn){const H=a.y-b.y,y1=Math.min(BK1||BK2?h*1.6:h,a.y),z0=DEPTH/b.scale,flat=a.scale===b.scale,k=z0*z0/(PZ*h/2),Z=t=>flat?z0-t*H*k:DEPTH/(b.scale+(a.scale-b.scale)*t);
-  st+=lowQ;for(let y=Math.max(0,b.y);y<y1;){const n=Math.min(y1-y,y>h*.72?st+1:st),t=(y-b.y)/H,u=(y+n-b.y)/H,m=(t+u)/2;fn(y,n,b.x+(a.x-b.x)*m,b.w+(a.w-b.w)*m,b.scale+(a.scale-b.scale)*m,Z(t),Z(u));y+=n}}
+  st+=Math.min(2,lowQ);for(let y=Math.max(0,b.y);y<y1;){const n=Math.min(y1-y,y>h*.72?st+1:st),t=(y-b.y)/H,u=(y+n-b.y)/H,m=(t+u)/2;fn(y,n,b.x+(a.x-b.x)*m,b.w+(a.w-b.w)*m,b.scale+(a.scale-b.scale)*m,Z(t),Z(u));y+=n}}
 // One row of a texture: uw, vl = its size on the ground (units), xl..xr = where on screen, cx = the screen x of its u=0
 // TV0: where along the track (units) the texture starts
 let TV0=0;
-function trow(T,uw,vl,y,n,cx,pu,zt,zb,xl,xr,blur){const v=(zt-zb)/vl*T.H/n,u=T.W/(uw*pu),l=Math.max(0,Math.min(T.m.length-1,Math.round(Math.log2(Math.max(u,v*.6))))),tw=uw*pu,f=MD2(-(pos+zt-TV0)/vl,1),dv=(zt-zb)/vl;
-  const lay=(im,W,H)=>{const sy=f*H,sh=Math.min(TEXPAD,Math.max(.01,dv*H));for(let k=Math.floor((xl-cx)/tw);cx+k*tw<xr;k++){const X=cx+k*tw,x0=Math.max(xl,X),x1=Math.min(xr,X+tw);if(x1-x0<.5)continue;ctx.drawImage(im,(x0-X)/tw*W,sy,(x1-x0)/tw*W,sh,x0,y,x1-x0,n)}};
-  lay(T.m[l],T.W>>l,T.H>>l);if(blur>.05&&l<2){const g=ctx.globalAlpha;ctx.globalAlpha=g*blur;lay(T.b,T.W/2,T.H/2);ctx.globalAlpha=g}}
+function trow(T,uw,vl,y,n,cx,pu,zt,zb,xl,xr,blur){const v=(zt-zb)/vl*T.H/n,u=T.W/(uw*pu),l=Math.max(0,Math.min(T.m.length-1,Math.round(Math.log2(Math.max(u,v*.6))))),f=MD2(-(pos+zt-TV0)/vl,1),dv=(zt-zb)/vl;
+  const lay=(im,W,H,r)=>{const tw=uw*pu*r,sy=f*H;W*=r;const sh=Math.min(TEXPAD,Math.max(.01,dv*H));for(let k=Math.floor((xl-cx)/tw);cx+k*tw<xr;k++){const X=cx+k*tw,x0=Math.max(xl,X),x1=Math.min(xr,X+tw);if(x1-x0<.5)continue;ctx.drawImage(im,(x0-X)/tw*W,sy,(x1-x0)/tw*W,sh,x0,y,x1-x0,n)}};
+  lay(T.m[l],T.W>>l,T.H>>l,T.rep?1<<l:1);if(blur>.05&&l<2){const g=ctx.globalAlpha;ctx.globalAlpha=g*blur;lay(T.b,T.W/2,T.H/2,T.rep?2:1);ctx.globalAlpha=g}}
 const blurK=()=>lowQ>1?0:air?.3:Math.min(.72,speed/MAX*.95);
 function groundTex(s,a,b,snow){const T=texOf(s.color,snow).grass,bl=blurK(),L=p=>CLF?(CLF<0||CLF===2?p.x-p.w*CLX:CLW<0?p.x-p.w*WLX:0):0,Q=p=>CLF?(CLF>0?p.x+p.w*CLX:CLW>0?p.x+p.w*WLX:w):w,la=L(a),lb=L(b),ra=Q(a),rb=Q(b),H=a.y-b.y,bk=(BK2/b.w+BK1/a.w)/2;
   // on a banked curve the ground beside the road is level, but as high (or low) as the road's edge there
   if(bk){rows(a,b,2,(y,n,x,rw,sc,zt,zb)=>{const e=rw*BKOUT,d=Math.round(e*bk),pu=sc*w/2;if(x-e>0)trow(T,GTL,GTL,y+d,n+8,x,pu,zt,zb,0,x-e,bl);if(x+e<w)trow(T,GTL,GTL,y-d,n+8,x,pu,zt,zb,x+e,w,bl)});return}
   rows(a,b,2,(y,n,x,rw,sc,zt,zb)=>{const pu=sc*w/2,m=(y+n/2-b.y)/H,xl=Math.max(0,lb+(la-lb)*m),xr=Math.min(w,rb+(ra-rb)*m),e=rw*1.15;
+    if(e<w*.15){if(xl<xr)trow(T,GTL,GTL,y,n,x,pu,zt,zb,xl,xr,bl);return}// far away: one row, also under the road
     if(xl<x-e)trow(T,GTL,GTL,y,n,x,pu,zt,zb,xl,Math.min(xr,x-e),bl);if(xr>x+e)trow(T,GTL,GTL,y,n,x,pu,zt,zb,Math.max(xl,x+e),xr,bl)})}
 // the road; on a banked stretch the rows are sheared to follow it
 function roadRows(s,a,b,snow){const T=texOf(s.color,snow).road,bl=blurK();if(BK1||BK2){const k=(BK2/b.w+BK1/a.w)/2,m=(a.x-b.x)/(a.y-b.y);ctx.save();ctx.transform(1,-k,0,1+k*m,0,k*(b.x-m*b.y))}
@@ -1082,14 +1156,13 @@ function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve',S=(
 // Guardrail along a drop (seg.cliff): a grey metal band on short posts, drawn with the sprites like the bridge railings
 function guard(s){const a=s.p1.screen,b=s.p2.screen,ra=240*a.scale*h/2,rb=240*b.scale*h/2,snow=mode==='neve';
   if(Math.min(a.y-ra*1.08,b.y-rb*1.08)>=s.clip)return;// all of it behind the nearer road
-  // clipped only where the nearer road may cover it; far away (s.far) just the band, a pixel or two high
-  const cl=Math.max(a.y,b.y)>s.clip;if(cl){ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip()}ctx.globalAlpha=Math.min(1,s.fog*1.3);
+  // far away (s.far) just the band, a pixel or two high
+  const op=Math.min(1,s.fog*1.3),pl=SLOPE?(...a)=>gFlat(...a,op,s.clip):(...a)=>{ctx.globalAlpha=op;poly(...a);ctx.globalAlpha=1};
   for(const sg of s.cliff===2?[-1,1]:[s.cliff]){const xa=a.x+sg*a.w*GRX,xb=b.x+sg*b.w*GRX;
-    if(s.far){poly(xa,a.y-ra,xb,b.y-rb,xb,b.y-rb*.58,xa,a.y-ra*.58,snow?'#dfe4e8':'#a2a8ad');continue}
-    if(s.index%2===0){const pw=Math.max(1,a.w*.03);ctx.fillStyle='#5d6166';ctx.fillRect(xa-pw/2,a.y-ra*.9,pw,ra*.9)}
-    poly(xa,a.y-ra,xb,b.y-rb,xb,b.y-rb*.7,xa,a.y-ra*.7,'#b4babf');poly(xa,a.y-ra*.7,xb,b.y-rb*.7,xb,b.y-rb*.58,xa,a.y-ra*.58,'#7d848a');
-    if(snow)poly(xa,a.y-ra*1.08,xb,b.y-rb*1.08,xb,b.y-rb,xa,a.y-ra,'#f4f7f9')}
-  if(cl)ctx.restore();ctx.globalAlpha=1}
+    if(s.far){pl(xa,a.y-ra,xb,b.y-rb,xb,b.y-rb*.58,xa,a.y-ra*.58,snow?'#dfe4e8':'#a2a8ad');continue}
+    if(s.index%2===0){const p=Math.max(1,a.w*.03)/2;pl(xa-p,a.y-ra*.9,xa+p,a.y-ra*.9,xa+p,a.y,xa-p,a.y,'#5d6166')}
+    pl(xa,a.y-ra,xb,b.y-rb,xb,b.y-rb*.7,xa,a.y-ra*.7,'#b4babf');pl(xa,a.y-ra*.7,xb,b.y-rb*.7,xb,b.y-rb*.58,xa,a.y-ra*.58,'#7d848a');
+    if(snow)pl(xa,a.y-ra*1.08,xb,b.y-rb*1.08,xb,b.y-rb,xa,a.y-ra,'#f4f7f9')}}
 // The mountain under the road: where the road runs above eye level (above the horizon, far ahead up the climb) the
 // ground under it is drawn down to the horizon, spreading out as it goes down like a slope, so the road lies on the
 // mountainside instead of hanging in the sky. Below the horizon nothing is added: there the valley shows beyond the
@@ -1110,16 +1183,20 @@ function mass(i0,D,snow){const Y0=Math.round(h*.53),cw=w/MASSN;let n1=D-1;
     if(any){const m=segs[(i0+((n0+n1)>>1))%segs.length];
       if(!m.mc)m.mc={day:mix(m.color.grass,'#2b2a20',.14),snow:mix((SNOWPAL.get(m.color)||m.color).grass,'#2b2a20',.08)};
       // the farthest slopes come into view little by little, over the ranges behind them
-      const op=Math.min(1,m.fog*4.5);ctx.globalAlpha=op;ctx.fillStyle=slope(mix(m.mc[snow?'snow':'day'],fogC,1-m.fog),snow);ctx.beginPath();cols(MTOP,MBOT,cw);ctx.fill();ctx.globalAlpha=1;
+      const op=Math.min(1,m.fog*4.5);
+      if(SLOPE)for(let i=0;i<MASSN;i++){if(MTOP[i]<MBOT[i]&&MTOP[i+1]<MBOT[i+1])gFlat(i*cw,MTOP[i],i*cw+cw,MTOP[i+1],i*cw+cw,MBOT[i+1],i*cw,MBOT[i],m.mc[snow?'snow':'day'],op,1e6,2,1-m.fog)}
+      else{ctx.globalAlpha=op;ctx.fillStyle=slope(mix(m.mc[snow?'snow':'day'],fogC,1-m.fog),snow);ctx.beginPath();cols(MTOP,MBOT,cw);ctx.fill();ctx.globalAlpha=1}
       // over the silhouette, the slopes themselves: slices of the slope texture going down from the edge of the road
-      if(SLOPE)for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],lod=n=>n>=420?8:n>=DRAW?4:n>70||lowQ?2:1,k=s.index%lod(n),e=lod(n)-k;if(k&&lod(n-1)===lod(n)||s.index+e>=segs.length||n+e>D||s.p1.camera.z<=DEPTH)continue;
+      if(SLOPE)for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],lod=n=>n>=420?8:n>=DRAW?4:n>70?2:1,k=s.index%lod(n),e=lod(n)-k;if(k&&lod(n-1)===lod(n)||s.index+e>=segs.length||n+e>D||s.p1.camera.z<=DEPTH)continue;
         const t=segs[s.index+e],p=s.p1.screen,q=segs[s.index+e-1].p2.screen,fa=flank(s),fb=flank(t),
           d=(s.cliff?Math.max(RIDGED*(1.15+.15*Math.sin(s.index*.07)),(Y0-p.y)/p.scale/h*2):(Y0-Math.min(p.y,q.y))/p.scale/h*2)*fa;if(d<=0)continue;
-        for(const g of[-1,1])fall(p.x+g*p.w*MASSX,p.y,q.x+g*q.w*MASSX,q.y,[g*p.scale*w/2,p.scale*h/2/fa],[g*q.scale*w/2,q.scale*h/2/fb],d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}}
+        for(const g of[-1,1])fall(p.x+g*p.w*MASSX,p.y,1/p.scale,q.x+g*q.w*MASSX,q.y,1/q.scale,[g*p.scale*w/2,p.scale*h/2/fa],[g*q.scale*w/2,q.scale*h/2/fb],d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}}
     if(n0===DRAW)mist(Y0);
-    n1=n0-1}}
+    n1=n0-1}
+  if(SLOPE)gFlush(snow)}
 // mist lying in the valley: it hides where the far slopes and ranges meet the valley floor
-function mist(y){const c=fogC,g=ctx.createLinearGradient(0,y-h*.07,0,y+h*.07);g.addColorStop(0,c+'00');g.addColorStop(.5,c+'b8');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(0,y-h*.07,w,h*.14)}
+function mist(y){const c=fogC,H=h*.07;if(SLOPE){gFlat(0,y-H,w,y-H,w,y,0,y,c,0,1e6,3,0,.72);gFlat(0,y,w,y,w,y+H,0,y+H,c,.72,1e6,3,0,0);return}
+  const g=ctx.createLinearGradient(0,y-h*.07,0,y+h*.07);g.addColorStop(0,c+'00');g.addColorStop(.5,c+'b8');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(0,y-h*.07,w,h*.14)}
 // Adds to the current path the columns i0..i1 where top < bottom, each run of them as one closed shape
 function cols(T,B,cw,i0=0,i1=MASSN){for(let i=i0;i<=i1;){if(T[i]>=B[i]){i++;continue}let j=i;while(j<i1&&T[j+1]<B[j+1])j++;
   ctx.moveTo(i*cw,T[i]);for(let k=i+1;k<=j;k++)ctx.lineTo(k*cw,T[k]);for(let k=j;k>=i;k--)ctx.lineTo(k*cw,B[k]);ctx.closePath();i=j+1}}
@@ -1138,9 +1215,9 @@ function clipAdd(s){const a=s.p1.screen,b=s.p2.screen,cf=s.cliff||0,wl=s.wall||0
   for(let i=i0;i<=i1;i++){const X=i*cw,y=X>=Lb&&X<=Rb?b.y:a.y;if(y<TOPC[i])TOPC[i]=y}}
 // One segment's slice of the mountainside (see HFOOT): its strip of the slope texture, skewed to lie on the slope. Near the
 // car a segment is cut in two, so the slices follow the perspective; far away two segments make one slice
-function hill(s,snow,n){if(s.far&&(s.index&1&&n>DRAW||n>drawN()-2))return;const N=segs.length,e=s.far?2-(s.index&1):1,l=segs[(s.index+e-1)%N],a=s.p1.screen,b=l.p2.screen,sg=s.wall,Ha=hillH(s.index)*s.hk,Hb=hillH(s.index+e)*(segs[(s.index+e)%N].hk||s.hk),q=n<30?2:1;
-  if(Math.min(a.y-Ha*a.scale*h/2,b.y-Hb*b.scale*h/2)>=s.clip||!SLOPE)return;// all of it behind the nearer road
-  const za=1/a.scale,zb=1/b.scale,P=f=>{const sc=1/(za+(zb-za)*f),m=a.scale===b.scale?f:(a.scale-sc)/(a.scale-b.scale),x=a.x+(b.x-a.x)*m+sg*(a.w+(b.w-a.w)*m)*HFOOT,y=a.y+(b.y-a.y)*m,H=(Ha+(Hb-Ha)*f)*sc;return[x,y,x+sg*H*HRUN*w/2,y-H*h/2]};
+function hill(s,snow,n){if(!SLOPE||s.far&&(s.index&1&&n>DRAW||n>drawN()-2))return;const N=segs.length,e=s.far?2-(s.index&1):1,l=segs[(s.index+e-1)%N],a=s.p1.screen,b=l.p2.screen,sg=s.wall,Ha=hillH(s.index)*s.hk,Hb=hillH(s.index+e)*(segs[(s.index+e)%N].hk||s.hk),q=n<30?2:1;
+  if(Math.min(a.y-Ha*a.scale*h/2,b.y-Hb*b.scale*h/2)>=s.clip)return;// all of it behind the nearer road
+  const za=1/a.scale,zb=1/b.scale,P=f=>{const sc=1/(za+(zb-za)*f),m=a.scale===b.scale?f:(a.scale-sc)/(a.scale-b.scale),x=a.x+(b.x-a.x)*m+sg*(a.w+(b.w-a.w)*m)*HFOOT,y=a.y+(b.y-a.y)*m,H=(Ha+(Hb-Ha)*f)*sc;return[x,y,x+sg*H*HRUN*w/2,y-H*h/2,1/sc]};
   const op=Math.min(1,s.fog*4.5),low=1-Math.max(.3,Math.min(1,s.hk*1.6)),y0=SLH*low,top=i=>Math.min(1,(SLH-crest(i%SLN*SLU))/(SLH-y0));// a low bank shows only the lower part of the texture
   // the far side of the slope, falling away behind its top: it shows where the slope ends or turns away
   // it starts right at the ragged top (crest()) and goes down to where it meets the flank below the road (flank()), or to the ground in front of it (CLIPS)
@@ -1148,10 +1225,8 @@ function hill(s,snow,n){if(s.far&&(s.index&1&&n>DRAW||n>drawN()-2))return;const 
     let d=(Hs*(1+HRUN/fl)-(MASSX-HFOOT)*RW/fl)/(1/HBACK-1/fl),i=sg>0?Math.ceil(x0/cw):Math.floor(x0/cw),pd=0,go=d>0;
     for(i=Math.max(0,Math.min(MASSN,i));go&&i>=0&&i<=MASSN;i+=sg){const t=Math.abs(i*cw-x0),e=y1+t*g-CLIPS[C+i];if((i*cw-x0)*sg<0){if(e>0&&t<cw)go=false;continue}if(t>d*Math.abs(va[0]))break;
       if(e>=0){d=pd<0?(t-cw*e/(e-pd))/Math.abs(va[0]):0;break}pd=e}
-    if(go&&d>0)fall(x0,y1,B[0]+(B[2]-B[0])*tb,B[1]+(B[3]-B[1])*tb,va,V(b),d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}
-  const cl=Math.max(a.y,b.y)>s.clip;if(cl){ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip()}
-  for(let k=q-1;k>=0;k--)slab(P(k/q),P((k+1)/q),(s.index%SLN+k*e/q)*SLU,SLU*e/q,y0,SLH,s.alt,1-s.fog,op);
-  if(cl)ctx.restore()}
+    if(go&&d>0)fall(x0,y1,za,B[0]+(B[2]-B[0])*tb,B[1]+(B[3]-B[1])*tb,zb,va,V(b),d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}
+  for(let k=q-1;k>=0;k--)slab(P(k/q),P((k+1)/q),(s.index%SLN+k*e/q)*SLU,SLU*e/q,y0,s.alt,1-s.fog,op,s.clip)}
 // Railings along the bridge deck, drawn with the sprites (far to near) so nearer ones cover farther ones
 function rails(s){const a=s.p1.screen,b=s.p2.screen,ra=420*a.scale*h/2,rb=420*b.scale*h/2,snow=mode==='neve';
   ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip();ctx.globalAlpha=Math.min(1,s.fog*1.3);
@@ -1395,10 +1470,11 @@ function render(){
     for(const sp of s.sprites){const im=snow&&(CAN()&&CANSNOW[sp.n]||SNOWSP[sp.n])||sp.img;if(!im||sp.ob&&n>=DRAW)continue;const dw=sp.w*sc*w/2,dh=dw*im.height/im.width*(sp.hs||1),dX=s.p1.screen.x+sc*sp.off*RW*w/2-dw/2,
         bs=s.bk?-Math.max(-BKOUT,Math.min(BKOUT,sp.off))*s.bk*sc*h/2:0,dY=s.p1.screen.y-dh+bs-(sp.up||0)*sc*h/2;// on a banked curve: stands on the sloping ground; up = on the hillside
       if(dX>w||dX+dw<0||dw<1)continue;const cH=Math.max(0,dY+dh-(sp.low?groundTop(n,dX+dw/2):s.clip)-bs);if(cH>=dh)continue;
-      ctx.globalAlpha=Math.min(1,s.fog*1.3)*pa;if(!cH&&!sp.up&&!NOSHD[sp.n]&&dw>5&&s.water!==1)ctx.drawImage(SHD,dX-dw*.02,dY+dh-dw*.1,dw*1.22,dw*.19);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH);
+      const op=Math.min(1,s.fog*1.3)*pa;if(SLOPE){if(!cH&&!sp.up&&!NOSHD[sp.n]&&dw>5)gPic(SHD,dX-dw*.02,dY+dh-dw*.1,dw*1.22,dw*.19,1,op);gPic(im,dX,dY,dw,dh,1-cH/dh,op);continue}
+      ctx.globalAlpha=op;if(!cH&&!sp.up&&!NOSHD[sp.n]&&dw>5&&s.water!==1)ctx.drawImage(SHD,dX-dw*.02,dY+dh-dw*.1,dw*1.22,dw*.19);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH);
       if(sp.n==='tower'&&night&&dY<s.clip)LAMPS.push([dX+dw/2,dY+dh*.06,dw,s.fog,dY+dh]);
       if(sp.wet&&!cH&&dw>5){const q=1+.05*Math.sin(clock*4+sp.off*9);ctx.drawImage(FOAM,dX-dw*.12*q,dY+dh-dw*.13*q,dw*1.75*q,dw*.25*q)}}}
-  ctx.globalAlpha=1;car();if(snow)snowfall();
+  if(SLOPE)gFlush(snow);ctx.globalAlpha=1;car();if(snow)snowfall();
   if(night){const L=LAMPS.slice(-3).map(lampSpot);ctx.globalCompositeOperation='source-atop';ctx.drawImage(mask,(w-mask.width)/2+tilt*w*.05,0);for(const l of L)if(l)ctx.drawImage(l[0],l[1],l[2],l[3],l[4]);ctx.globalCompositeOperation='source-over';ctx=main;ctx.drawImage(layer,0,0);nightLights()}
   drawFx();
   const showBk=state==='run'&&!paused&&Math.abs(px)>BKOFF;if(BK.hidden===showBk)BK.hidden=!showBk;
@@ -1695,14 +1771,16 @@ $('fs').addEventListener('click',()=>{try{const d=document;if(d.fullscreenElemen
 
 // ---------- loop ----------
 let last=performance.now(),acc=0;
-// Slower than about 45 fps over two seconds of driving: try drawing the ground more coarsely. If that doesn't make it any
-// faster (a screen held at 30 fps to save power, say) go back to the finer one and leave it there
+// Slower than about 45 fps over a second and a half of driving: draw less, one step at a time (lowQ): the ground more
+// coarsely, then without motion blur, then with fewer and fewer pixels. If even the last step doesn't make it any faster
+// (a screen held at 30 fps to save power, say) go back to the full picture and leave it there
 let qT=0,qN=0,qWas=0,qEnd=false;
-function autoQ(ft){if(qEnd||state!=='run'||paused||ft>200)return;qT+=ft;qN++;if(qT<2000)return;const av=qT/qN;qT=qN=0;
-  if(qWas&&av>qWas*.92){lowQ--;qEnd=true}else if(av>22&&lowQ<2){qWas=av;lowQ++}else qWas=0}
+function setQ(q){lowQ=q;resize()}
+function autoQ(ft){if(qEnd||state!=='run'||paused||ft>1000)return;qT+=ft;qN++;if(qT<1500)return;const av=qT/qN;qT=qN=0;
+  if(av<=22)return;qWas=qWas||av;if(lowQ<3)setQ(lowQ+1);else{qEnd=true;if(av>qWas*.85)setQ(0)}}
 function frame(now){autoQ(now-last);
   acc+=Math.min(.1,(now-last)/1000);last=now;while(acc>=STEP){if(!paused)update(STEP);acc-=STEP}render();requestAnimationFrame(frame)}
-resize();requestAnimationFrame(frame);
+resize();requestAnimationFrame(()=>setTimeout(()=>requestAnimationFrame(frame)));// the menu shows first, then the track is got ready behind it
 // Offline support: register the service worker when served over https or localhost
 if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 // When installed as an app the screen is already full: hide the fullscreen button

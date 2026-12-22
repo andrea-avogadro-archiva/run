@@ -1,11 +1,11 @@
 # Idee per nuovi percorsi
 
-Proposte da riprendere più avanti. Ogni percorso, come Bosco e Salti, si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
+Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
 
 ## Percorsi già fatti
 
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
-- **Salti**: tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.
+- **Canyon** (nel codice `salti`): canyon di roccia rossa con un cantiere vicino al fango e una strettoia tra alte rocce sulla salita prima del ponte; tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.
 - **Montagna**: tornanti in salita tra il fianco della montagna e lo strapiombo sulla valle, strada di cresta al passo, discesa veloce con dossi; ostacoli a sorpresa: rocce cadute.
 
 ## Proposte

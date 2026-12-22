@@ -231,17 +231,13 @@ const MIX=new Map();
 function mix(c1,c2,t){const q=Math.round(Math.max(0,Math.min(1,t))*24);if(!q)return c1;const k=c1+c2+q;let r=MIX.get(k);
   if(!r){const P=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),A=P(c1),B=P(c2);r='#'+A.map((v,i)=>Math.round(v+(B[i]-v)*q/24).toString(16).padStart(2,'0')).join('');MIX.set(k,r)}
   return r}
-// The hillside rising on the uphill side of the mountain road (seg.wall), in place of a wall: earth lower down, stones
-// near the pass, with a darker foot and a grassy (or stony) top. Each segment draws its slice of the slope, far to
-// near with the sprites. The slope starts at HFOOT road half-widths, rises hillH units and runs out HRUN of that
-const HFOOT=1.35,HRUN=1.2,hillH=i=>2300+600*Math.sin(i*.21)+400*Math.sin(i*.057+1);
-// Above the hillside the mountain itself goes on rising at the same slope to a summit sideH units above the road (never
-// above MPEAK, a world height set by the track a bit above the pass), then falls again, see side(). seg.hk (0..1) scales both where the hillside starts or ends with no hillside
-// next to it (the foot of the climb, the ridge, the end of the descent), so the mountain rises gradually there
-let MPEAK=0;const sideH=i=>4500+2000*Math.sin(i*.05)+1200*Math.sin(i*.13+2);
-// the colours of a segment's slice: [foot, face, top], by day and on snow (k alternates like the road stripes)
-function hillCols(alt,k){const t=Math.max(0,Math.min(1,(alt-.35)/.45)),face=mix(k?'#836d4b':'#8e7855',k?'#8c8677':'#9a9485',t);
-  return{day:[mix(face,'#3a3024',.3),face,mix(k?'#678b3e':'#719647',k?'#a29d8e':'#aea999',t)],snow:[k?'#9c978e':'#a8a39a',k?'#dfe7ee':'#ebf1f5',k?'#f4f7fa':'#fbfcfd']}}
+// The mountainside rising on the uphill side of the mountain road (seg.wall): it starts at HFOOT road half-widths, rises
+// hillH units and runs out HRUN of that. Each segment draws its slice of it (hill()), far to near with the sprites. seg.hk
+// (0..1) scales it: where the uphill side changes it sinks to a low bank and rises again, so no slope starts at full height
+// Behind its top the slope falls away again, HBACK out for each unit down
+const HFOOT=1.35,HRUN=1.1,HBACK=1.6,hillH=i=>3900+900*Math.sin(i*.043)+600*Math.sin(i*.101+1)+300*Math.sin(i*.23+2);
+// The ground falling away into the valley starts MASSX half-widths from the middle; flank() = how gently it falls
+const MASSX=1.6,flank=s=>1.4*(1+(s.cliff?1:0)*(1+.3*(s.rk||0)));
 // Snow course: packed snow road with brown ruts, white snow banks at the edges, deep snow off the road,
 // an icy stream at the ford and grey slush where the mud is. Each day palette maps to a snowy one.
 const SNOWPAL=new Map([
@@ -450,6 +446,98 @@ let MESA=null;function warmMesas(){if(MESA)MESA.forEach(free);const night=mode==
     g.globalCompositeOperation='source-atop';const c=night?'#0b1226':snow?'#dde4ec':hz,z=g.createLinearGradient(0,H*.2,0,H),A=v=>c+Math.round(255*v).toString(16).padStart(2,'0');z.addColorStop(0,A(snow?k*.7:k*.75));z.addColorStop(1,A(Math.min(.95,k*1.35)));g.fillStyle=z;g.fillRect(0,0,W,H)}))}
 function mesas(){if(!MESA)return;for(const[i,hh,k]of[[0,.3,.8],[1,.25,1.6]]){const im=MESA[i],H=h*hh,W=H*im.width/im.height,o=MD2(-sky*w*k,W);for(let x=o-W;x<w;x+=W)ctx.drawImage(im,x,h*.535-H,W+1,H)}}
 
+// ---------- mountains ----------
+// smooth random noise on a grid that repeats every p cells across and py down, and its sum over octaves: soft (fbm) or sharp-crested (rdg)
+const NG=(()=>{const R=prng(71),a=new Float32Array(65536);for(let i=0;i<65536;i++)a[i]=R();return a})(),sm=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function vn(x,y,p,py=256,o=0){const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),a=((i%p)+p)%p,b=(a+1)%p,J=((((j%py)+py)%py+o)&255)<<8,K=((((j+1)%py+py)%py+o)&255)<<8,s=NG[J+a],t=NG[K+a],m=s+(NG[J+b]-s)*u;return m+(t+(NG[K+b]-t)*u-m)*v}
+function fbm(x,y,p,n,py=256){let s=0,a=.5;for(let o=0;o<n;o++){s+=a*vn(x,y,p,py,o*31);x*=2;y*=2;p*=2;py=Math.min(256,py*2);a*=.5}return s/(1-a*2)}
+function rdg(x,y,p,n,py=256){let s=0,a=.55,k=1;for(let o=0;o<n;o++){let r=1-Math.abs(2*vn(x,y,p,py,o*31)-1);r*=r*k;k=Math.min(1,r*1.7);s+=a*r;x*=2;y*=2;p*=2;py=Math.min(256,py*2);a*=.5}return s}
+const rgb=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+// The ranges on the horizon, always there from the start to the finish: a landscape of noise seen from the front and lit
+// from the right, with woods, meadows, rock and snow by height and steepness, painted once per setting as two strips that
+// repeat: the high range far away and the wooded mountains in front of it
+let PEAKS=null,SLOPE=null,FLANK=null;
+function range(o,snow,night){const W=2048,H=o.H,n=o.n,F=new Float32Array((n+1)*W),Y=(k,i)=>(k/n*o.rise+F[k*W+i])*H;
+  for(let k=0;k<=n;k++){const z=k/n,e=(o.lo+(1-o.lo)*sm(z*1.15))*Math.min(1,.04+z*7);for(let x=0;x<W;x++){const X=x/W*o.per,b=vn(X*.5,z*o.dz*.5+o.sd+90,o.per/2);F[k*W+x]=o.amp*e*(.35+.65*b)*(.1+.62*rdg(X,z*o.dz+o.sd,o.per,5)+.5*fbm(X,z*o.dz+o.sd+50,o.per,4))}}
+  const hz=rgb(night?'#1a2640':snow?'#dbe4ec':'#b9cfda'),C={rock:rgb('#8b8580'),rock2:rgb('#6d655f'),snow:rgb('#f6f9fc'),mead:rgb(snow?'#e4ebf1':'#7f9455'),wood:rgb(snow?'#7d8f8c':'#39563a')};
+  return mk(W,H,g=>{const im=g.createImageData(W,H),D=im.data,c=[0,0,0],q=[0,0,0];
+    for(let x=0;x<W;x++){let top=H;const xa=(x+W-1)%W,xb=(x+1)%W;let yp=0,al=1;
+      for(let k=0;k<n;k++){const y=H-Y(k,x),i=k*W+x,f=F[i],z=k/n;if(y>=top){yp=0;continue}
+        const dx=(F[k*W+xb]-F[k*W+xa])*H*.5,dz=(F[i+W]-f)*H/o.zpx,l=1/Math.hypot(dx,dz,1),nl=(-dx*.62+.5+dz*.48)*l,st=1-l,d=fbm(x/W*o.per*16,z*o.dz*16,o.per*16,2)-.5;
+        const v=f/o.amp+d*.16,sn=sm((v-o.snow+(snow?.35:0))/.07)*(1-.75*sm((st-.62)/.2)),wd=(1-sm((v-o.wood)/.06))*(1-.6*sm((st-.6)/.2)),rk=sm((st-.3)/.25+(v-o.wood-.1)*2),lit=.42+.95*Math.max(0,nl)+d*.2,ha=Math.min(.96,o.h0+o.h1*z+(1-Math.min(1,f/o.amp*2))*o.h2);
+        for(let j=0;j<3;j++){let r=C.rock2[j]+(C.rock[j]-C.rock2[j])*(d+.5);r=C.mead[j]+(r-C.mead[j])*rk;r+=(C.wood[j]*(.8+d*.9)-r)*wd;r+=(C.snow[j]-r)*sn;r*=j===2?Math.min(1.2,lit*.86+.18):lit;// shadows a little blue
+          if(night)r=r*[.17,.2,.34][j]+[2,5,14][j];q[j]=r+(hz[j]-r)*ha}
+        // from this point up to where the last visible one was: one colour fading into the next
+        const y1=Math.floor(top),y0=Math.max(0,Math.floor(y));if(!yp)for(let j=0;j<3;j++)c[j]=q[j];
+        for(let t=y1-1;t>=y0;t--){const m=(y1-t)/(y1-y0),I=(t*W+x)*4;for(let j=0;j<3;j++)D[I+j]=c[j]+(q[j]-c[j])*m;D[I+3]=255}
+        if(y0<y1)al=1-(y-y0);
+        for(let j=0;j<3;j++)c[j]=q[j];top=Math.min(top,y0);yp=1}
+      if(top>0)D[(top*W+x)*4+3]=255*al}
+    g.putImageData(im,0,0)})}
+// The mountainside beside the road, one texture per height (woods and earth, pasture and rock, stones near the pass): SLN
+// segments long, SLU px each, foot at the bottom, with a ragged top. m = it and its halvings; f = the small ones faded by fog
+const SLN=64,SLU=32,SLW=SLN*SLU,SLH=640,SFOG=14;
+// the ragged top edge of the slope: its row in the texture at column x, the same for all three
+const crest=x=>SLH*(.01+.085*fbm(x/SLW*16,3,16,3));
+function slopeTex(kd,snow,fog){const W=SLW/2,H=SLH/2,P=[['#6f9040','#7d6446','#5c4730'],['#8b9a52','#8c7f6b','#665a49'],['#99927c','#948d82','#6b645b']][kd].map(rgb),SN=rgb('#f3f7fb'),R=prng(300+kd),F=new Float32Array(W*(H+1)),cut=[.4,.55,.7][kd];
+  // relief: gullies running down the slope and rocky lumps, stronger where the rock is bare
+  for(let y=0;y<=H;y++)for(let x=0;x<W;x++){const u=x/W*8,v=y/H*3;F[y*W+x]=rdg(u+0,v*.8+kd*40,8,5)*.75+fbm(u*4,v*3+kd*17,32,3)*.4}
+  const base=mk(W,H,g=>{const im=g.createImageData(W,H),D=im.data;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,I=i*4,t=1-y/H,u=x/W*8,f=F[i],dx=(F[y*W+(x+1)%W]-F[y*W+(x+W-1)%W])*17,dy=(F[i+W]-f)*34,l=1/Math.hypot(dx,dy,1),nl=(dx*-.5+dy*.35+.75)*l,b=fbm(u*2,t*5+kd*9,16,4);
+      // bare rock and earth low down (the road is cut into the slope there) and in the gullies; grass elsewhere
+      const bare=sm((cut-t+(b-.5)*1.1)/.16)*.95+(1-l)*.9,k=sm(bare),band=.5+.5*Math.sin(t*46+b*16+Math.sin(u*.785)*3),lit=.5+.72*Math.max(0,nl)+(b-.5)*.3;
+      const sn=snow?sm((nl-.5+(b-.5)*.9+(1-k)*.5)/.22):0;
+      for(let j=0;j<3;j++){let r=P[2][j]+(P[1][j]-P[2][j])*(.35+.65*band*(.4+b));r=P[0][j]*(.72+b*.55)+(r-P[0][j]*(.72+b*.55))*k;r*=lit;r+=(SN[j]*(.8+.22*Math.max(0,nl))-r)*sn;D[I+j]=r}D[I+3]=255}
+    g.putImageData(im,0,0)});
+  const c=mk(SLW,SLH,g=>{g.imageSmoothingQuality='high';g.drawImage(base,0,0,SLW,SLH);
+    const wx=(x,r,fn)=>{fn(x);if(x<r)fn(x+SLW);if(x>SLW-r)fn(x-SLW)};
+    // grit, stones (more low down, where they roll to) and tufts of grass
+    for(let k=0;k<26000;k++){g.fillStyle=R()<.55?`rgba(30,22,14,${.06+R()*.2})`:`rgba(255,246,226,${.05+R()*.17})`;const q=1+R()*2.4;g.fillRect(R()*SLW,R()*SLH,q*1.3,q)}
+    for(let k=0;k<[700,1100,1900][kd]*(snow?.5:1);k++){const x=R()*SLW,y=SLH*(1-R()**1.7),q=1.5+R()*R()*R()*17;wx(x,24,X=>stone(g,R,X,y,q,kd?'#8d877c':'#82796b'))}
+    if(!snow){g.lineCap='round';const D=base.getContext('2d').getImageData(0,0,W,H).data;for(let k=0;k<[26000,15000,2500][kd];k++){const x=R()*SLW,y=R()*SLH,I=((y>>1)*W+(x>>1))*4;if(D[I+1]<D[I]*1.02&&R()<.93)continue;const cc=grassCol(R,mix(['#6b8c40','#93a656','#9c977f'][kd],'#2c3a1c',R()*.25)),L=4+R()*8;blade(g,R,x,y,L,cc)}}
+    // the foot runs into the ground of the roadside, the top is ragged
+    const f=g.createLinearGradient(0,SLH*.9,0,SLH),cc=snow?'#f0f4f8':['#6b8c40','#93a656','#9c977f'][kd];f.addColorStop(0,cc+'00');f.addColorStop(1,cc+'d0');g.fillStyle=f;g.fillRect(0,SLH*.9,SLW,SLH*.1);
+    g.globalCompositeOperation='destination-out';g.beginPath();g.moveTo(0,0);for(let x=0;x<=SLW;x+=4)g.lineTo(x,crest(x));g.lineTo(SLW,0);g.fill()});
+  free(base);return fogged(c,fog)}
+function fogged(c,fog){const m=[c];for(let l=1;l<6;l++){const p=m[l-1];m.push(mk(c.width>>l,c.height>>l,g=>{g.imageSmoothingQuality='high';g.drawImage(p,0,0,c.width>>l,c.height>>l)}))}
+  const f=[null];for(let k=1;k<=SFOG;k++)f.push(m.map((s,l)=>l<3?null:mk(s.width,s.height,g=>{g.drawImage(s,0,0);g.globalCompositeOperation='source-atop';g.globalAlpha=k/SFOG;g.fillStyle=fog;g.fillRect(0,0,s.width,s.height)})));
+  return{m,f}}
+// The slopes going down beside the road into the valley: a square texture that repeats both ways, SLN segments long and
+// FLU units across, with hollows and spurs, grass, bare earth and stones
+const FLU=9000,FLW=1024;
+function flankTex(kd,snow,fog){const W=FLW/2,R=prng(400+kd),F=new Float32Array(W*W),P=[['#6b8c40','#7d6a48'],['#8b9c50','#8c7f68'],['#96917a','#8b857a']][kd].map(rgb),SN=rgb('#eef3f8');
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++)F[y*W+x]=rdg(x/W*4,y/W*3+kd,4,5,3)*.8+fbm(x/W*16,y/W*12,16,3,12)*.35;
+  const base=mk(W,W,g=>{const im=g.createImageData(W,W),D=im.data;for(let y=0;y<W;y++)for(let x=0;x<W;x++){const i=y*W+x,I=i*4,dx=(F[y*W+(x+1)%W]-F[y*W+(x+W-1)%W])*13,dy=(F[(y+1)%W*W+x]-F[(y+W-1)%W*W+x])*13,l=1/Math.hypot(dx,dy,1),nl=(dx*-.5+dy*.4+.75)*l,b=fbm(x/W*8,y/W*8,8,5,8),
+        k=sm(((b-.5)*2.2+(1-l)*1.5-[.35,.2,.02][kd])/.3)*.85,lit=.42+.75*Math.max(0,nl)+(b-.5)*.35,sn=snow?sm((nl-.42+(b-.5)*.8)/.25)*.95:0;
+      for(let j=0;j<3;j++){let r=P[0][j]+(P[1][j]-P[0][j])*k;r*=lit;r+=(SN[j]*(.78+.24*Math.max(0,nl))-r)*sn;D[I+j]=r}D[I+3]=255}g.putImageData(im,0,0)});
+  const c=mk(FLW,FLW,g=>{g.imageSmoothingQuality='high';g.drawImage(base,0,0,FLW,FLW);const cc=['#5f7f38','#879a4c','#8f8b74'][kd];
+    for(let k=0;k<(snow?3000:15000);k++){const q=1+R()*2.2;g.globalAlpha=.3+R()*.4;g.fillStyle=snow?'#ffffff':kd===2?mix(cc,R()<.5?'#4a453c':'#d8d2c2',R()*.6):grassCol(R,cc);g.fillRect(R()*FLW,R()*FLW,q,q*1.5)}g.globalAlpha=1;
+    for(let k=0;k<[260,520,1300][kd]*(snow?.5:1);k++)stone(g,R,8+R()*(FLW-16),8+R()*(FLW-16),1+R()*R()*5,'#8a8479')});
+  free(base);const T=fogged(c,fog),pt=C=>C&&C.getContext('2d').createPattern(C,'repeat');T.pm=T.m.map(pt);T.pf=T.f.map(r=>r&&r.map(pt));return T}
+// Lays a slice of it, sw columns wide from column u, below the edge of the road a-b (screen points); va, vb = the way
+// down the slope at each end, on screen per unit, d how many units to go and op the opacity
+function fall(ax,ay,bx,by,va,vb,d,u,sw,al,fog,op=1){const e=FLU/FLW,ux=(bx-ax)/sw,uy=(by-ay)/sw,vx=(va[0]+vb[0])/2*e,vy=(va[1]+vb[1])/2*e,H=d/e;
+  if(Math.max(ax,bx,ax+vx*H)<0||Math.min(ax,bx,ax+vx*H)>w||Math.min(ay,by)>h)return;
+  const sp=sm((al-.34)/.2),st=sm((al-.68)/.2),fg=Math.round(fog*SFOG),th=Math.abs(ux*vy-uy*vx)/Math.max(.001,Math.hypot(vx,vy),Math.hypot(ux,uy)),L=Math.max(fg?3:0,Math.min(5,Math.round(Math.log2(1/Math.max(th,.02))-.6))),q=1<<L,W=sw+q*1.5;
+  ctx.setTransform(ux*q,uy*q,vx*q,vy*q,ax-ux*u,ay-uy*u);
+  const D=(T,a)=>{ctx.globalAlpha=a*op;ctx.fillStyle=(fg?T.pf[fg]:T.pm)[L];ctx.fillRect(u/q,0,W/q,H/q)};
+  if(st<1){if(sp<1)D(FLANK[0],1);if(sp>0)D(FLANK[1],sp)}if(st>0)D(FLANK[2],st);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
+// Lays a slice of the slope texture on the ground from A to B (each [x, y] of the lower end, then of the upper end), from
+// column u, sw px wide, between the rows y0 and y1 of the texture; al = altitude (which texture), fog 0..1, op = opacity
+function slab(A,B,u,sw,y0,y1,al,fog,op=1){if(Math.max(A[0],A[2],B[0],B[2])<0||Math.min(A[0],A[2],B[0],B[2])>w)return;const H=y1-y0,sp=sm((al-.34)/.2),st=sm((al-.68)/.2),fg=Math.round(fog*SFOG);
+  // along the road: the line halfway up the slope; up the slope: the average of the two ends
+  const ux=(B[0]+B[2]-A[0]-A[2])/2/sw,uy=(B[1]+B[3]-A[1]-A[3])/2/sw,vx=(A[0]-A[2]+B[0]-B[2])/2/H,vy=(A[1]-A[3]+B[1]-B[3])/2/H,
+    th=Math.abs(ux*vy-uy*vx)/Math.max(.001,Math.hypot(vx,vy)),L=Math.max(fg?3:0,Math.min(5,Math.round(Math.log2(1/Math.max(th,.02))-.6))),W=sw+Math.min((2<<L)*.75,SLW-u-sw),q=1<<L;
+  ctx.setTransform(ux,uy,vx,vy,(A[2]+A[0])/2-vx*H/2,(A[1]+A[3])/2-vy*H/2);
+  const D=(T,a)=>{ctx.globalAlpha=a*op;ctx.drawImage((fg?T.f[fg]:T.m)[L],u/q,y0/q,Math.max(1,W/q),H/q,0,0,W,H)};
+  if(st<1){if(sp<1)D(SLOPE[0],1);if(sp>0)D(SLOPE[1],sp)}if(st>0)D(SLOPE[2],st);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1}
+function dropPeaks(){if(!PEAKS)return;PEAKS.forEach(free);for(const T of[...SLOPE,...FLANK]){T.m.forEach(free);T.f.forEach(r=>r&&r.forEach(c=>c&&free(c)))}PEAKS=SLOPE=FLANK=null}
+function warmPeaks(){dropPeaks();const night=mode==='notte',snow=mode==='neve';
+  PEAKS=[{H:400,n:420,per:8,dz:2.6,sd:4,lo:.25,amp:1.05,rise:.06,zpx:1.6,snow:.5,wood:.26,h0:.2,h1:.25,h2:.25},{H:260,n:300,per:16,dz:3,sd:60,lo:.35,amp:.85,rise:.1,zpx:1.6,snow:.95,wood:.52,h0:.06,h1:.3,h2:.14}].map(o=>range(o,snow,night));
+  const fog=night?'#0a1222':snow?'#e6edf2':'#a2b6bc';SLOPE=[0,1,2].map(k=>slopeTex(k,snow,fog));FLANK=[0,1,2].map(k=>flankTex(k,snow,fog))}
+function peaks(){if(!PEAKS)return;const K=ridgeK();for(const[i,hh,k]of[[0,.27*K[0],.8],[1,.2*K[1],1.6]]){const im=PEAKS[i],H=h*hh,W=h*[.44,.24][i]*im.width/im.height,o=MD2(-sky*w*k,W);for(let x=o-W;x<w;x+=W)ctx.drawImage(im,x,h*.535-H,W+1,H)}}
+
 // ---------- ground textures ----------
 // Road and ground detail, painted once per palette and laid down in thin rows (ground()): every row takes its slice of
 // the texture at the right distance, so the perspective is exact. m = the texture and its halvings (the far rows use
@@ -554,6 +642,7 @@ let texK='';function warmTex(){const snow=mode==='neve',k=track+mode;if(k===texK
   for(const[c,t]of TEX)if(!used.has(c)){for(const x of[t.road,t.grass]){x.m.forEach(free);free(x.b)}TEX.delete(c)}// the old ones first
   for(const s of segs)texOf(s.color,snow);
   if(CAN())warmMesas();else if(MESA){MESA.forEach(free);MESA=null}
+  if(MTN())warmPeaks();else dropPeaks();
   const rv=segs.filter(s=>s.river);if(RIV){RIV.m.forEach(free);free(RIV.b);RIV=null}
   if(rv.length){RIV=riverTex(rv.length*SEG,snow);RIV.v0=rv[0].index*SEG;RIV.len=rv.length*SEG;SURF=SURF||surfTex()}}
 // Calls fn for each thin row of the ground between b (far) and a (near): y, height, road centre, road half-width,
@@ -696,10 +785,9 @@ const TRACKS={
       [at[13],at[15],1],[at[15],at[17],-1],[at[17],at[19]-15,1]],
     shape(at){const top=Math.max(...segs.map(s=>s.p2.world.y));
       for(const s of segs){s.alt=Math.max(0,s.p1.world.y/top);const k=Math.floor(s.index/RUMBLE)%2;if(s.index>5&&s.alt>.45)s.color=s.alt>.8?(k?STND:STNL):(k?ALPD:ALPL)}
-      const SD=this.sides(at);MPEAK=top*1.2;
-      SD.forEach(([f,t,wl],j)=>{const rin=!(SD[j-1]&&SD[j-1][2]),rout=!(SD[j+1]&&SD[j+1][2]);
-        for(let i=f;i<t;i++){const sg=segs[i];sg.wall=wl;sg.cliff=wl?-wl:2;if(!wl)continue;sg.hc=hillCols(sg.alt,Math.floor(i/RUMBLE)%2);
-          let k=Math.min(1,rin?(i-f)/40:1,rout?(t-1-i)/40:1);sg.hk=Math.max(.04,k*k*(3-2*k))}
+      const SD=this.sides(at);
+      SD.forEach(([f,t,wl])=>{
+        for(let i=f;i<t;i++){const sg=segs[i];sg.wall=wl;sg.cliff=wl?-wl:2;if(!wl)continue;const k=Math.min(1,(i-f)/80,(t-1-i)/45);sg.hk=Math.max(.04,k*k*(3-2*k)*(1-.5*sm((sg.alt-.6)/.4)))}// lower near the pass, where the mountain ends
         // on the ridge the flanks of the mountain fall away under the road on both sides (mass()); rk grows them in and out
         if(!wl)for(let i=f;i<t;i++){const k=Math.min(1,(i-f)/40,(t-1-i)/40);segs[i].rk=k*k*(3-2*k)}});
       this.humps(at).forEach(T=>addRamp(T,7,80,true))},
@@ -711,7 +799,10 @@ const TRACKS={
         // the hillside: its foot stops the car like the wall did; stones and, lower down, a few pines on the slope
         if(s.wall){put(s.index,'hill',s.wall*2);const H=hillH(s.index)*s.hk;
           for(let k=0;k<2;k++)if(rnd()<.35){const f=.08+rnd()*.75,t=s.alt<.6&&rnd()<.4?'pine':'rock';
-            s.sprites.push({img:SP[t],n:t,w:SIZE[t][0]*(t==='rock'?.8+rnd()*.8:1),hit:0,off:s.wall*(HFOOT+f*H*HRUN/RW),up:f*H})}}}
+            const w=SIZE[t][0]*(t==='rock'?.8+rnd()*.8:1);if(s.hk>.25||s.index%8===0)s.sprites.push({img:SP[t],n:t,w,hit:0,off:s.wall*(HFOOT+f*H*HRUN/RW),up:f*H})}}}
+      // past the guardrail, down the slope: pines lower down the mountain, rocks near the pass
+      const R=prng(88);for(const s of segs)if(s.cliff)for(const g of s.cliff===2?[-1,1]:[s.cliff])for(let k=0;k<2;k++){const a=R(),o=1.9+R()*R()*7,z=R(),t=R()<.12?'rock':s.alt<.72-z*.25?(z<.5?'pine':'pine2'):'rock';
+        if(a<(t==='rock'?.09:.3))s.sprites.push({img:SP[t],n:t,w:SIZE[t][0]*(.75+z*.5),hit:0,low:g,off:g*o,up:-(o-MASSX)*RW/flank(s)})}
       for(const T of this.humps(at))put(T-30,'jump',1.3)}}};
 // Builds a track from scratch. The seed is reset first, so each track always gets the same scenery.
 const TALL={pine:[1.35,1.4],pine2:[1.4,1.45],oak:[1.3,1.3]};// [width x, then height x on top of it]
@@ -862,9 +953,7 @@ function ridge(base,amp,shift,col,f){if(mode==='giorno'){const g=ctx.createLinea
   for(let X=0;X<=w+st;X+=st){const t=(X+shift)/w*6.283;const v=Math.sin(t*f[0])*.5+Math.sin(t*f[1]+1)*.3+Math.sin(t*f[2]+2)*.2;ctx.lineTo(X,base-amp*(.5+.5*v))}
   ctx.lineTo(w,h);ctx.fill()}
 // Background ridge heights: on the mountain the far range towers over the climb and sinks below you at the pass
-function ridgeK(){if(track!=='montagna')return[1,1];const v=Math.max(0,Math.min(1,(altV-.55)/.45));return[1.8-1.3*v,1-.5*v]}
-// snow on the peaks of a ridge: the same ridge again, in white, only above a line near the top
-function caps(base,amp,shift,col,f){ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);for(let k=90;k>=0;k--){const X=k/90*w,q=(X+shift)/w*6.283;ctx.lineTo(X,base-amp*(.62+.09*Math.sin(q*9)+.06*Math.sin(q*23+1)+(k%2?.045:-.045)))}ctx.clip();ridge(base,amp,shift,col,f);ctx.restore()}
+function ridgeK(){const v=Math.max(0,Math.min(1,(altV-.55)/.45));return[1.8-1.3*v,1-.5*v]}
 // The valley far below the mountain road, seen past the drops: fields in perspective, a winding river, a lake and a
 // village. Drawn in the background under the horizon; it shows where the ground beside the road is cut away
 const VALE={day:{haze:'#bcd4d4',far:'#93b47e',near:'#5f8c40',fields:['#a7bb5e','#7fa24a',null,'#c4b66c','#6c9846',null],river:'#7db5d6',wall:'#f2efe6',roof:'#b5452e'},
@@ -873,7 +962,7 @@ const VALE={day:{haze:'#bcd4d4',far:'#93b47e',near:'#5f8c40',fields:['#a7bb5e','
 function valley(P){const y0=h*.53,H=h-y0,gr=ctx.createLinearGradient(0,y0,0,h);gr.addColorStop(0,P.haze);gr.addColorStop(.3,P.far);gr.addColorStop(1,P.near);
   ctx.fillStyle=gr;ctx.fillRect(0,y0,w,H);const sh=t=>sky*w*(.9+t*1.2);// nearer rows move a little more when the road turns
   // seen from high above, so even the nearest fields stay small
-  for(let r=0;r<16;r++){const t0=(r/16)**1.3,t1=((r+1)/16)**1.3,ya=y0+H*t0+1,yb=y0+H*t1-1,fw=w*(.035+.07*t0),o=sh(t0);ctx.globalAlpha=.5+.4*t0;
+  for(let r=0;r<16;r++){const t0=(r/16)**1.3,t1=((r+1)/16)**1.3,ya=y0+H*t0+1,yb=y0+H*t1-1,fw=w*(.035+.07*t0),o=sh(t0);ctx.globalAlpha=Math.min(.75,.1+t0*1.6);
     for(let k=Math.floor(o/fw);k*fw-o<w;k++){const c=P.fields[((k*7+r*5)%6+6)%6];if(c){ctx.fillStyle=c;ctx.fillRect(k*fw-o+fw*.05,ya,fw*.9,yb-ya)}}}
   ctx.globalAlpha=1;const PER=w*1.7,rx=t=>((w*.5+Math.sin(t*5+1)*w*.25-sh(t))%PER+PER)%PER-w*.35;// the river, repeating every PER
   ctx.fillStyle=P.river;ctx.beginPath();for(let i=0;i<=24;i++){const t=i/24;ctx.lineTo(rx(t)-w*(.002+.012*t),y0+H*t)}
@@ -883,17 +972,17 @@ function valley(P){const y0=h*.53,H=h-y0,gr=ctx.createLinearGradient(0,y0,0,h);g
     ctx.fillStyle=P.wall;ctx.fillRect(x,y-sz*.7,sz,sz*.7);ctx.fillStyle=P.roof;ctx.beginPath();ctx.moveTo(x-sz*.15,y-sz*.7);ctx.lineTo(x+sz/2,y-sz*1.2);ctx.lineTo(x+sz*1.15,y-sz*.7);ctx.fill();
     if(P.light){ctx.fillStyle=P.light;ctx.fillRect(x+sz*.4,y-sz*.45,sz*.22,sz*.22)}}}
 const MTN=()=>track==='montagna',CFOG='#efd3b6';// CFOG: the dusty air of the canyon
-function bg(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,CAN()?'#3388cf':'#4fa3dc');if(CAN())gr.addColorStop(.55,'#9cc6dc');gr.addColorStop(1,CAN()?CFOG:FOG);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+function bg(){const gr=ctx.createLinearGradient(0,0,0,h*.55);gr.addColorStop(0,CAN()?'#3388cf':'#4fa3dc');if(CAN())gr.addColorStop(.55,'#9cc6dc');gr.addColorStop(1,CAN()?CFOG:FOG);ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const sx=((w*.78-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2;const sg=ctx.createRadialGradient(sx,h*.14,0,sx,h*.14,h*.34);sg.addColorStop(0,'#fffdf2');sg.addColorStop(.1,'#fffbe6');sg.addColorStop(.16,'rgba(255,246,214,.5)');sg.addColorStop(.45,'rgba(255,244,210,.14)');sg.addColorStop(1,'rgba(255,244,210,0)');ctx.fillStyle=sg;ctx.fillRect(sx-h*.34,0,h*.68,h*.48);
   for(let i=0;i<5;i++){const cx=((i*w*.37-sky*w*.6)%(w*1.6)+w*1.6)%(w*1.6)-w*.3,cy=h*(.09+.05*(i%3)),q=h*(.34+.09*(i%2));ctx.drawImage(CLOUD[i%2],cx-q/2,cy-q*.2,q,q*.4)}
   if(CAN()){mesas();ctx.fillStyle=mix(CANL.grass,CFOG,.5);ctx.fillRect(0,h*.53,w,h);return}
-  ridge(h*.5,h*.2*RK[0],sky*w*.8,'#8fa9b4',[1.3,3.1,7]);if(MTN())caps(h*.5,h*.2*RK[0],sky*w*.8,'#f4f7f9',[1.3,3.1,7]);
-  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#5f8a52',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#4d7a3f',[3.3,6.1,13]);
-  if(MTN())valley(VALE.day);else{ctx.fillStyle=mix(LIGHT.grass,FOG,.5);ctx.fillRect(0,h*.53,w,h)}}
+  if(MTN()){peaks();valley(VALE.day);return}
+  ridge(h*.5,h*.2,sky*w*.8,'#8fa9b4',[1.3,3.1,7]);  ridge(h*.52,h*.11,sky*w*1.6,'#5f8a52',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#4d7a3f',[3.3,6.1,13]);
+  ctx.fillStyle=mix(LIGHT.grass,FOG,.5);ctx.fillRect(0,h*.53,w,h)}
 const STARS=Array.from({length:220},()=>({x:rnd(),y:rnd()**1.6*.52,r:rnd()<.08?1.8:.6+rnd()*.9,t:rnd()*6.3}));
 const MILKY=mk(1000,400,g=>{const R=prng(66),at=u=>[60+u*880,350-u*300+Math.sin(u*5)*26];for(let k=0;k<150;k++){const[x,y]=at(R()),q=20+R()*60,X=x+(R()-.5)*60,Y=y+(R()-.5)*60,c=R()<.6?'150,165,225':'205,170,205',f=g.createRadialGradient(X,Y,0,X,Y,q);f.addColorStop(0,`rgba(${c},.075)`);f.addColorStop(1,`rgba(${c},0)`);g.fillStyle=f;g.fillRect(X-q,Y-q,2*q,2*q)}
   for(let k=0;k<1500;k++){const[x,y]=at(R()),e=(R()+R()+R()-1.5)*75;g.fillStyle=`rgba(235,240,255,${.15+R()*.6})`;const q=.5+R()*R()*1.4;g.fillRect(x+e*.35,y+e,q,q)}});
-function bgNight(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#030614');gr.addColorStop(.7,'#0e1a36');gr.addColorStop(1,'#1d2c4e');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+function bgNight(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#030614');gr.addColorStop(.7,'#0e1a36');gr.addColorStop(1,'#1d2c4e');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const d=Math.max(1,w/1000),sh=sky*w*.15;
   for(const st of STARS){ctx.globalAlpha=.55+.45*Math.sin(clock*2+st.t);ctx.fillStyle='#fff';const X=((st.x*w-sh)%w+w)%w;ctx.fillRect(X,st.y*h,st.r*d,st.r*d)}
   // over the canyon, far from any town, the Milky Way shows
@@ -902,18 +991,19 @@ function bgNight(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.
   const mg=ctx.createRadialGradient(mx,my,mr*.8,mx,my,mr*4.5);mg.addColorStop(0,'rgba(190,205,255,.42)');mg.addColorStop(.3,'rgba(150,172,240,.14)');mg.addColorStop(1,'rgba(150,172,240,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr*4.5,0,mr*9,my+mr*4.5);
   circ(ctx,mx,my,mr,'#eef1f8');circ(ctx,mx-mr*.3,my-mr*.2,mr*.22,'#d3d8e6');circ(ctx,mx+mr*.35,my+mr*.25,mr*.16,'#d3d8e6');circ(ctx,mx+mr*.1,my-mr*.45,mr*.1,'#d3d8e6');
   if(CAN()){mesas();ctx.fillStyle='#0e0f1c';ctx.fillRect(0,h*.53,w,h);return}
-  ridge(h*.5,h*.2*RK[0],sky*w*.8,'#17233d',[1.3,3.1,7]);if(MTN())caps(h*.5,h*.2*RK[0],sky*w*.8,'#4a5674',[1.3,3.1,7]);
-  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#0f1c22',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#0b1519',[3.3,6.1,13]);
-  if(MTN())valley(VALE.night);else{ctx.fillStyle='#0a120e';ctx.fillRect(0,h*.53,w,h)}}
+  if(MTN()){peaks();valley(VALE.night);return}
+  ridge(h*.5,h*.2,sky*w*.8,'#17233d',[1.3,3.1,7]);  ridge(h*.52,h*.11,sky*w*1.6,'#0f1c22',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#0b1519',[3.3,6.1,13]);
+  ctx.fillStyle='#0a120e';ctx.fillRect(0,h*.53,w,h)}
 // Snow course: overcast sky, snowy mountains and hills, white ground; then flakes falling over everything
-function bgSnow(){const RK=ridgeK();const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#8fa6bb');gr.addColorStop(1,'#e6edf2');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
+function bgSnow(){const gr=ctx.createLinearGradient(0,0,0,h*.53);gr.addColorStop(0,'#8fa6bb');gr.addColorStop(1,'#e6edf2');ctx.fillStyle=gr;ctx.fillRect(0,0,w,h);
   const sx=((w*.78-sky*w*.3)%(w*1.4)+w*1.4)%(w*1.4)-w*.2;const sg=ctx.createRadialGradient(sx,h*.15,0,sx,h*.15,h*.26);sg.addColorStop(0,'rgba(255,255,255,.75)');sg.addColorStop(.18,'rgba(255,255,255,.4)');sg.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=sg;ctx.fillRect(sx-h*.26,0,h*.52,h*.41);
   ctx.globalAlpha=.6;for(let i=0;i<7;i++){const cx=((i*w*.27-sky*w*.6)%(w*1.7)+w*1.7)%(w*1.7)-w*.35,q=h*(.6+.15*(i%2));ctx.drawImage(CLOUD[i%2],cx-q/2,h*(-.02+.05*(i%3)),q,q*.36)}
   ctx.globalAlpha=1;
   if(CAN()){mesas();ctx.fillStyle='#eceaea';ctx.fillRect(0,h*.53,w,h);return}
-  ridge(h*.5,h*.22*RK[0],sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2*RK[0],sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
-  ridge(h*.52,h*.11*RK[1],sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
-  if(MTN())valley(VALE.snow);else{ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}}
+  if(MTN()){peaks();valley(VALE.snow);return}
+  ridge(h*.5,h*.22,sky*w*.8,'#9fb0c2',[1.3,3.1,7]);ridge(h*.505,h*.2,sky*w*.8,'#eef3f7',[1.3,3.1,7]);// mountains, then their snow
+  ridge(h*.52,h*.11,sky*w*1.6,'#dbe4eb',[2.1,4.7,9.3]);ridge(h*.535,h*.05,sky*w*2.6,'#7c9184',[3.3,6.1,13]);// snowy hills, far woods
+  ctx.fillStyle='#f3f7fa';ctx.fillRect(0,h*.53,w,h)}
 // Flakes at different depths (z): the near ones bigger, faster and brighter. They sway, drift with the turns and, with
 // speed, stream outwards from the middle of the screen and stretch into streaks. They move only while the game runs (clock)
 const FLAKES=Array.from({length:170},()=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75,t:Math.random()*6.3}));
@@ -968,7 +1058,12 @@ const BRG={plank:['#9a7650','#8a6844'],rut:'#7a5a39',beam:'#5e4128',below:{g:'#5
   BRGS={plank:['#a58b6c','#977e60'],rut:'#86705a',beam:'#6c5440',below:{g:'#dde6ec',r:'#cbc4b8',e:'#a8957c'}};
 // in the canyon the bridge crosses a gorge, and the ramps are slabs of stone
 const BRGC={...BRG,below:{g:'#7d3f29',r:'#b07a54',e:'#5e2c1d'}},BRGCS={...BRGS,below:{g:'#c3a294',r:'#cbb0a0',e:'#8d5c48'}};
+// How much of the plain at the foot of the mountain (and of the next lap's climb beyond it) shows on the way down: from
+// high up there is only the valley of the background, then they come out of the haze together
+const plainK=()=>1-sm((altV-.1)/.3);
 function drawSeg(s,fog){const a=s.p1.screen,b=s.p2.screen,snow=mode==='neve',S=(p,q,col)=>strip(a.x,a.y,a.w,b.x,b.y,b.w,p,q,col);CLF=s.cliff||0;CLW=s.wall||0;
+  // high up only the road is drawn on the plain at the foot of the mountain (plainK)
+  if(MTN()&&!CLF&&pos>LEN/2){const k=plainK();if(k<1){if(k>0){const c=(snow?SNOWPAL.get(s.color)||s.color:s.color).grass;ctx.globalAlpha=k;band(a,b,mix(c,fogC,1-fog));ctx.globalAlpha=1}CLF=2}}
   BK1=(s.bk||0)*a.scale*h/2;BK2=(segs[(s.index+1)%segs.length].bk||0)*b.scale*h/2;OVL=s.far?.6:0;
   if(s.bridge){const P=CAN()?snow?BRGCS:BRGC:snow?BRGS:BRG;band(a,b,s.gorge&&s.below==='g'?mix(SAND[snow?'snow':'day'].b[s.index*5%8],snow?'#5a3a3a':'#3a1410',s.gorge):P.below[s.below]);if(lowQ<2)patches(a,b);
     S(-1.18,-1,P.beam);S(1,1.18,P.beam);S(-1,1,P.plank[s.index%2]);S(-.62,-.42,P.rut);S(.42,.62,P.rut)}
@@ -1000,73 +1095,62 @@ function guard(s){const a=s.p1.screen,b=s.p2.screen,ra=240*a.scale*h/2,rb=240*b.
 // mountainside instead of hanging in the sky. Below the horizon nothing is added: there the valley shows beyond the
 // drops. Wherever the ground drops away (seg.cliff) the flanks go on below the horizon too, RIDGED units down, so the
 // road always lies on the mountain and the valley shows far below beyond its slopes; on the ridge at the pass (seg.rk)
-// the shoulders are wider and gentler.
+// they are gentler.
 // Drawn before the road as a few silhouettes, one per band of distance (far to near, each in the ground colour of its
 // middle a little darker, faded like the fog there): for each of MASSN columns the top and the bottom of the slopes
 // under that band's segments. MASSX = how far beside the road (half-widths) the ground stays at road height
-const MASSX=1.6,MASSN=128,MASSB=[600,420,300,DRAW,140,70,1],RIDGED=9000,MTOP=new Float32Array(MASSN+1),MBOT=new Float32Array(MASSN+1);
+const MASSN=128,MASSB=[700,600,500,420,300,DRAW,140,70,1],RIDGED=16000,MTOP=new Float32Array(MASSN+1),MBOT=new Float32Array(MASSN+1);
 const slope=(c,snow)=>{const g=ctx.createLinearGradient(0,0,0,h*.62);g.addColorStop(0,mix(c,snow?'#ffffff':'#d8d2a4',.3));g.addColorStop(.6,c);g.addColorStop(1,mix(c,snow?'#7f93a8':'#1e2a18',.28));return g};
-function mass(i0,D,snow){const Y0=Math.round(h*.53),cw=w/MASSN,sp=1.4*w/h;let n1=D-1;
+function mass(i0,D,snow){const Y0=Math.round(h*.53),cw=w/MASSN;let n1=D-1;
   for(const n0 of MASSB){if(n1<n0)continue;MTOP.fill(1e9);MBOT.fill(-1e9);let any=false;
     for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],p=s.p1.screen;if(s.p1.camera.z<=DEPTH)continue;
       const r=s.rk||0,bot=s.cliff?Math.max(Y0,p.y+RIDGED*p.scale*h/2):Y0;if(p.y>=bot)continue;
-      // beyond a drop the ground runs on a little past the guardrail before it falls away, so the flank shows there;
-      // the ridge has the widest, gentlest shoulders
-      const c=s.cliff?1:0,mx=MASSX+c*(.5+.5*r),ss=sp*(1+c*(.4+1.2*r)),L=p.x-p.w*mx-cw,R=p.x+p.w*mx+cw,e=(bot-p.y)*ss,a=Math.max(0,Math.ceil((L-e)/cw)),b=Math.min(MASSN,Math.floor((R+e)/cw));
+      const ss=flank(s)*w/h,L=p.x-p.w*MASSX-cw,R=p.x+p.w*MASSX+cw,e=(bot-p.y)*ss,a=Math.max(0,Math.ceil((L-e)/cw)),b=Math.min(MASSN,Math.floor((R+e)/cw));
       for(let i=a;i<=b;i++){const X=i*cw,y=X<L?p.y+(L-X)/ss:X>R?p.y+(X-R)/ss:p.y;if(y<MTOP[i])MTOP[i]=y;if(bot>MBOT[i])MBOT[i]=bot}any=any||a<=b}
     if(any){const m=segs[(i0+((n0+n1)>>1))%segs.length];
       if(!m.mc)m.mc={day:mix(m.color.grass,'#2b2a20',.14),snow:mix((SNOWPAL.get(m.color)||m.color).grass,'#2b2a20',.08)};
-      ctx.fillStyle=slope(mix(m.mc[snow?'snow':'day'],fogC,1-m.fog),snow);ctx.beginPath();cols(MTOP,MBOT,cw);ctx.fill()}
+      // the farthest slopes come into view little by little, over the ranges behind them
+      const op=Math.min(1,m.fog*4.5);ctx.globalAlpha=op;ctx.fillStyle=slope(mix(m.mc[snow?'snow':'day'],fogC,1-m.fog),snow);ctx.beginPath();cols(MTOP,MBOT,cw);ctx.fill();ctx.globalAlpha=1;
+      // over the silhouette, the slopes themselves: slices of the slope texture going down from the edge of the road
+      if(SLOPE)for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],lod=n=>n>=420?8:n>=DRAW?4:n>70||lowQ?2:1,k=s.index%lod(n),e=lod(n)-k;if(k&&lod(n-1)===lod(n)||s.index+e>=segs.length||n+e>D||s.p1.camera.z<=DEPTH)continue;
+        const t=segs[s.index+e],p=s.p1.screen,q=segs[s.index+e-1].p2.screen,fa=flank(s),fb=flank(t),
+          d=(s.cliff?Math.max(RIDGED*(1.15+.15*Math.sin(s.index*.07)),(Y0-p.y)/p.scale/h*2):(Y0-Math.min(p.y,q.y))/p.scale/h*2)*fa;if(d<=0)continue;
+        for(const g of[-1,1])fall(p.x+g*p.w*MASSX,p.y,q.x+g*q.w*MASSX,q.y,[g*p.scale*w/2,p.scale*h/2/fa],[g*q.scale*w/2,q.scale*h/2/fb],d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}}
+    if(n0===DRAW)mist(Y0);
     n1=n0-1}}
-// Adds to the current path the columns where top < bottom, each run of them as one closed shape
+// mist lying in the valley: it hides where the far slopes and ranges meet the valley floor
+function mist(y){const c=fogC,g=ctx.createLinearGradient(0,y-h*.07,0,y+h*.07);g.addColorStop(0,c+'00');g.addColorStop(.5,c+'b8');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.fillRect(0,y-h*.07,w,h*.14)}
 // Adds to the current path the columns i0..i1 where top < bottom, each run of them as one closed shape
 function cols(T,B,cw,i0=0,i1=MASSN){for(let i=i0;i<=i1;){if(T[i]>=B[i]){i++;continue}let j=i;while(j<i1&&T[j+1]<B[j+1])j++;
   ctx.moveTo(i*cw,T[i]);for(let k=i+1;k<=j;k++)ctx.lineTo(k*cw,T[k]);for(let k=j;k>=i;k--)ctx.lineTo(k*cw,B[k]);ctx.closePath();i=j+1}}
-// What hides the mountains beside the road: for each of MASSN columns, the top of the road and ground drawn so far
-// (TOPC), updated by the near-to-far road pass, which keeps a copy for each segment with a hillside (CLIPS, by
-// distance n). A mountain is cut there and nowhere else: over the valley beyond a drop it goes down to its foot
+// What hides the far side of the slopes beside the road: for each of MASSN columns, the top of the ground drawn so far
+// (TOPC), updated by the near-to-far road pass, which keeps a copy for each segment beside a drop (CLIPS, by
+// distance n). The far side is cut there and nowhere else: past a drop it goes on down to the valley side below
 const TOPC=new Float32Array(MASSN+1),CLIPS=new Float32Array((DRAWM+1)*(MASSN+1));
-function clipKeep(s,n){if(s.wall)CLIPS.set(TOPC,n*(MASSN+1))}
+function clipKeep(s,n){if(s.cliff)CLIPS.set(TOPC,n*(MASSN+1))}
+// How high the ground in front of segment n reaches at screen column x: what stands down the slope past the guardrail
+// (sp.low) is hidden only below that, not below the road's crest like the rest
+const groundTop=(n,x)=>CLIPS[n*(MASSN+1)+Math.max(0,Math.min(MASSN,Math.round(x/w*MASSN)))];
 // The road and ground of a drawn segment (as band() draws them: beside a drop only out to CLX, or WLX on the wall side)
 function clipAdd(s){const a=s.p1.screen,b=s.p2.screen,cf=s.cliff||0,wl=s.wall||0,cw=w/MASSN,
     L=p=>cf?(cf<0||cf===2?p.x-p.w*CLX:wl<0?p.x-p.w*WLX:0):0,R=p=>cf?(cf>0?p.x+p.w*CLX:wl>0?p.x+p.w*WLX:w):w,
     La=L(a),Ra=R(a),Lb=L(b),Rb=R(b),i0=Math.max(0,Math.ceil(Math.min(La,Lb)/cw)),i1=Math.min(MASSN,Math.floor(Math.max(Ra,Rb)/cw));
   for(let i=i0;i<=i1;i++){const X=i*cw,y=X>=Lb&&X<=Rb?b.y:a.y;if(y<TOPC[i])TOPC[i]=y}}
-// The mountain beside the road, behind the hillside: from the hillside's foot the slope goes on up and out at the same
-// angle to a summit (sideH), then down again as far on the other side: together the segments make a jagged ridge.
-// Drawn with the sprites, one band of distance (MASSB) at a time when the far-to-near pass reaches it, so a nearer
-// mountain hides the road and scenery behind it, in one colour per band. Each segment's slopes are cut by the road and
-// ground in front of it (CLIPS), column by column. The segments of a band are gathered far to near into one shape,
-// for each column the span from the highest top to the lowest bottom; when a nearer segment's span doesn't touch the
-// one gathered so far in some column (the road between them shows there), what is gathered is drawn first
-const STOP=new Float32Array(MASSN+1),SBOT=new Float32Array(MASSN+1),TT=new Float32Array(MASSN+1),TB=new Float32Array(MASSN+1);
-function side(i0,n1,n0,snow){const cw=w/MASSN,kk=HRUN*w/h,Y0=Math.round(h*.53);let m=null,has=false;STOP.fill(1e9);SBOT.fill(-1e9);
-  const flush=()=>{if(!has)return;ctx.beginPath();cols(STOP,SBOT,cw);ctx.fill();STOP.fill(1e9);SBOT.fill(-1e9);has=false};
-  for(let n=n1;n>=n0;n--){const s=segs[(i0+n)%segs.length],sg=s.wall,p=s.p1.screen;if(!sg||s.p1.camera.z<=DEPTH)continue;
-    const xf=p.x+sg*p.w*HFOOT,yf=p.y,hp=Math.max(0,Math.min(MPEAK-s.p1.world.y,sideH(s.index)))*s.hk*p.scale*h/2,x2=xf+sg*hp*kk*2;
-    if(hp<1||yf-hp>=h)continue;
-    // below its foot the mountain goes on down into the valley like the flanks under the road (mass()), so it never
-    // floats: only the road and ground in front of it cut it
-    const bot=Math.max(yf,Y0,p.y+RIDGED*p.scale*h/2),a=Math.max(0,Math.ceil(Math.min(xf,x2)/cw)),b=Math.min(MASSN,Math.floor(Math.max(xf,x2)/cw)),C=n*(MASSN+1);
-    let any=false,apart=false;
-    for(let i=a;i<=b;i++){const d=sg*(i*cw-xf)/kk;TT[i]=yf-Math.min(d,2*hp-d);TB[i]=Math.min(bot,CLIPS[C+i]);
-      if(TT[i]<TB[i]){any=true;if(STOP[i]<SBOT[i]&&(TT[i]>SBOT[i]+1||TB[i]<STOP[i]-1))apart=true}}
-    if(!any)continue;
-    if(!m){m=s;if(!m.mc)m.mc={day:mix(m.color.grass,'#2b2a20',.14),snow:mix((SNOWPAL.get(m.color)||m.color).grass,'#2b2a20',.08)};
-      ctx.fillStyle=slope(mix(m.mc[snow?'snow':'day'],fogC,1-m.fog),snow)}
-    if(apart)flush();
-    for(let i=a;i<=b;i++)if(TT[i]<TB[i]){if(TT[i]<STOP[i])STOP[i]=TT[i];if(TB[i]>SBOT[i])SBOT[i]=TB[i]}
-    has=true}
-  flush()}
-// One segment's slice of the hillside on its wall side (see HFOOT), clipped like the sprites; far away in one colour
-function hill(s,snow){const a=s.p1.screen,b=s.p2.screen,sg=s.wall,Ha=hillH(s.index)*s.hk,Hb=hillH(s.index+1)*(segs[(s.index+1)%segs.length].hk||s.hk),ka=a.scale*h/2,kb=b.scale*h/2;
-  if(Math.min(a.y-Ha*ka,b.y-Hb*kb)>=s.clip)return;// all of it behind the nearer road
-  const P=(p,k,H,f)=>[p.x+sg*(p.w*HFOOT+f*H*HRUN*k*w/h),p.y-f*H*k],C=s.hc[snow?'snow':'day'],cl=Math.max(a.y,b.y)>s.clip;
-  if(cl){ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip()}
-  const L=s.far?[[0,1,1]]:[[0,.14,0],[.14,.3,1],[.3,.5,1],[.5,.66,1],[.66,.82,1],[.82,1,2]];
-  for(const[f0,f1,c]of L){const q=[P(a,ka,Ha,f0),P(b,kb,Hb,f0),P(b,kb,Hb,f1),P(a,ka,Ha,f1)];
-    const v=c===1?Math.sin(s.index*.9+f0*9)*.5+Math.sin(s.index*.37+f0*21)*.5:0;// layers of earth and rock, in patches of light and shade
-    ctx.fillStyle=mix(v?mix(C[c],v<0?(snow?'#9fb0c2':'#4a3b26'):'#e8dcbc',Math.abs(v)*(snow?.3:.34)):C[c],fogC,1-s.fog);ctx.beginPath();for(const[X,Y]of q)ctx.lineTo(X,Y);ctx.fill()}
+// One segment's slice of the mountainside (see HFOOT): its strip of the slope texture, skewed to lie on the slope. Near the
+// car a segment is cut in two, so the slices follow the perspective; far away two segments make one slice
+function hill(s,snow,n){if(s.far&&(s.index&1&&n>DRAW||n>drawN()-2))return;const N=segs.length,e=s.far?2-(s.index&1):1,l=segs[(s.index+e-1)%N],a=s.p1.screen,b=l.p2.screen,sg=s.wall,Ha=hillH(s.index)*s.hk,Hb=hillH(s.index+e)*(segs[(s.index+e)%N].hk||s.hk),q=n<30?2:1;
+  if(Math.min(a.y-Ha*a.scale*h/2,b.y-Hb*b.scale*h/2)>=s.clip||!SLOPE)return;// all of it behind the nearer road
+  const za=1/a.scale,zb=1/b.scale,P=f=>{const sc=1/(za+(zb-za)*f),m=a.scale===b.scale?f:(a.scale-sc)/(a.scale-b.scale),x=a.x+(b.x-a.x)*m+sg*(a.w+(b.w-a.w)*m)*HFOOT,y=a.y+(b.y-a.y)*m,H=(Ha+(Hb-Ha)*f)*sc;return[x,y,x+sg*H*HRUN*w/2,y-H*h/2]};
+  const op=Math.min(1,s.fog*4.5),low=1-Math.max(.3,Math.min(1,s.hk*1.6)),y0=SLH*low,top=i=>Math.min(1,(SLH-crest(i%SLN*SLU))/(SLH-y0));// a low bank shows only the lower part of the texture
+  // the far side of the slope, falling away behind its top: it shows where the slope ends or turns away
+  // it starts right at the ragged top (crest()) and goes down to where it meets the flank below the road (flank()), or to the ground in front of it (CLIPS)
+  if(n>1){const A=P(0),B=P(1),ta=top(s.index),tb=top(s.index+e),V=p=>[sg*p.scale*w/2,p.scale*h/2/HBACK],fl=flank(s),Hs=Ha*ta,cw=w/MASSN,C=n*(MASSN+1),x0=A[0]+(A[2]-A[0])*ta,y1=A[1]+(A[3]-A[1])*ta,va=V(a),g=va[1]/Math.abs(va[0]);
+    let d=(Hs*(1+HRUN/fl)-(MASSX-HFOOT)*RW/fl)/(1/HBACK-1/fl),i=sg>0?Math.ceil(x0/cw):Math.floor(x0/cw),pd=0,go=d>0;
+    for(i=Math.max(0,Math.min(MASSN,i));go&&i>=0&&i<=MASSN;i+=sg){const t=Math.abs(i*cw-x0),e=y1+t*g-CLIPS[C+i];if((i*cw-x0)*sg<0){if(e>0&&t<cw)go=false;continue}if(t>d*Math.abs(va[0]))break;
+      if(e>=0){d=pd<0?(t-cw*e/(e-pd))/Math.abs(va[0]):0;break}pd=e}
+    if(go&&d>0)fall(x0,y1,B[0]+(B[2]-B[0])*tb,B[1]+(B[3]-B[1])*tb,va,V(b),d,s.index%SLN*FLW/SLN,e*FLW/SLN,s.alt,1-s.fog,op)}
+  const cl=Math.max(a.y,b.y)>s.clip;if(cl){ctx.save();ctx.beginPath();ctx.rect(0,0,w,s.clip);ctx.clip()}
+  for(let k=q-1;k>=0;k--)slab(P(k/q),P((k+1)/q),(s.index%SLN+k*e/q)*SLU,SLU*e/q,y0,SLH,s.alt,1-s.fog,op);
   if(cl)ctx.restore()}
 // Railings along the bridge deck, drawn with the sprites (far to near) so nearer ones cover farther ones
 function rails(s){const a=s.p1.screen,b=s.p2.screen,ra=420*a.scale*h/2,rb=420*b.scale*h/2,snow=mode==='neve';
@@ -1290,14 +1374,14 @@ function render(){
     py=ps.p1.world.y+(ps.p2.world.y-ps.p1.world.y)*pp+airH*CAMK+bkP*Math.max(-BKOUT,Math.min(BKOUT,px));
   roll=-Math.atan(bkP*h/(w*RW))*ROLLK;// and the car leans with the road
   // on a banked curve the raised side of the road below the bottom of the screen comes into view: start lower
-  const m0=bkP?h*1.6:h;let maxy=m0,x=0,dx=-(base.curve*bp);const D=drawN();const night=mode==='notte',snow=mode==='neve';fogC=night?'#0a1222':snow?'#e6edf2':MTN()?'#a2b6bc':CAN()?CFOG:'#cfe2df';// on the mountain the far slopes fade towards the far range
+  const m0=bkP?h*1.6:h;let maxy=m0,x=0,dx=-(base.curve*bp);const pk=MTN()?plainK():1,D=pk>.02?drawN():Math.min(drawN(),segs.length-base.index);const night=mode==='notte',snow=mode==='neve';fogC=night?'#0a1222':snow?'#e6edf2':MTN()?'#a2b6bc':CAN()?CFOG:'#cfe2df';// on the mountain the far slopes fade towards the far range
   warmTex();ctx=main;if(night){bgNight();ctx=lctx;ctx.clearRect(0,0,w,h)}else if(snow)bgSnow();else bg();
-  for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length],lp=s.index<base.index;s.fog=1/Math.exp((n/D)**2*2.2);s.far=n>=DRAW;
+  for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length],lp=s.index<base.index;s.fog=1/Math.exp((n/drawN())**2*2.2)*(lp?pk:1);s.far=n>=DRAW;
     project(s.p1,px*RW-x,py+CAMH,pos-(lp?LEN:0));project(s.p2,px*RW-x-dx,py+CAMH,pos-(lp?LEN:0));x+=dx;dx+=s.curve}
   if(MTN())mass(base.index,D,snow);
   const mt=MTN(),ws=[];if(mt)TOPC.fill(h);
   for(let n=0;n<D;n++){const s=segs[(base.index+n)%segs.length];s.clip=maxy;if(mt)clipKeep(s,n);
-    if(s.p1.camera.z<=DEPTH||s.p2.screen.y>=s.p1.screen.y||s.p2.screen.y>=maxy)continue;
+    if(s.p1.camera.z<=DEPTH||s.p2.screen.y>=s.p1.screen.y||s.p2.screen.y>=maxy||pk<1&&s.index<base.index&&s.fog<.12)continue;// (the next lap's road waits for its mountain)
     // on a descent the first segment in view can start above the bottom of the screen: stretch it down to the
     // bottom, or the background (on the mountain, the valley) would show under the car
     if(s.water===1&&RIV)ws.push(s);
@@ -1305,14 +1389,13 @@ function render(){
     drawSeg(s,s.fog);if(mt)clipAdd(s);maxy=s.p1.screen.y}
   // road obstacles only show within DRAW, as on every track, so they still come into view small and far away
   if(ws.length)riverTop(ws,base.index,D,snow);
-  let bi=0;LAMPS.length=0;
+  LAMPS.length=0;
   for(let n=D-1;n>0;n--){
-    if(mt){while(bi<MASSB.length&&MASSB[bi]>n)bi++;if(bi<MASSB.length&&(n===D-1||n===MASSB[bi-1]-1))side(base.index,n,MASSB[bi],snow)}
-    const s=segs[(base.index+n)%segs.length];if(s.p1.camera.z<=DEPTH)continue;if(s.bridge)rails(s);if(s.wall)hill(s,snow);if(s.cliff)guard(s);if(!s.sprites.length)continue;const sc=s.p1.screen.scale;
+    const s=segs[(base.index+n)%segs.length];if(s.p1.camera.z<=DEPTH)continue;if(s.bridge)rails(s);if(s.wall)hill(s,snow,n);if(s.cliff)guard(s);const pa=pk<1&&!s.cliff&&pos>LEN/2?pk:1;if(!s.sprites.length||pa<.02)continue;const sc=s.p1.screen.scale;// pa: the trees of the plain come in with it
     for(const sp of s.sprites){const im=snow&&(CAN()&&CANSNOW[sp.n]||SNOWSP[sp.n])||sp.img;if(!im||sp.ob&&n>=DRAW)continue;const dw=sp.w*sc*w/2,dh=dw*im.height/im.width*(sp.hs||1),dX=s.p1.screen.x+sc*sp.off*RW*w/2-dw/2,
         bs=s.bk?-Math.max(-BKOUT,Math.min(BKOUT,sp.off))*s.bk*sc*h/2:0,dY=s.p1.screen.y-dh+bs-(sp.up||0)*sc*h/2;// on a banked curve: stands on the sloping ground; up = on the hillside
-      if(dX>w||dX+dw<0||dw<1)continue;const cH=Math.max(0,dY+dh-s.clip-bs);if(cH>=dh)continue;
-      ctx.globalAlpha=Math.min(1,s.fog*1.3);if(!cH&&!sp.up&&!NOSHD[sp.n]&&dw>5&&s.water!==1)ctx.drawImage(SHD,dX-dw*.02,dY+dh-dw*.1,dw*1.22,dw*.19);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH);
+      if(dX>w||dX+dw<0||dw<1)continue;const cH=Math.max(0,dY+dh-(sp.low?groundTop(n,dX+dw/2):s.clip)-bs);if(cH>=dh)continue;
+      ctx.globalAlpha=Math.min(1,s.fog*1.3)*pa;if(!cH&&!sp.up&&!NOSHD[sp.n]&&dw>5&&s.water!==1)ctx.drawImage(SHD,dX-dw*.02,dY+dh-dw*.1,dw*1.22,dw*.19);ctx.drawImage(im,0,0,im.width,im.height-im.height*cH/dh,dX,dY,dw,dh-cH);
       if(sp.n==='tower'&&night&&dY<s.clip)LAMPS.push([dX+dw/2,dY+dh*.06,dw,s.fog,dY+dh]);
       if(sp.wet&&!cH&&dw>5){const q=1+.05*Math.sin(clock*4+sp.off*9);ctx.drawImage(FOAM,dX-dw*.12*q,dY+dh-dw*.13*q,dw*1.75*q,dw*.25*q)}}}
   ctx.globalAlpha=1;car();if(snow)snowfall();

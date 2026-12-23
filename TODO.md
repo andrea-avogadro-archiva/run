@@ -91,6 +91,15 @@ Da fare insieme agli ostacoli (punto 3).
 
 Solo quando la versione 3D ha tutto quello che serve.
 
+## 13. Sensazione di velocità
+
+- [ ] Verificare se l'auto sembra lenta rispetto alla versione canvas, e se serve cambiare qualcosa
+
+I numeri sono uguali nelle due versioni: 160 km/h al massimo, raggiunti in 6,5 secondi. Nel gioco 3D però i giri sono molto più lunghi (Bosco 4 km contro 1,2), gli alberi sono circa il doppio e mancano la sfocatura del terreno e le strisce a bordo strada. Due strade possibili:
+
+- **Solo effetto velocità**: visuale che si allarga di più, telecamera più bassa, più dettagli vicino alla strada. La difficoltà non cambia.
+- **Auto più veloce**, per esempio 200 km/h: giri più corti, ma curve più difficili e sterzo, salti e fango da ritarare.
+
 ## Ordine consigliato
 
 1. Provare i nuovi percorsi sull'iPad (1).
@@ -100,4 +109,4 @@ Solo quando la versione 3D ha tutto quello che serve.
 5. Notte e neve (5).
 6. Togliere la versione canvas (12).
 
-Comandi, musica e festa al traguardo (8 e 9) sono separati: si possono fare in qualsiasi momento.
+Comandi, musica e festa al traguardo (8 e 9) e la sensazione di velocità (13) sono separati: si possono fare in qualsiasi momento.

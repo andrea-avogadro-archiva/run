@@ -4,7 +4,7 @@ Lavori per **Ale Rally 3D** (`webgl/`). Quando un punto è finito si segna con `
 
 L'obiettivo è abbandonare poco per volta la versione canvas. Fino ad allora `canvas/` resta online così com'è, senza novità.
 
-Vale per tutti: il gioco deve restare ad almeno 58 fotogrammi al secondo sull'iPad A16, dove il margine è piccolo. Il limite è il numero di pixel da colorare, quindi ogni aggiunta va misurata.
+Vale per tutti: il gioco deve restare ad almeno 50 fotogrammi al secondo sull'iPad A16: il dettaglio viene prima dei fotogrammi. Il limite è il numero di pixel da colorare, quindi ogni aggiunta va misurata.
 
 Il gioco 3D è pensato per i tablet:
 

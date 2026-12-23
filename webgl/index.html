@@ -103,7 +103,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
   <a class="alt" id="alt" href="../">Scegli la versione</a>
-  <div class="ver">v.9</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.10</div><!-- keep the version in step with CACHE in sw.js -->
 </div></div>
 <div class="cd" id="cd" hidden></div>
 <script>
@@ -179,7 +179,7 @@ const TRACKS={
     pts:[[-690,440,12],[-694,330,14],[-672,220,18],[-596,160,24],[-490,146,31],[-390,142,38],[-300,136,44],[-262,108,47],[-298,82,50],[-390,84,56],[-490,84,63],[-580,76,69],[-616,46,72],[-580,20,75],[-490,26,81],[-390,26,88],[-300,18,94],[-262,-10,97],[-298,-36,100],[-390,-34,106],[-480,-38,111],[-556,-50,115],[-588,-84,117],[-546,-114,119],
       [-440,-126,121],[-320,-138,122],[-190,-150,123,,'pass0'],[-60,-140,124],[70,-150,125],[200,-190,125],[320,-206,123],[420,-216,120],[520,-262,115,,'pass1'],[620,-300,108],[724,-286,100],[780,-200,92],[772,-90,83,,'hump1'],[760,20,75],[750,130,66],[712,226,58],[704,320,50],[738,410,43],[728,510,35],[640,574,28],[520,586,21,,'hump2'],[390,574,16],
       [260,580,12],[130,604,10],[0,592,10],[-64,583,10],[-110,582,10],[-156,595,10],[-202,573,10,,'chic'],[-248,562,10],[-298,577,10],[-346,585,10],[-400,602,10],[-520,620,10],[-630,564,11]],
-    gravel:[['pass0','hump1',-40]],humps:['hump1','hump2'],warm:[30,900,1700,3000],
+    gravel:[['pass0','hump1',-40]],humps:['hump1','hump2'],tight:.45,warm:[30,900,1700,3000],
     natural(x,z){const o=toLine(CREST,x,z),i=Math.min(CREST.length-2,o.at|0),h=lerp(CREST[i][2],CREST[i+1][2],o.at-i),n=fbm(x/170,z/170,4),e=Math.max(Math.abs(x+20)/880,Math.abs(z-10)/760),D=Math.hypot(o.d,34)-34,q=clamp(D/(z>-150-.1*x?330:260)+n*.22*clamp(o.d/60));
       let H=9+(h-9)*(1-q)**1.35+n*22*clamp(o.d/90)*clamp((h-9)*(1-q)/30)+3*gn(x/60,z/60);H+=95*sst(.80,1.05,e+.12*gn(x/140,z/140))*sst(-200,-420,z);H+=30*sst(.88,1.04,e+.08*gn(x/140,z/140));
       const lk=Math.hypot((x-150)/(250+40*gn(x/100,z/100)),(z-395)/(88+16*gn(z/70,x/70)));return Math.min(H,lk<1?-6+4.4*lk*lk*lk:-1.6+(lk-1)*34)},
@@ -804,7 +804,8 @@ const DRESS={
       along(R,1500,14,70,1.2,1.4,R=>R()<.5?['dry',.5+R()*.7]:R()<.6?['cactus',.6+R()*.6]:['redrock',.4+R()*1.3],.6);everywhere(R,1500,3,R=>R()<.12?['butte',.8+R()*.9]:R()<.25?['hoodoo',.8+R()*.9]:R()<.5?['cactus',.8+R()*.5]:['redrock',.6+R()*1.8],.5);forest()},
     // table mountains on the horizon
     far:()=>farLand((x,z,d)=>{const a=gn(x/620+3,z/620)+.35*gn(x/210,z/210+5);return 14+48*sst(-.05,.02,a)+70*sst(.2,.25,a)*Math.min(1,d/700)+90*sst(.40,.44,a)*Math.min(1,d/1100)+8*gn(x/90,z/90)},(y,s,n)=>s>.35?STRATA[(Math.floor(y/9+n)%8+8)%8]:crown('#a5623a','#bd8052',.5+n),300,46)},
-  montagna:{build(R){const P=TR.pl;for(const k of TK.humps)warn(P[k]-70,1);
+  montagna:{build(R){const P=TR.pl;for(const k of TK.humps)warn(P[k]-70,1);for(let s=1;s<TR.N;s++)if(Math.abs(TR.K[s])>1/28&&Math.abs(TR.K[s-1])<=1/28)warn(s-55,1);// in time to brake for a hairpin
+
       // the village along the straight before the finish, and a chapel at the pass
       const S=TR.N,W=['#efe9dc','#e6dcc6','#8a5a34','#a06a3c','#f3efe6'],T=['#7a3322','#5a4638','#8f4a30','#4a4038'];{let best=null;for(let s=S-330;s<S-190;s+=6)for(const d of[-18,-22,-26,18,22]){const p=road(s,d),q=slope(p.x,p.z,6);if(ground(p.x,p.z)>2&&(!best||q<best[0]))best=[q,p.x,p.z,Math.atan2(p.tx,p.tz)]}house(best[1],best[2],best[3],6.4,13,4.4,'#f3efe6','#5a4638',{church:1,steep:.8})}
       settle(R,S-560,S-60,19,13,52,W,T);settle(R,30,200,4,14,48,W,T);settle(R,P.pass0+60,P.pass0+190,1,14,24,['#a89f92'],['#5a4638'])},
@@ -870,8 +871,8 @@ const c={s:4,d:0,v:0,vd:0,y:0,vy:0,air:false,yaw:0,pit:0,rol:0,st:0,spin:0,shake
 const parts=[],MAXP=540,PLANK=2.4;let pAcc=0,wAcc=0;
 function surfY(s,d,P){const a=Math.abs(d);if(P.kind||a<4.7)return P.y+.07-.015*a;const g=ground(P.x,P.z);return lerp(P.y,g,sst(4.7,6.4,a))}
 function reset(){Object.assign(c,{s:4,d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,shake:0,sq:0,sqv:0,ln:0,back:0,wait:0,tries:0,mud:false,wet:false});blk=-9;c.y=surfY(4,0,road(4));cam.init=false;parts.length=0;SIGNS.forEach(standUp)}
-// how much of the push of a curve is left where the road is banked
-const hold=P=>TK.bank?1-.8*Math.min(1,Math.abs(P.b)/TK.bank[2]):1;
+// how much of the push of a curve is left where the road is banked, and in the hairpins (radius 16-19 m), where the tyres hold more than they really would
+const hold=P=>TK.bank?1-.8*Math.min(1,Math.abs(P.b)/TK.bank[2]):TK.tight?lerp(1,TK.tight,sst(1/35,1/20,Math.abs(P.k))):1;
 function auto(){let lim=1;for(let k=0;k<90;k+=6){const F=road(c.s+k),q=Math.abs(F.k)*PUSH*hold(F);if(q>.01){const v=.86/q;lim=Math.min(lim,Math.sqrt(v*v+k*.045*(k>12?1:.3)))}}const sp=c.v/VM;key.g=sp<lim;key.b=sp>lim+.05;const e=-c.d-c.vd*.25+road(c.s+c.v*.15).k*PUSH*hold(road(c.s))*sp*4.4;key.r=e>.35;key.l=e<-.35}
 // how far the bodywork reaches from the middle of the car towards one side of the road (g: 1 right, -1 left): turned, the tail or the nose sticks out
 const HALF=.955,BODY=[[.955,1.3],[.85,1.8],[.72,2.05],[.955,-1.28],[.9,-1.8],[.84,-2.12]];
@@ -1109,8 +1110,8 @@ function engine(sp,loose,run,k=0){const on=drive(STEP,sp,loose,run);if(!ac||(snd
   q(A.g.gain,(.34+.38*on)*(.68+.38*hi),.03);q(A.f.frequency,lerp(620+E.rpm*.13,1700+E.rpm*.6,on),.035);
   q(A.wo.frequency,E.rpm/60*11.3,.02);q(A.wh.gain,(.003+.007*on)*hi*(state==='count'?0:1));q(A.tu.f.frequency,2600+E.boost*3600);q(A.tu.g.gain,E.boost*E.boost*.05);
   const grip=c.air?0:sst(.5,1.05,Math.abs(k)*PUSH*sp+Math.abs(c.vd)*.03)*Math.min(1,sp*3);
-  q(A.gr.g.gain,c.air?0:loose*sp*(.46+grip*.33));q(A.gr.f.frequency,560+sp*1030);q(A.ro.g.gain,c.air?0:(1-loose*.6)*sp*.2);q(A.ro.f.frequency,260+sp*380);q(A.wi.g.gain,sp*sp*.14*(1-c.in));
-  const sq=grip*Math.max(0,1-loose*3);q(A.sq.g.gain,sq*.54);q(A.sq2.g.gain,sq*.31);q(A.sq.f.frequency,820+sq*160+Math.random()*50);q(A.sq2.f.frequency,1280+sq*220+Math.random()*70);
+  q(A.gr.g.gain,c.air?0:loose*sp*(.46+grip*.12));q(A.gr.f.frequency,560+sp*1030);q(A.ro.g.gain,c.air?0:(1-loose*.6)*sp*.2);q(A.ro.f.frequency,260+sp*380);q(A.wi.g.gain,sp*sp*.14*(1-c.in));
+  const sq=grip*Math.max(0,1-loose*3);q(A.sq.g.gain,sq*.68);q(A.sq2.g.gain,sq*.39);q(A.sq.f.frequency,820+sq*160+Math.random()*50);q(A.sq2.f.frequency,1280+sq*220+Math.random()*70);
   q(A.send.gain,c.in*.55,.15)}
 function shot(buf,to,v,when,rate=1){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(to);s.start(when);return[s,g]}
 function bang(v,late){if(!ac||muted||paused)return;const[,g]=shot(A.pop[Math.random()*4|0],A.out,v*.55,ac.currentTime+late,.8+Math.random()*.5);g.connect(A.send)}

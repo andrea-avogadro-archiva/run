@@ -5,13 +5,24 @@ Il repository contiene due giochi separati, ognuno nella sua cartella e installa
 | Gioco | Cartella | Indirizzo su GitHub Pages |
 |---|---|---|
 | **Ale Rally**, il gioco completo | `canvas/` | `https://<tuo-utente>.github.io/<repository>/canvas/` |
-| **Ale Rally 3D**, le isole Faroe in vero 3D | `webgl/` | `https://<tuo-utente>.github.io/<repository>/webgl/` |
+| **Ale Rally 3D**, quattro percorsi in vero 3D | `webgl/` | `https://<tuo-utente>.github.io/<repository>/webgl/` |
 
 L'indirizzo principale, `https://<tuo-utente>.github.io/<repository>/`, apre una pagina da cui scegliere.
 
 ## Ale Rally 3D
 
-Un giro alle isole Faroe disegnato con WebGL 2, solo di giorno e con l'auto da rally: tre isole, due tunnel e tre ponti sul mare. Mentre si guida abbassa da solo la nitidezza, se serve, per restare a 60 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza.
+Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si scelgono nel menù, e ognuno ha il suo record:
+
+- **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
+- **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
+- **Canyon**: roccia rossa a strati, tre rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere e la curva sopraelevata.
+- **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi.
+
+La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
+
+**Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
+
+Mentre si guida abbassa da solo la nitidezza, se serve, per restare a 60 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
 
 ## Ale Rally (gioco completo)
 
@@ -51,6 +62,7 @@ In cima al menù si sceglie la modalità:
 | `canvas/` e `webgl/`: `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `canvas/` e `webgl/`: `icons/` | Icone dell'app (Home, Android, favicon) |
 | `webgl/splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
+| `prove/` | Programmi di prova del gioco 3D: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare su Ale Rally 3D |
@@ -96,6 +108,15 @@ python3 -m http.server 8000
 ```
 
 Poi apri `http://localhost:8000`.
+
+### Provare il gioco 3D senza guidare
+
+Servono Node e Playwright:
+
+```bash
+node prove/urti.js         # centinaia di uscite di strada su ogni percorso
+node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
+```
 
 ## Comandi
 

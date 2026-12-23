@@ -22,7 +22,7 @@ La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno 
 
 In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa sullo stesso percorso. Ognuno scrive il proprio nome; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
 
-Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
+Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
@@ -130,4 +130,4 @@ Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce
 - Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.
 - Se esci di strada e finisci sull'erba compare sopra il GAS il pulsante **↩ In pista**: riporta la macchina al centro della strada, da ferma, ma aggiunge 3 secondi di penalità al tempo del giro (compare **+3 s** sotto il cronometro).
 - In alto, accanto al tachimetro: **🔊** spegne e riaccende tutti i suoni, **🎵** solo la musica di sottofondo (la scelta resta salvata). La musica parte al primo tocco, già nel menù, e durante la corsa si abbassa un po' per lasciar sentire il motore; il suono della melodia cambia con l'ambientazione (giorno, notte, neve).
-- Tastiera: frecce oppure W A S D, spazio per frenare, R per tornare in pista, P o Esc per la pausa.
+- Tastiera: frecce oppure W A S D, spazio per frenare, R per tornare in pista, P o Esc per la pausa. In Ale Rally 3D anche Z per accelerare e X per frenare.

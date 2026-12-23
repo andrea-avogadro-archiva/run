@@ -53,6 +53,7 @@ In cima al menù si sceglie la modalità:
 | `webgl/splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
+| `TODO.md` | Lavori da fare su Ale Rally 3D |
 
 ## Pubblicare con GitHub Pages
 

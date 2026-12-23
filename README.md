@@ -22,7 +22,7 @@ La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno 
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-Mentre si guida abbassa da solo la nitidezza, se serve, per restare ad almeno 58 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
+Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
 
 ## Ale Rally (gioco completo)
 
@@ -120,7 +120,7 @@ node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 
 ## Comandi
 
-Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce, audio, pausa e ricomincia, senza inclinazione né musica.
+Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce, audio, pausa e il pulsante ↻, che riporta alla schermata iniziale per scegliere il percorso; niente inclinazione né musica.
 
 - Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
 - Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.

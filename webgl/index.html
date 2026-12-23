@@ -99,7 +99,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
   <a class="alt" id="alt" href="../">Scegli la versione</a>
-  <div class="ver">v.3</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.4</div><!-- keep the version in step with CACHE in sw.js -->
 </div></div>
 <div class="cd" id="cd" hidden></div>
 <script>
@@ -422,7 +422,10 @@ class Mesh{
     for(let i=0;i<n;i++){const A=i/n*6.2832,B=(i+1)/n*6.2832,N=A=>[0,1,2].map(k=>u[k]*Math.cos(A)+w[k]*Math.sin(A)),x=N(A),y=N(B),P=(c,n,r)=>[c[0]+n[0]*r,c[1]+n[1]*r,c[2]+n[2]*r];
       this.quad(P(p,x,r0),P(p,y,r0),P(q,y,r1),P(q,x,r1),c,o,[x,y,y,x]);if(r1>.001)this.tri(q,P(q,x,r1),P(q,y,r1),c,o)}}
   done(inst){const n=this.f.length/3,B=new ArrayBuffer(n*24),F=new Float32Array(B),U=new Uint8Array(B);const f=this.f,b=this.b;for(let i=0;i<n;i++){for(let k=0;k<3;k++)F[i*6+k]=f[i*3+k];for(let k=0;k<12;k++)U[i*24+12+k]=b[i*12+k]}
-    const vb=buf(B),r={n,vb,min:this.min,max:this.max};if(!inst)r.vao=this.vao(vb);this.f=this.b=null;return r}
+    if(inst===2)return this.pack(n,B);const vb=buf(B),r={n,vb,min:this.min,max:this.max};if(!inst)r.vao=this.vao(vb);this.f=this.b=null;return r}
+  // the corners shared by several triangles are kept, and worked out by the graphics chip, only once
+  pack(n,B){const W=new Uint32Array(B),seen=new Map(),v=[],ix=[],q=x=>Math.round(x*500);for(let i=0;i<n;i++){const w=W.subarray(i*6,i*6+6),k=[...this.f.slice(i*3,i*3+3).map(q),w[3],w[4],w[5]].join();if(!seen.has(k)){seen.set(k,v.length/6);v.push(...w)}ix.push(seen.get(k))}
+    return{n,vb:buf(new Uint32Array(v)),ix:new Uint16Array(ix)}}
   vao(vb,ib,off=0){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(const[l,s,t,nm,o]of[[0,3,gl.FLOAT,false,0],[1,3,gl.BYTE,true,12],[2,4,gl.UNSIGNED_BYTE,true,16],[3,4,gl.UNSIGNED_BYTE,true,20]]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,t,nm,24,o)}
     if(ib){gl.bindBuffer(gl.ARRAY_BUFFER,ib);for(const l of[4,5]){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,32,off+(l-4)*16);gl.vertexAttribDivisor(l,1)}}gl.bindVertexArray(null);return a}
 }
@@ -656,33 +659,39 @@ const LEAF={f:1};
 // a tier of branches: a cone with a jagged, drooping edge, dark near the trunk
 function tier(M,y,h,r,n,rot,c0,c1){for(let i=0;i<n;i++){const P=k=>{const a=(k/n)*6.2832+rot,q=k%1?.74:1;return[Math.cos(a)*r*q,y-(k%1?-.10:.12)*r,Math.sin(a)*r*q]},N=p=>nz3([p[0],r*.75,p[2]]),top=[0,y+h,0],a=P(i),m=P(i+.5),b=P(i+1);
     for(const[p,q]of[[a,m],[m,b]]){M.v(top,[0,1,0],c0,LEAF);M.v(p,N(p),c1,LEAF);M.v(q,N(q),c1,LEAF)}}}
-// spruce, 14 m tall with the lowest branches at 3 m; lv: 0 near, 1 further, 2 far away
-function spruceMesh(lv){const M=new Mesh(),[T,n,s]=[[7,7,7],[4,4,4],[2,3,3]][lv];M.tube([0,-1,0],[0,lv?5:9,0],.25,lv?.17:.09,'#6b4e38',{},s);
-  for(let i=0;i<T;i++){const t=i/T,y=3.1+t*9.6;tier(M,y,[2.9,4.2,7.2][lv]*(1-t*.35),lerp(2.5,.75,Math.pow(t,.9)),n,i*1.9,'#26382a',crown('#34502f','#4d6b3d',t))}return M.done(1)}
-// a ball of leaves: its bumps depend only on the direction, so it closes without a seam; dark underneath
-function blob(M,x,y,z,r,h,nu,nv,c0,c1,o){const P=(i,j)=>{const a=i/nu*6.2832+(j&1)*Math.PI/nu,b=j/nv*Math.PI,s=Math.sin(b),n=[Math.cos(a)*s,Math.cos(b),Math.sin(a)*s],k=.90+.26*gn(n[0]*1.6+n[1]*.9+o,n[2]*1.6-n[1]*1.1+o);return[[x+n[0]*r*k,y+n[1]*h*k,z+n[2]*r*k],n,crown(c0,c1,clamp(.5+n[1]*.55+(k-.9)*1.4))]};
-  for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),e=P(i,j+1);for(const t of j&1?[[a,b,e],[b,c,e]]:[[a,b,c],[a,c,e]])for(const[p,n,q]of t)M.v(p,n,q,LEAF)}}
+// Every tree, bush and rock keeps its shape at any distance, or it would be seen changing while driving. Beyond FARTREE metres (f) the same
+// crowns are drawn with fewer faces: there the outline moves by less than a pixel. What is hidden inside the crowns is left out
+// spruce, 14 m tall with the lowest branches at 3 m
+const FARTREE=220;
+function spruceMesh(f){const M=new Mesh(),T=7,n=f?5:7;M.tube([0,-1,0],[0,4.5,0],.25,.17,'#6b4e38',{},f?3:5);
+  for(let i=0;i<T;i++){const t=i/T,y=3.1+t*9.6;tier(M,y,2.9*(1-t*.35),lerp(2.5,.75,Math.pow(t,.9))*(f?1.04:1),n,i*1.9,'#26382a',crown('#34502f','#4d6b3d',t))}return M.done(2)}
+// balls of leaves, [x, y, z, radius, half height, seed]: the bumps depend only on the direction, so they close without a seam; dark underneath.
+// A triangle that lies inside another ball can't be seen, and is not kept
+const bump=(n,o)=>.90+.26*gn(n[0]*1.6+n[1]*.9+o,n[2]*1.6-n[1]*1.1+o);
+function leaves(M,L,f,nu,nv,c0,c1){if(f){L=L.map(([x,y,z,r,h,o])=>[x,y,z,r*1.08,h*1.06,o]);nu=5;nv=3}const inside=(p,b)=>{const v=[(p[0]-b[0])/b[3],(p[1]-b[1])/b[4],(p[2]-b[2])/b[3]],l=Math.hypot(...v);return l<.1||l<.84*bump(v.map(q=>q/l),b[5])};
+  for(const B of L){const[x,y,z,r,h,o]=B,P=(i,j)=>{const e=j===0||j===nv,a=e?0:(i%nu)/nu*6.2832+(j&1)*Math.PI/nu,b=j/nv*Math.PI,s=e?0:Math.sin(b),n=[Math.cos(a)*s,Math.cos(b),Math.sin(a)*s],k=bump(n,o);return[[x+n[0]*r*k,y+n[1]*h*k,z+n[2]*r*k],n,crown(c0,c1,clamp(.5+n[1]*.55+(k-.9)*1.4))]};
+    for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=P(i,j),b=P(i+1,j),c=P(i+1,j+1),e=P(i,j+1);for(const q of j===0?[[a,c,e]]:j===nv-1?[[a,b,e]]:j&1?[[a,b,e],[b,c,e]]:[[a,b,c],[a,c,e]])if(!L.some(C=>C!==B&&q.every(p=>inside(p[0],C))))for(const[p,n,k]of q)M.v(p,n,k,LEAF)}}}
 // oak, 11 m tall, 8 m across; birch, 12 m, slender and lighter
-function oakMesh(lv){const M=new Mesh(),A='#2c421f',B='#66803c';M.tube([0,-1,0],[0,5,0],.34,.24,'#5d4a3a',{},[8,5,3][lv]);if(lv===2){blob(M,0,7.2,0,3.7,3.7,6,4,A,B,1);return M.done(1)}
-  if(!lv)for(const[x,y,z]of[[1.9,6.6,.6],[-1.5,6.8,1.3],[.2,7,-1.9]])M.tube([0,3.9,0],[x,y,z],.16,.07,'#5d4a3a',{},5);
-  const L=lv?[[0,7.4,0,3.4,3.2],[1.9,6.2,1,2.1,1.7],[-1.8,6.3,-1,2.1,1.7]]:[[0,8.5,0,2.7,2.3],[2.1,6.8,.7,2.2,1.8],[-1.7,7,1.5,2.2,1.8],[.2,6.9,-2.1,2.2,1.8],[-1.3,8.2,-1.1,1.9,1.7]];L.forEach(([x,y,z,r,h],i)=>blob(M,x,y,z,r,h,lv?6:9,lv?4:6,A,B,i*3.7));return M.done(1)}
-function birchMesh(lv){const M=new Mesh(),A='#41582a',B='#8a9a4c';M.tube([0,-1,0],[0,lv===2?6:9,0],.16,.06,'#d9d6cc',{},[7,4,3][lv]);if(!lv)for(let i=0;i<7;i++){const a=i*2.3,y=.5+i*.55;M.box(Math.cos(a)*.13-.05,y,Math.sin(a)*.13-.05,Math.cos(a)*.13+.05,y+.07,Math.sin(a)*.13+.05,'#3a3834')}
-  const L=lv===2?[[0,8,0,1.9,3.7]]:lv?[[0,6.7,0,1.8,2],[.2,9.5,.1,1.4,2.2]]:[[.4,6.2,.3,1.6,1.6],[-.5,7.6,-.3,1.7,1.7],[.3,9.2,-.2,1.4,1.6],[0,10.8,.1,.9,1.3]];L.forEach(([x,y,z,r,h],i)=>blob(M,x,y,z,r,h,[8,6,5][lv],[6,4,4][lv],A,B,i*2.9+8));return M.done(1)}
-function bushMesh(lv,A='#2a3c1e',B='#5a7238'){const M=new Mesh();blob(M,0,.55,0,.85,.75,[8,6,4][lv],[5,3,3][lv],A,B,4);if(!lv)blob(M,.6,.4,.4,.55,.5,7,4,A,B,9);return M.done(1)}
+function oakMesh(f){const M=new Mesh();M.tube([0,-1,0],[0,5,0],.34,.24,'#5d4a3a',{},f?3:6);if(!f)for(const[x,y,z]of[[1.9,6.6,.6],[-1.5,6.8,1.3],[.2,7,-1.9]])M.tube([0,3.9,0],[x,y,z],.16,.07,'#5d4a3a',{},3);
+  leaves(M,[[0,8.5,0,2.7,2.3,0],[2.1,6.8,.7,2.2,1.8,3.7],[-1.7,7,1.5,2.2,1.8,7.4],[.2,6.9,-2.1,2.2,1.8,11.1],[-1.3,8.2,-1.1,1.9,1.7,14.8]],f,7,4,'#2c421f','#66803c');return M.done(2)}
+function birchMesh(f){const M=new Mesh(),w=y=>.16-(y+1)*.01;M.tube([0,-1,0],[0,9,0],.16,.06,'#d9d6cc',{},f?3:5);
+  if(!f)for(let i=0;i<7;i++){const a=i*2.3,y=.5+i*.55,r=w(y)+.012,q=(a,y)=>[Math.cos(a)*r,y,Math.sin(a)*r];M.quad(q(a+.75,y),q(a-.75,y),q(a-.75,y+.08),q(a+.75,y+.08),'#3a3834')}
+  leaves(M,[[.4,6.2,.3,1.6,1.6,8],[-.5,7.6,-.3,1.7,1.7,10.9],[.3,9.2,-.2,1.4,1.6,13.8],[0,10.8,.1,.9,1.3,16.7]],f,6,5,'#41582a','#8a9a4c');return M.done(2)}
+function bushMesh(f,A='#2a3c1e',B='#5a7238'){const M=new Mesh();leaves(M,[[0,.55,0,.85,.75,4],[.6,.4,.4,.55,.5,9]],f,6,4,A,B);return M.done(2)}
 // saguaro, 5 m; dead tree, 5 m
-function cactusMesh(lv){const M=new Mesh(),n=[9,6,4][lv],C='#5f8049',D='#7f9c5c',up=(x,z,y0,y1,r)=>{M.tube([x,y0,z],[x,y1,z],r,r*.92,C,LEAF,n);if(lv<2)M.ball(x,y1,z,r*.92,r*.9,r*.92,D,LEAF,n,3)};up(0,0,-.6,4.7,.27);
-  for(const[a,y,l,h]of[[.4,1.7,.95,1.9],[3.4,2.3,.85,1.3]]){const x=Math.cos(a)*l,z=Math.sin(a)*l;M.tube([0,y,0],[x,y+.15,z],.17,.18,C,LEAF,n);if(!lv)M.ball(x,y+.15,z,.2,.2,.2,C,LEAF,7,4);up(x,z,y+.1,y+h,.18)}return M.done(1)}
-function deadMesh(lv){const M=new Mesh(),R=prng(12),c='#a08a74',n=[6,4,3][lv],go=(p,d,l,r,k)=>{const q=p.map((v,i)=>v+d[i]*l);M.tube(p,q,r,r*.6,c,{},k?Math.max(3,n-1):n);if(k<[3,2,1][lv])for(let i=0;i<2+(k<1);i++)go(q,nz3([d[0]+(R()-.5)*1.7,d[1]+R()*.4,d[2]+(R()-.5)*1.7]),l*.68,r*.58,k+1)};go([0,-.5,0],[.05,1,.03],2.4,.2,0);return M.done(1)}
+function cactusMesh(f){const M=new Mesh(),n=f?5:8,C='#5f8049',D='#7f9c5c',up=(x,z,y0,y1,r)=>{M.tube([x,y0,z],[x,y1,z],r,r*.92,C,LEAF,n);M.ball(x,y1,z,r*.92,r*.9,r*.92,D,LEAF,n,3)};up(0,0,-.6,4.7,.27);
+  for(const[a,y,l,h]of[[.4,1.7,.95,1.9],[3.4,2.3,.85,1.3]]){const x=Math.cos(a)*l,z=Math.sin(a)*l;M.tube([0,y,0],[x,y+.15,z],.17,.18,C,LEAF,6);M.ball(x,y+.15,z,.2,.2,.2,C,LEAF,6,3);up(x,z,y+.1,y+h,.18)}return M.done(2)}
+function deadMesh(f){const M=new Mesh(),R=prng(12),c='#a08a74',n=f?3:5,go=(p,d,l,r,k)=>{const q=p.map((v,i)=>v+d[i]*l);M.tube(p,q,r,r*.6,c,{},k?Math.max(3,n-1):n);if(k<3)for(let i=0;i<2+(k<1);i++)go(q,nz3([d[0]+(R()-.5)*1.7,d[1]+R()*.4,d[2]+(R()-.5)*1.7]),l*.68,r*.58,k+1)};go([0,-.5,0],[.05,1,.03],2.4,.2,0);return M.done(2)}
 const STRATA=['#84452b','#a05a38','#b06c48','#935033','#c69a74','#9c5738','#783f28','#ad6c49'];
 // a pillar of layered rock; prof: its outline, [radius, height]; the hard cap on top is wider than its neck
-function pillarMesh(prof,lv,o){const M=new Mesh(),nv=[18,9,5][lv],nu=[12,8,5][lv],at=t=>{const x=clamp(t)*(prof.length-1),i=Math.min(prof.length-2,x|0);return[0,1].map(k=>lerp(prof[i][k],prof[i+1][k],x-i))};
-  M.grid(nu,nv,(u,v)=>{const[r,y]=at(v),a=-(u%1)*6.2832,k=1+.26*gn(Math.cos(a)*1.3+o,Math.sin(a)*1.3+y*.16)+.10*gn(y*1.7,o);return[Math.cos(a)*r*k,y,Math.sin(a)*r*k]},(u,v)=>STRATA[(Math.floor(at(v)[1]*.95+o)%8+8)%8],{vc:1});return M.done(1)}
+function pillarMesh(prof,f,o){const M=new Mesh(),nv=18,nu=f?7:10,at=t=>{const x=clamp(t)*(prof.length-1),i=Math.min(prof.length-2,x|0);return[0,1].map(k=>lerp(prof[i][k],prof[i+1][k],x-i))};
+  M.grid(nu,nv,(u,v)=>{const[r,y]=at(v),a=-(u%1)*6.2832,k=1+.26*gn(Math.cos(a)*1.3+o,Math.sin(a)*1.3+y*.16)+.10*gn(y*1.7,o);return[Math.cos(a)*r*k,y,Math.sin(a)*r*k]},(u,v)=>STRATA[(Math.floor(at(v)[1]*.95+o)%8+8)%8],{vc:1});return M.done(2)}
 const HOODOO=[[1.9,-1.5],[1.55,1],[1.15,3.2],[1.0,5],[.72,6.4],[1.15,7.2],[1.2,8.1],[.5,8.9],[0,9]],BUTTE=[[5.2,-2],[4.3,2],[3.7,6],[3.3,10],[2.6,14],[2.9,15],[2.5,17],[1.2,18],[0,18]];
-function boulderMesh(lv,c){const M=new Mesh();M.ball(0,.35,0,1,.85,.9,(u,v)=>crown(c,'#3c352d',clamp(v*1.3-.35)),{vc:1},[10,7,5][lv],[7,5,3][lv],(u,v)=>.88+.32*gn(Math.cos(u*6.2832)*1.5+v*2,Math.sin(u*6.2832)*1.5+3));return M.done(1)}
+function boulderMesh(f,c){const M=new Mesh();M.ball(0,.35,0,1,.85,.9,(u,v)=>crown(c,'#3c352d',clamp(v*1.3-.35)),{vc:1},f?6:9,f?4:6,(u,v)=>.88+.32*gn(Math.cos(u*6.2832)*1.5+v*2,Math.sin(u*6.2832)*1.5+3));return M.done(2)}
 // what can be planted: mesh, radius of what stops the car (0: it must stay out of reach), what it is made of, half its width and height for the shadow
-const KINDS={spruce:[spruceMesh,.27,'wood',2.2,14],oak:[oakMesh,.36,'wood',3.8,11],birch:[birchMesh,.18,'wood',1.6,12],bush:[bushMesh,0,'',.9,1.2],dry:[lv=>bushMesh(lv,'#6a5530','#b09a5c'),0,'',.9,1.1],
-  cactus:[cactusMesh,.30,'wood',.5,5],dead:[deadMesh,.24,'wood',.7,5],hoodoo:[lv=>pillarMesh(HOODOO,lv,1),1.8,'rock',1.4,9],butte:[lv=>pillarMesh(BUTTE,lv,5),5.0,'rock',3.8,17],
-  boulder:[lv=>boulderMesh(lv,'#a39b8d'),1.02,'rock',1,1],redrock:[lv=>boulderMesh(lv,'#c07448'),1.02,'rock',1,1]};
+const KINDS={spruce:[spruceMesh,.27,'wood',2.2,14],oak:[oakMesh,.36,'wood',3.8,11],birch:[birchMesh,.18,'wood',1.6,12],bush:[bushMesh,0,'',.9,1.2],dry:[f=>bushMesh(f,'#6a5530','#b09a5c'),0,'',.9,1.1],
+  cactus:[cactusMesh,.30,'wood',.5,5],dead:[deadMesh,.24,'wood',.7,5],hoodoo:[f=>pillarMesh(HOODOO,f,1),1.8,'rock',1.4,9],butte:[f=>pillarMesh(BUTTE,f,5),5.0,'rock',3.8,17],
+  boulder:[f=>boulderMesh(f,'#a39b8d'),1.02,'rock',1,1],redrock:[f=>boulderMesh(f,'#c07448'),1.02,'rock',1,1]};
 const PLANTS=[],TAKEN=new Map();// TAKEN: what is already there, so that two trunks are never closer than they should be
 const room=(x,z,r)=>{const i=Math.floor(x/8),j=Math.floor(z/8);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of TAKEN.get((i+a)*4096+j+b)||[])if((q[0]-x)**2+(q[1]-z)**2<(q[2]+r)**2)return false;return!HOUSES.some(h=>Math.hypot(h[0]-x,h[1]-z)<h[2]+r)};
 const take=(x,z,r)=>{const k=Math.floor(x/8)*4096+Math.floor(z/8);if(!TAKEN.has(k))TAKEN.set(k,[]);TAKEN.get(k).push([x,z,r])};
@@ -694,14 +703,14 @@ function plant(kind,x,z,k,R,gap=1.3,nd,at){const[,rad,mat,w,h]=KINDS[kind];if(nd
 function shade(x,z,w,h,dark=.62){if(!SHADE)SHADE=new Float32Array(NW*NH).fill(1);const l=Math.hypot(SUN[0],SUN[2]),ux=-SUN[0]/l,uz=-SUN[2]/l,len=h*l/SUN[1],mid=len*.55,a=len*.45+w*.5,b=Math.max(w,1.3),cx=x+ux*mid,cz=z+uz*mid,m=Math.max(a,b)+CELL;
   for(let j=Math.max(0,Math.ceil((cz-m-Z0)/CELL));j<=Math.min(NH-1,(cz+m-Z0)/CELL|0);j++)for(let i=Math.max(0,Math.ceil((cx-m-X0)/CELL));i<=Math.min(NW-1,(cx+m-X0)/CELL|0);i++){const dx=X0+i*CELL-cx,dz=Z0+j*CELL-cz,q=Math.hypot((dx*ux+dz*uz)/a,(dz*ux-dx*uz)/b);if(q<1.25){const c=j*NW+i;SHADE[c]=Math.max(.16,SHADE[c]*(1-dark*sst(1.25,.45,q)))}}}
 // Sorts the plants by kind, then into large squares (192 m) and small ones (64 m) inside them. Far away a large square is drawn in one go,
-// near the car each small one gets the detail its distance deserves: few orders to the graphics chip, few triangles
+// near the car only the small ones that are in view, from near to far: few orders to the graphics chip, few triangles
 function forest(){const used=[...new Set(PLANTS.map(p=>p.kind))],G=new Map(),grow=(g,p)=>{const[,,,w,h]=KINDS[p.kind],r=w*p.q[4]*1.3;for(let i=0;i<3;i++){g.min[i]=Math.min(g.min[i],p.q[i]-(i===1?1:r));g.max[i]=Math.max(g.max[i],p.q[i]+(i===1?h*p.q[4]*1.05:r))}},box=()=>({min:[1e9,1e9,1e9],max:[-1e9,-1e9,-1e9],runs:[]}),at=(m,k)=>{if(!m.has(k))m.set(k,box());return m.get(k)};
   for(const p of PLANTS){const x=Math.floor(p.q[0]/64),z=Math.floor(p.q[2]/64);p.k=used.indexOf(p.kind);p.b=Math.floor(x/3)+','+Math.floor(z/3);p.a=x+','+z}
   PLANTS.sort((p,q)=>p.k-q.k||(p.b<q.b?-1:p.b>q.b?1:p.a<q.a?-1:p.a>q.a?1:0));
   PLANTS.forEach((p,i)=>{const g=at(G,p.b),c=at(g.sub=g.sub||new Map(),p.a);for(const o of[g,c]){grow(o,p);const l=o.runs[o.runs.length-1];if(l&&l[0]===p.k)l[2]++;else o.runs.push([p.k,i,1])}});
-  const ib=buf(new Float32Array(PLANTS.flatMap(p=>p.q))),kinds=used.map(k=>[0,1,2].map(lv=>{const m=KINDS[k][0](lv);return{n:m.n,vao:new Mesh().vao(m.vb,ib)}})),cells=[...G.values()];for(const g of cells)g.sub=[...g.sub.values()];
-  TREES={cells,kinds,ib,n:PLANTS.length,low:used.map(k=>KINDS[k][4]<2),list:PLANTS.slice()};PLANTS.length=0;TAKEN.clear()}
-function treeRun(m,off,n){gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,TREES.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,32,off*32);gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,off*32+16);gl.drawArraysInstanced(gl.TRIANGLES,0,m.n,n);stats.tri+=m.n/3*n;stats.calls++}
+  const ib=buf(new Float32Array(PLANTS.flatMap(p=>p.q))),kinds=used.map(k=>[false,true].map(f=>{const m=KINDS[k][0](f),vao=new Mesh().vao(m.vb,ib);gl.bindVertexArray(vao);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,m.ix,gl.STATIC_DRAW);gl.bindVertexArray(null);return{n:m.n,vao}})),cells=[...G.values()];for(const g of cells)g.sub=[...g.sub.values()];
+  TREES={cells,kinds,ib,n:PLANTS.length,list:PLANTS.slice()};PLANTS.length=0;TAKEN.clear()}
+function treeRun(m,off,n){gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,TREES.ib);gl.vertexAttribPointer(4,4,gl.FLOAT,false,32,off*32);gl.vertexAttribPointer(5,4,gl.FLOAT,false,32,off*32+16);gl.drawElementsInstanced(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0,n);stats.tri+=m.n/3*n;stats.calls++}
 // The land beyond the edge of the grid: a ring that starts under the border and rises to the horizon. fn(x,z,d) = height, col(y,steepness,noise) = colour
 function farLand(fn,col,nu=200,nv=34){const M=new Mesh(),x0=X0+6,x1=X0+GW*CELL-6,z0=Z0+6,z1=Z0+GH*CELL-6,cx=(x0+x1)/2,cz=(z0+z1)/2,hx=(x1-x0)/2,hz=(z1-z0)/2,at=(u,v)=>{const a=u*6.2832,c=Math.cos(a),s=Math.sin(a),k=Math.min(hx/Math.abs(c||1e-6),hz/Math.abs(s||1e-6)),D=Math.pow(v,1.7)*3400,r=k+D,x=cx+c*r,z=cz+s*r,e=ground(cx+c*k,cz+s*k);return[x,D<1?e-2.5:lerp(e-2.5,fn(x,z,D),sst(0,420,D)),z]};
   const H=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)H.push(at((i%nu)/nu,j/nv));
@@ -892,13 +901,13 @@ function camera(dt){let e,t,fy;const as=cv.width/cv.height;
 
 // ---------- drawing ----------
 let dpr=1,qLow=0,W=0,H=0;const stats={tri:0,calls:0,cpu:0};
-// How sharp the picture is: the first size that keeps 60 frames a second. An iPad draws a frame in 3.5 ms and yet settles at 58 when there are too many pixels
-const SIZES=[1,.92,.84,.76,.68,.6,.5],QKEY='sterrato-webgl-'+TID+'-size';try{qLow=clamp(localStorage.getItem(QKEY)|0,0,SIZES.length-1)}catch(e){}
+// How sharp the picture is: the first size that keeps TARGET frames a second. The screen still runs at 60 whenever it can. An iPad draws a frame in 3.5 ms and yet settles at 58 when there are too many pixels
+const TARGET=58,SIZES=[1,.92,.84,.76,.68,.6,.5],QKEY='sterrato-webgl-'+TID+'-size'+TARGET;try{qLow=clamp(localStorage.getItem(QKEY)|0,0,SIZES.length-1)}catch(e){}
 // Given the time of every frame it goes down one size at a time, and keeps the size that works. If even the smallest does not help
 // (a tablet saving energy stops at 30 whatever is drawn) it goes back to where it was and leaves it there
 function tuner(n,lv,apply,save){let skip=1500,T=0,N=0,bad=0,base=0,from=lv,done=false;const go=k=>{lv=k;apply(k);skip=500;T=N=0};
   return ft=>{if(done||ft>=100)return;if(skip>0){skip-=ft;return}T+=ft;N++;if(T<1500)return;const avg=T/N;T=N=0;
-    if(avg<16.95){bad=0;if(base){base=0;save(lv)}return}
+    if(avg<1000/TARGET+.06){bad=0;if(base){base=0;save(lv)}return}
     if(!base){if(++bad<3)return;base=avg;from=lv}
     const mild=base<18.5,helps=!mild&&base-avg>.3;// for the last two or three frames a second the picture is not made much softer
     if(lv<(mild?Math.max(from,4):n-1)&&!(base>30&&lv-from>=2&&!helps))return go(lv+1);
@@ -935,7 +944,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFb);gl.viewport(0,0,SHN,SHN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,3);
   gl.useProgram(pDep.P);gl.uniformMatrix4fv(pDep.u.uSM,false,shM);if(c.in<.95){const D=(m,M)=>{gl.uniformMatrix4fv(pDep.u.uM,false,M);gl.bindVertexArray(m.vao);draw(m.n)};D(carM,C.body);for(const w of C.wh)D(wheelM,w);for(const q of cells)if(dist(q,near)<34)D(q,ID);
     gl.useProgram(pDepI.P);gl.uniformMatrix4fv(pDepI.u.uSM,false,shM);for(const o of[sheep,signs[0],signs[1]])if(o.near){gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,o.near)}
-    if(TREES)for(const g of TREES.cells)if(dist(g,near)<38)for(const q of g.sub)if(dist(q,near)<38)for(const[k,o,n]of q.runs)treeRun(TREES.kinds[k][1],o,n)}
+    if(TREES)for(const g of TREES.cells)if(dist(g,near)<38)for(const q of g.sub)if(dist(q,near)<38)for(const[k,o,n]of q.runs)treeRun(TREES.kinds[k][0],o,n)}
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   [[0,tN],[1,tW],[2,shTex],[3,tH]].forEach(([i,t])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
   const use=p=>{const u=p.u;gl.useProgram(p.P);u.uVP&&gl.uniformMatrix4fv(u.uVP,false,VP);u.uSM&&gl.uniformMatrix4fv(u.uSM,false,shM);u.uCam&&gl.uniform3fv(u.uCam,e);u.uSun&&gl.uniform3fv(u.uSun,SUN);u.uCar&&gl.uniform3fv(u.uCar,C.p);u.uCarF&&gl.uniform3fv(u.uCarF,C.F);u.uWB&&gl.uniform4f(u.uWB,X0-CELL/2,Z0-CELL/2,1/(NW*CELL),1/(NH*CELL));u.uT&&gl.uniform1f(u.uT,clock);u.uExp&&gl.uniform1f(u.uExp,cam.ex*.80);u.uIn&&gl.uniform1f(u.uIn,free?0:c.in);u.uLamp&&gl.uniform1f(u.uLamp,c.s>DARK[0]-9&&c.s<DARK[1]+9?0:1);return u};
@@ -945,8 +954,8 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   for(const b of boats){const a=b.y+Math.sin(clock*.2+b.x)*.12,r=Math.sin(clock*1.1+b.z)*.05;if(ball(b.x,0,b.z,6)&&Math.hypot(b.x-e[0],b.z-e[2])<1300)obj(b.m,mul(rotM([Math.cos(a),0,-Math.sin(a)],[0,1,0],[Math.sin(a),0,Math.cos(a)],b.x,.22+Math.sin(clock*.9+b.x)*.08,b.z),new Float32Array([Math.cos(r),Math.sin(r),0,0,-Math.sin(r),Math.cos(r),0,0,0,0,1,0,0,0,0,1])),0)}
   if(!ti||free)obj(far,ID,0);
   u=use(pIns);gl.uniform1f(u.uOwn,0);const many=(o,n=o.n)=>{if(!n)return;gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,n);stats.tri+=o.m.n/3*n;stats.calls++};many(sheep);if(FAR)many(gulls);many(rocks);signs.forEach(o=>many(o));for(const f of pens){const d=dist(f,e);if(d<1700&&box(f.min,f.max))many(d<330?f.near:f.far)}
-  if(TREES){use(pTree);const T=TREES,near=[];for(const g of T.cells){const d=dist(g,e);if(d>1500||!box(g.min,g.max))continue;if(d<150)for(const q of g.sub){const a=dist(q,e);if(box(q.min,q.max))near.push([a,q])}else for(const[k,o,n]of g.runs)if(!T.low[k]||d<260)treeRun(T.kinds[k][2],o,n)}
-    for(const[a,q]of near.sort((p,q)=>p[0]-q[0]))for(const[k,o,n]of q.runs)treeRun(T.kinds[k][a<48?0:a<150?1:2],o,n)}
+  if(TREES){use(pTree);const T=TREES,near=[];for(const g of T.cells){const d=dist(g,e);if(!box(g.min,g.max))continue;if(d<150)for(const q of g.sub){const a=dist(q,e);if(box(q.min,q.max))near.push([a,q])}else for(const[k,o,n]of g.runs)treeRun(T.kinds[k][d>FARTREE?1:0],o,n)}
+    for(const[,q]of near.sort((p,q)=>p[0]-q[0]))for(const[k,o,n]of q.runs)treeRun(T.kinds[k][0],o,n)}
   use(pGra);for(const t of tufts){const d=dist(t,e);if(d<99&&box(t.min,t.max))many(t,Math.ceil(t.n*Math.min(1,1.12-Math.max(0,d-15)/75)))}// the same rule as in the shader
   u=use(pRoad);for(const r of roads)if((!r.tun||dist(r,e)<700)&&box(r.min,r.max)){gl.bindVertexArray(r.vao);draw(r.n)}
   gl.enable(gl.CULL_FACE);use(pTer);

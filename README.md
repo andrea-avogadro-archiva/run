@@ -22,7 +22,7 @@ La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno 
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-Mentre si guida abbassa da solo la nitidezza, se serve, per restare a 60 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
+Mentre si guida abbassa da solo la nitidezza, se serve, per restare ad almeno 58 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
 
 ## Ale Rally (gioco completo)
 

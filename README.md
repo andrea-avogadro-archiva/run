@@ -15,7 +15,7 @@ Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
-- **Canyon**: roccia rossa a strati, tre rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere e la curva sopraelevata.
+- **Canyon**: roccia rossa a strati, tre rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi.
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.

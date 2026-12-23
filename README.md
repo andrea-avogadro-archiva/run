@@ -20,7 +20,9 @@ Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
-Quando si batte un record la gara si ferma e si scrive il nome del guidatore. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti. Sono salvati solo su quel tablet.
+In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa sullo stesso percorso. Ognuno scrive il proprio nome; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
+
+Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 

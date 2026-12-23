@@ -60,9 +60,9 @@ Nella versione canvas la strada è un elenco di curve e salite, non una vera map
 
 ## 7. Più giocatori
 
-- [ ] Da 2 a 4 giocatori a turno, con nomi, classifica e rivincita
+- [x] Da 2 a 4 giocatori a turno, con nomi, classifica e rivincita (v.11)
 
-Da fare insieme ai record (punto 4), perché entrambi usano i nomi dei guidatori.
+Quando ci saranno gli ostacoli (punto 3), in una gara devono essere negli stessi punti per tutti i giocatori.
 
 ## 8. Comandi
 

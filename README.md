@@ -11,7 +11,7 @@ L'indirizzo principale, `https://<tuo-utente>.github.io/<repository>/`, apre una
 
 ## Ale Rally 3D
 
-Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si scelgono nel menù, e ognuno ha il suo record:
+Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si scelgono nel menù, e ognuno ha i suoi record:
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
@@ -19,6 +19,8 @@ Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
+
+Quando si batte un record la gara si ferma e si scrive il nome del guidatore. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti. Sono salvati solo su quel tablet.
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 

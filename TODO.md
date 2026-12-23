@@ -16,7 +16,7 @@ Il gioco 3D è pensato per i tablet:
 - [x] Bosco (v.3)
 - [x] Canyon (v.3)
 - [x] Montagna (v.3)
-- [ ] Provarli sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
+- [x] Provarli sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
@@ -37,10 +37,11 @@ Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i b
 
 ## 4. Record con il nome del guidatore
 
-- [ ] Quando si fa un record, mostrare una schermata per inserire il nome del guidatore
-- [ ] Aggiungere una schermata con tutti i record, divisi per percorso e veicolo
+- [x] Quando si fa un record, mostrare una schermata per inserire il nome del guidatore
+- [x] Aggiungere una schermata con tutti i record, divisi per percorso, con nome e data (v.11)
+- [ ] Dividerli anche per veicolo, quando ce ne sarà più di uno (il veicolo è già salvato con ogni record)
 
-Oggi il gioco 3D salva un tempo per ogni percorso, senza nome (`sterrato-webgl-<percorso>-best`). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
+Per ogni percorso si salvano gli ultimi cinque record (`sterrato-webgl-<percorso>-top`). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
 
 ## 5. Ambienti
 
@@ -65,7 +66,7 @@ Da fare insieme ai record (punto 4), perché entrambi usano i nomi dei guidatori
 
 ## 8. Comandi
 
-- [ ] Pulsante «In pista», con 3 secondi di penalità
+- [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 
 ## 9. Musica e festa al traguardo
 

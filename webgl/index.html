@@ -76,6 +76,14 @@ body{font-family:'Russo One',system-ui,sans-serif;color:#fff;touch-action:none}
 .trk button[aria-checked=true]{border-color:#ffcf4a;background:rgba(138,59,20,.75)}
 button.alt{font-family:inherit;cursor:pointer}
 .alt{display:block;width:max-content;margin:20px auto 0;font-size:16px;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:11px 20px;background:rgba(8,24,32,.35)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:20px}.row .alt{margin:0}
+.recs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px;text-align:left}@media (max-width:760px){.recs{grid-template-columns:repeat(2,1fr)}}
+.recs section{border-radius:14px;border:3px solid rgba(255,255,255,.45);background:rgba(8,24,32,.62);padding:12px 14px;min-width:0}.recs section.now{border-color:#ffcf4a;background:rgba(138,59,20,.75)}
+.recs h3{font-size:17px;font-weight:400;margin:0}.recs b{display:block;font-size:30px;font-weight:400;color:#ffcf4a;margin-top:6px}.recs span{display:block;font-size:17px;overflow-wrap:anywhere}.recs time,.recs i{display:block;font:14px system-ui,sans-serif;color:#dfe8e6;margin-top:2px}
+.recs li time{margin:0;font-size:13px;opacity:.8}#recsP{max-width:980px}#newrec{margin-top:0}/* above the tablet's keyboard */
+.recs ul{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(255,255,255,.3);font:14px/1.3 system-ui,sans-serif;color:#dfe8e6}.recs li{margin-top:5px;overflow-wrap:anywhere}
+.bigt{font-size:clamp(44px,8vw,72px);color:#ffcf4a;line-height:1.1;margin-top:8px;text-shadow:0 3px 10px #0009}
+.name{display:block;margin:16px auto 0;font:inherit;font-size:24px;text-align:center;width:min(100%,320px);min-height:56px;border-radius:14px;border:3px solid #ffcf4a;background:rgba(8,24,32,.75);color:#fff;padding:8px 14px;-webkit-user-select:text;user-select:text;touch-action:manipulation}.name::placeholder{color:#b9c6c6}
 .ver{margin-top:14px;font-size:14px;opacity:.75;text-shadow:0 1px 4px #000a}
 .cd{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(90px,18vw,200px);color:#ffcf4a;text-shadow:0 6px 0 #8a3b14,0 10px 30px #0009;pointer-events:none}
 @media (max-width:600px){.hud{flex-wrap:wrap}.tools{order:3;width:100%;justify-content:center}}
@@ -96,14 +104,23 @@ button.alt{font-family:inherit;cursor:pointer}
     <button class="pb" id="bR" aria-label="Destra"><svg viewBox="0 0 24 24"><path d="m9 4 9 8-9 8" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
-<div class="ov" id="ov"><div class="card">
+<div class="ov" id="ov"><div class="card" id="home">
   <h1>ALE RALLY 3D</h1><h2 id="sub">Scegli il percorso</h2>
   <div class="trk" id="trk" role="radiogroup" aria-label="Percorso"></div>
   <p id="msg"></p>
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
-  <a class="alt" id="alt" href="../">Scegli la versione</a>
-  <div class="ver">v.10</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="row"><button class="alt" id="recB">🏆 Record</button><a class="alt" id="alt" href="../">Scegli la versione</a></div>
+  <div class="ver">v.11</div><!-- keep the version in step with CACHE in sw.js -->
+</div>
+<form class="card" id="newrec" autocomplete="off" hidden>
+  <h1>NUOVO RECORD!</h1><h2 id="nrT"></h2><div class="bigt" id="nrV"></div>
+  <input class="name" id="nrN" type="text" maxlength="12" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+  <button class="go" style="margin-top:18px">Salva</button>
+</form>
+<div class="card" id="recsP" hidden>
+  <h1>RECORD</h1><div class="recs" id="recs"></div>
+  <div class="row" style="align-items:center"><button class="go" id="again" hidden>Corri ancora</button><button class="alt" id="recX">Schermata iniziale</button></div>
 </div></div>
 <div class="cd" id="cd" hidden></div>
 <script>
@@ -864,9 +881,14 @@ function build(){
 // ---------- driving ----------
 // Same numbers as the game: 160 km/h at most, 6.5 s to get there, steering that grows with the speed, curves that push outwards
 const STEP=1/60,VM=160/3.6,ACC=VM/6.5,BRK=VM,DEC=VM/5,OFFDEC=VM/2,PUSH=80,GRAV=16,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const key={l:false,r:false,g:false,b:false};let state='load',paused=false,cdT=0,lapT=0,lap=1,best=null,clock=0;
+const key={l:false,r:false,g:false,b:false};let state='load',paused=false,cdT=0,lapT=0,lap=1,best=null,won=0,clock=0;// won: the time of a record just set, until its screen is shown
 const BKEY='sterrato-webgl-'+TID+'-best';// a record for each track
 try{best=parseFloat(localStorage.getItem(BKEY))||null}catch(e){}
+// The records of a track, the best first: t seconds, n name, d date (0 when it was not kept), v vehicle. The one set before names existed has only its time
+const TOP=5,RKEY=id=>'sterrato-webgl-'+id+'-top',RECS={};
+function records(id){if(RECS[id])return RECS[id];let l=[],o=null;try{l=JSON.parse(localStorage.getItem(RKEY(id))||'[]')}catch(e){}try{o=parseFloat(localStorage.getItem('sterrato-webgl-'+id+'-best'))||null}catch(e){}
+  l=(Array.isArray(l)?l:[]).filter(r=>r&&r.t>0&&isFinite(r.t)).map(r=>({t:+r.t,n:String(r.n||'').slice(0,12),d:+r.d||0,v:String(r.v||'rally')}));if(o&&!l.some(r=>r.t<=o+1e-6))l.push({t:o,n:'',d:0,v:'rally'});return RECS[id]=l.sort((a,b)=>a.t-b.t).slice(0,TOP)}
+function saveRecords(id){try{localStorage.setItem(RKEY(id),JSON.stringify(records(id)))}catch(e){}}
 const c={s:4,d:0,v:0,vd:0,y:0,vy:0,air:false,yaw:0,pit:0,rol:0,st:0,spin:0,shake:0,sq:0,sqv:0,ln:0,rub:-9,in:0},cam={s:-3,d:0,y:0,g:0,ex:1,fov:1,init:false};let AUTO=QS.has('auto'),free=null,moved=false;// moved: a test has put the car somewhere, so its laps are not records
 const parts=[],MAXP=540,PLANK=2.4;let pAcc=0,wAcc=0;
 function surfY(s,d,P){const a=Math.abs(d);if(P.kind||a<4.7)return P.y+.07-.015*a;const g=ground(P.x,P.z);return lerp(P.y,g,sst(4.7,6.4,a))}
@@ -915,7 +937,7 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   if(run&&key.g&&clock-blk<.5&&c.v<3.5&&!(c.back>0)){c.d+=way*1.7*dt;c.s=Math.max(0,c.s-.9*dt);c.v=Math.min(c.v,.6);if((c.wait=(c.wait||0)+dt)>.6){c.back=1.1+Math.random()*.9;c.wait=0;c.tries++}}else if(clock-blk>1)c.wait=c.tries=0;
   if(c.tries>4){c.tries=c.wait=c.back=c.v=c.vd=c.yaw=0;c.d=0;p0.d=0;p0.yaw=0;cam.init=false}// ten seconds without getting out: it is put back on the road
   if(c.back>0){c.back-=dt;if(run&&key.g){c.v=c.vd=0;c.s=Math.max(0,c.s-3.4*dt);if(c.back<.8)c.d+=way*1.9*dt}else c.back=0}
-  if(run)lapT+=dt;if(c.s>=TR.N){c.s-=TR.N;cam.s-=TR.N;if(run){if(!AUTO&&!moved&&(best==null||lapT<best)){best=lapT;try{localStorage.setItem(BKEY,best)}catch(e){}beep(1175,.4)}else beep(784,.3);lap++;lapT=0}}
+  if(run)lapT+=dt;if(c.s>=TR.N){c.s-=TR.N;cam.s-=TR.N;if(run){if(!AUTO&&!moved&&(best==null||lapT<best)){const l=records(TID);best=won=lapT;l.unshift({t:best,n:'',d:Date.now(),v:'rally'});l.length=Math.min(l.length,TOP);saveRecords(TID);try{localStorage.setItem(BKEY,best)}catch(e){}beep(1175,.4)}else beep(784,.3);lap++;lapT=0}}
   if(!c.air){if(run&&key.g)c.v+=ACC*dt;else if(run&&key.b)c.v-=BRK*dt;else c.v-=DEC*dt;if(off&&c.v>VM/4)c.v-=OFFDEC*dt;if(inMud&&c.v>VM*.5)c.v-=OFFDEC*.7*dt;if(inWet&&c.v>VM*.38)c.v-=OFFDEC*.9*dt}c.v=clamp(c.v,0,VM);
   // rails, walls and steep ground hold the car, scraping off some speed
   const g=side(),L=limit(P.k);if(Math.abs(c.d)>L){const push=c.vd*g,hit=Math.abs(push);c.d=g*L;if(push>.25){c.vd*=-.12;if(c.v>VM*.25)c.v-=VM*.4*dt;if(clock-c.rub>.35&&c.v>4){thump(Math.min(1,.3+hit/9));c.shake=Math.max(c.shake,.12+hit*.03)}c.rub=clock;if(c.v>9&&!RM&&Math.random()<.5&&L<4.5)spark(P,g)}}
@@ -1135,11 +1157,11 @@ const BK=$('bk'),PEN=2,lost=()=>state==='run'&&!paused&&!still&&(Math.abs(c.d)>5
 function backOnTrack(){if(!lost())return;Object.assign(c,{d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,back:0,wait:0,tries:0,shake:.2});blk=-9;c.y=surfY(c.s,0,road(c.s));cam.init=false;lapT+=PEN;BK.hidden=true;
   const p=$('pen');p.hidden=true;void p.offsetWidth;p.hidden=false}// starts the "+2 s" again
 $('pen').addEventListener('animationend',()=>{$('pen').hidden=true});BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
-function start(){startAudio();for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();lap=1;lapT=0;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});$('cd').textContent=3;$('cd').hidden=false;state='count';beep(440,.12)}
-function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+TK.name;$('msg').hidden=$('trk').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
+function start(){startAudio();card('home');won=0;for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();lap=1;lapT=0;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});$('cd').textContent=3;$('cd').hidden=false;state='count';beep(440,.12)}
+function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+TK.name;$('msg').hidden=$('trk').hidden=$('recB').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
 // back to the first screen, where the track is chosen: the race is dropped, the world stays as it is and nothing is loaded again
-function toMenu(){if(still||state==='load')return;$('pen').hidden=BK.hidden=true;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
-  $('sub').textContent='Scegli il percorso';$('msg').textContent=TK.msg;$('go').textContent='Partenza';$('go').hidden=$('msg').hidden=$('trk').hidden=false;menuB.hidden=true;$('trk').querySelector('[data-t='+TID+'] small').textContent=best==null?'Nessun record':'Record '+fmt(best);$('ov').hidden=false}
+function toMenu(){if(still||state==='load')return;card('home');won=0;$('pen').hidden=BK.hidden=true;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
+  $('sub').textContent='Scegli il percorso';$('msg').textContent=TK.msg;$('go').textContent='Partenza';$('go').hidden=$('msg').hidden=$('trk').hidden=$('recB').hidden=false;menuB.hidden=true;$('trk').querySelector('[data-t='+TID+'] small').textContent=best==null?'Nessun record':'Record '+fmt(best);$('ov').hidden=false}
 $('go').addEventListener('click',start);$('pz').addEventListener('click',pause);$('rst').addEventListener('click',toMenu);
 $('snd').addEventListener('click',()=>{muted=!muted;$('snd').classList.toggle('off',muted)});
 // The tracks: choosing another one saves the choice and loads the page again with that world
@@ -1148,19 +1170,29 @@ const go=t=>{try{localStorage.setItem(TKEY,t)}catch(e){}const u=new URL(location
 for(const id in TRACKS){const b=document.createElement('button'),r=document.createElement('small');b.setAttribute('role','radio');b.setAttribute('aria-checked',id===TID);b.dataset.t=id;b.textContent=TRACKS[id].name;let v=null;try{v=parseFloat(localStorage.getItem('sterrato-webgl-'+id+'-best'))||null}catch(e){}r.textContent=v?'Record '+fmt(v):'Nessun record';b.append(r);
   b.addEventListener('click',()=>{if(id===TID||$('go').disabled)return;$('go').disabled=true;$('go').textContent='Un momento…';for(const x of $('trk').children)x.setAttribute('aria-checked',x===b);$('msg').textContent=TRACKS[id].msg;setTimeout(()=>go(id),60)});$('trk').append(b)}
 menuB.addEventListener('click',toMenu);
+// The records. A new one ends the race: the car goes back to the start and the driver writes a name. The time is already saved by then, so it can't be lost
+const NKEY='sterrato-webgl-name';
+function card(id){for(const k of['home','newrec','recsP'])$(k).hidden=k!==id;$('ov').scrollTop=0}
+function newRecord(){const t=won;toMenu();$('nrT').textContent=TK.name;$('nrV').textContent=fmt(t);try{$('nrN').value=(localStorage.getItem(NKEY)||'').slice(0,12)}catch(e){}card('newrec')}
+$('newrec').addEventListener('submit',e=>{e.preventDefault();const n=$('nrN').value.trim().replace(/\s+/g,' ').slice(0,12);records(TID)[0].n=n;saveRecords(TID);if(n)try{localStorage.setItem(NKEY,n)}catch(e){}$('nrN').blur();scrollTo(0,0);showRecords(true)});
+function showRecords(fresh){const box=$('recs'),el=(t,s,to)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;to.append(x);return x},who=r=>r.n||'Senza nome',day=r=>r.d?new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'data non salvata';box.replaceChildren();
+  for(const id in TRACKS){const l=records(id),s=el('section',undefined,box);s.classList.toggle('now',!!fresh&&id===TID);el('h3',TRACKS[id].name,s);if(!l.length){el('i','Nessun record',s);continue}
+    el('b',fmt(l[0].t),s);el('span',who(l[0]),s);el('time',day(l[0]),s);if(l.length>1){const u=el('ul',undefined,s);el('li','Record precedenti',u);for(const r of l.slice(1))el('time',day(r),el('li',fmt(r.t)+' · '+who(r),u))}}
+  $('again').hidden=!fresh;card('recsP')}
+$('recB').addEventListener('click',()=>showRecords(false));$('recX').addEventListener('click',()=>{if(state==='menu')toMenu();else card('home')});$('again').addEventListener('click',start);
 let showF=true;$('fps').addEventListener('click',()=>{showF=!showF;$('fps').textContent='fps'});
 
 // ---------- loop ----------
 let last=0,acc=0,fT=0,fN=0,still=false;const tune=tuner(SIZES.length,qLow,k=>{qLow=k;resize()},k=>{try{localStorage.setItem(QKEY,k)}catch(e){}});
 function frame(now){if(HOLD){last=now;requestAnimationFrame(frame);return}let ft=Math.min(250,now-last);last=now;
   // Safari rounds the time to the millisecond: at 60 frames a second every frame is one step, never none or two
-  if(ft>14.5&&ft<18.9){acc=0;if(!paused)update(STEP)}else acc+=Math.min(.1,ft/1000);while(acc>=STEP){if(!paused)update(STEP);acc-=STEP}render(ft/1000);
+  if(ft>14.5&&ft<18.9){acc=0;if(!paused)update(STEP)}else acc+=Math.min(.1,ft/1000);while(acc>=STEP){if(!paused)update(STEP);acc-=STEP}if(won)newRecord();render(ft/1000);
   fT+=ft;fN++;if(fT>=500){if(showF)$('fps').textContent=Math.round(fN*1000/fT)+' fps'+(SIZES[qLow]!==1?' · '+Math.round(SIZES[qLow]*100)+'%':'');fT=fN=0}
   if(state==='run'&&!paused&&!still&&!QS.has('dpr'))tune(ft);
   requestAnimationFrame(frame)}
 // ?misura in the address: drives by itself with fewer and fewer pixels and counts the frames that are missed. It shows a table, and asks the server for an
 // address that holds the same numbers, so they can be read in the server's own log
-async function misura(){const wait=ms=>new Promise(r=>setTimeout(r,ms)),out=[];$('go').hidden=true;$('msg').hidden=false;AUTO=true;
+async function misura(){const wait=ms=>new Promise(r=>setTimeout(r,ms)),out=[];$('go').hidden=$('recB').hidden=true;$('msg').hidden=false;AUTO=true;
   const live=async name=>{state='run';paused=false;$('ov').style.visibility='hidden';c.s=30;c.d=0;c.v=20;cam.init=false;await wait(400);let n=0,t0=0,a=0,slow=0,top=0,on=true;const f=t=>{if(!t0)t0=t;else{n++;if(t-a>25)slow++;top=Math.max(top,t-a)}a=t;if(on)requestAnimationFrame(f)};requestAnimationFrame(f);await wait(5000);on=false;out.push([name,(n*1000/(a-t0)).toFixed(1),slow,Math.round(top)])};
   still=true;const q0=qLow;$('hud').hidden=$('ctl').hidden=false;for(const k of[0,0,1,2,3,4,6]){qLow=k;resize();await live(Math.round(SIZES[k]*100)+'% ('+W+'x'+H+')')}qLow=q0;resize();
   paused=true;HOLD=true;$('sub').textContent='Misura finita';$('ov').style.visibility='';const B=$('msg');B.innerHTML='';for(const[a,b,k,m]of out){const d=document.createElement('div');d.textContent=a+': '+b+' fps, saltati '+k+', pausa più lunga '+m+' ms';B.append(d)}

@@ -2,7 +2,7 @@
 // Bump the number in CACHE when you change any file, and the "v." in index.html with it.
 // The original game (../canvas/) lives on the same site and has its own saved copy: PREFIX tells the two apart.
 const PREFIX = 'ale-rally-webgl-';
-const CACHE = PREFIX + 'v1';
+const CACHE = PREFIX + 'v2';
 const ASSETS = [
   './',
   './manifest.webmanifest',

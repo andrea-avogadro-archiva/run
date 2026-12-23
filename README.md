@@ -15,8 +15,8 @@ Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
-- **Canyon**: roccia rossa a strati, tre rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
-- **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi.
+- **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
+- **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
@@ -120,7 +120,7 @@ node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 
 ## Comandi
 
-Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce, audio, pausa e il pulsante ↻, che riporta alla schermata iniziale per scegliere il percorso; niente inclinazione né musica.
+Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce, audio, pausa, il pulsante ↻, che riporta alla schermata iniziale per scegliere il percorso, e **↩ In pista**, che compare quando si esce di strada o si resta bloccati e costa 2 secondi; niente inclinazione né musica.
 
 - Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
 - Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.

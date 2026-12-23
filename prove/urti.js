@@ -11,6 +11,7 @@ function check(runs) {
   const all = SOLIDS.map((q) => ({ ...q, what: 'solid ' + q.m }));
   if (G.TREES) for (const p of G.TREES.list) all.push({ x: p.q[0], z: p.q[2], y: p.q[1], r: (G.KINDS[p.kind][1] || .8) * p.q[4], what: p.kind });
   for (const q of G.sheep().all) all.push({ x: q[0], z: q[2], y: q[1], r: .45, what: 'sheep' });
+  for (const q of G.cows().all) all.push({ x: q[0], z: q[2], y: q[1], r: 1.2 * q[4], what: 'cow' });
   for (let i = 0; i < G.rocks.n; i++) all.push({ x: G.rocks.F[i * 8], z: G.rocks.F[i * 8 + 2], y: G.rocks.F[i * 8 + 1], r: .5 * G.rocks.F[i * 8 + 4], what: 'rock' });
   const grid = new Map(), K = (i, j) => i * 4096 + j;
   for (const q of all) for (let i = Math.floor((q.x - q.r) / 8); i <= Math.floor((q.x + q.r) / 8); i++) for (let j = Math.floor((q.z - q.r) / 8); j <= Math.floor((q.z + q.r) / 8); j++) { if (!grid.has(K(i, j))) grid.set(K(i, j), []); grid.get(K(i, j)).push(q); }

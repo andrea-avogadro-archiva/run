@@ -99,7 +99,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
   <a class="alt" id="alt" href="../">Scegli la versione</a>
-  <div class="ver">v.6</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.7</div><!-- keep the version in step with CACHE in sw.js -->
 </div></div>
 <div class="cd" id="cd" hidden></div>
 <script>
@@ -871,7 +871,7 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   const g=side(),L=limit(P.k);if(Math.abs(c.d)>L){const push=c.vd*g,hit=Math.abs(push);c.d=g*L;if(push>.25){c.vd*=-.12;if(c.v>VM*.25)c.v-=VM*.4*dt;if(clock-c.rub>.35&&c.v>4){thump(Math.min(1,.3+hit/9));c.shake=Math.max(c.shake,.12+hit*.03)}c.rub=clock;if(c.v>9&&!RM&&Math.random()<.5&&L<4.5)spark(P,g)}}
   hitSigns(dt,P.k);
   // height: on the ground, or flying when the road falls away faster than gravity
-  const Q=road(c.s,c.d),gy=surfY(c.s,c.d,Q);if(c.air){c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){c.air=false;c.sqv-=Math.min(3,-c.vy*.35+c.v*Q.g*.1);if(c.vy<-4){thump(.6);c.shake=.25}c.y=gy}}
+  const Q=road(c.s,c.d),gy=surfY(c.s,c.d,Q);if(c.air){c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){c.air=false;if(Q.surf>.3||off)landing(Math.min(1,-c.vy/9),off);c.sqv-=Math.min(3,-c.vy*.35+c.v*Q.g*.1);if(c.vy<-4){thump(.6);c.shake=.25}c.y=gy}}
   else{const vy=(gy-c.y)/dt,nv=c.vy-GRAV*dt;if(vy<nv-(TK.humps?.3:1.2)&&c.v>14&&!off){c.air=true;c.vy=nv;c.y+=nv*dt}else{c.vy=clamp(vy,-14,14);c.y=gy}}
   // how the body moves on its springs
   const acc=run&&key.g?1:run&&key.b?-1.7:-.25,F=road(c.s+1.4,c.d),B=road(c.s-1.4,c.d),fy=surfY(0,c.d,F),by=surfY(0,c.d,B),e=1-Math.exp(-dt*7);
@@ -894,6 +894,11 @@ function dust(sp,dt,off){const slide=sst(.10,.42,Math.abs(c.yaw)+Math.abs(c.st)*
   pAcc+=dt*(24+sp*60+slide*80);while(pAcc>1){pAcc--;const turn=rnd()<slide,sd=turn?(rnd()<.7?out:-out):rnd()<.5?-1:1,k=grass?.5:1,f=.62+rnd()*.3;
     fling(-1.5,sd*.85,y,turn?out*(1.5+rnd()*4.5):sd*(.4+rnd()*1.6),.5+rnd()*(turn?1.9:1),f,{r:.22+rnd()*(turn?.3:.2),gr:turn?2.2+rnd()*1.8:1.5+rnd()*1.4,l:.6+rnd()*(turn?.9:.7),a:(turn?.75:.5)*k*Math.min(1,sp*2.4),c:col.map(v=>v*(turn?1.22:1.12)*(.9+rnd()*.25))});
     if(rnd()<.12+slide*.5)fling(-1.4,sd*.85,y,turn?out*(1+rnd()*6):(rnd()-.5)*5,1+rnd()*3.4*(.4+sp),.7+rnd()*.25,{r:.018+rnd()*.03,l:.5+rnd()*.3,a:1,h:.3,g:1,c:col.map(v=>v*.42)})}}
+// back on the ground after a jump: a cloud bursts out from under the car to both sides, thicker the harder it lands (h: 0..1)
+function landing(h,off){if(h<.15)return;const col=off&&TID!=='canyon'?[.20,.21,.10]:LK.dust,y=surfY(0,c.d,road(c.s,c.d))+.12,n=Math.round(22+h*48);
+  for(let i=0;i<n;i++){const sd=i%2?1:-1,s=(rnd()<.6?-1.4:1.3)+(rnd()-.5)*.8;
+    if(i%3)fling(s,sd*(.6+rnd()*.5),y,sd*(1.5+rnd()*5.5)*(.5+h*.6),.6+rnd()*2*(.5+h),.6+rnd()*.35,{r:.3+rnd()*.35,gr:2.4+rnd()*2.2,l:.7+rnd()*.9,a:.55+.3*h,c:col.map(v=>v*1.22*(.9+rnd()*.25))});
+    else fling(s,sd*.85,y,sd*(1+rnd()*6)*(.5+h*.6),1.4+rnd()*3.6*(.4+h),.65+rnd()*.3,{r:.02+rnd()*.035,l:.5+rnd()*.4,a:1,h:.3,g:1,c:col.map(v=>v*.42)})}}
 // mud: clods that fly high to both sides, behind and ahead of the wheels, and a brown spatter close to the ground
 function clods(sp,dt){wAcc+=dt*(190+sp*460);while(wAcc>1){wAcc--;const sd=rnd()<.5?-1:1,fr=rnd()<.45,k=.5+sp,big=rnd()<.2;
     fling(fr?1.3:-1.4,sd*.9,c.y+.12,sd*(.5+rnd()*5)*k,(1.4+rnd()*4.8)*k,.68+rnd()*.3,{r:big?.05+rnd()*.05:.018+rnd()*.032,l:.5+rnd()*.5,a:1,h:.55,g:1,c:rnd()<.5?[.046,.031,.021]:[.075,.052,.036]});
@@ -1004,9 +1009,9 @@ const LOOPS=RPMS.map((r,q)=>{const R=prng(71+q),n=Math.max(8,Math.round(1.3*r/12
   const[y,e]=exhaust(x,.9+r/9000,true);for(let i=0;i<L;i++)y[i]*=.2/e;return y});
 // single bangs from the exhaust, when the driver lifts off or changes gear
 const POPS=[0,1,2,3].map(q=>{const R=prng(5+q),x=new Float32Array(SR*.16|0);burst(x,20,1.6,.0016+q*.0005,1.1,R);if(q&1)burst(x,900+q*300,.8,.0018,1.2,R);const y=exhaust(x,1.5,false)[0];let m=0;for(const v of y)m=Math.max(m,Math.abs(v));return y.map((v,i)=>v/m*Math.min(1,(y.length-i)/900))});
-// planks: a short tap, then the board and the empty space under it ring for a moment
-const KNOCKS=[0,1,2,3].map(q=>{const R=prng(40+q),n=SR*.2|0,y=new Float32Array(n),k=1+(q-1.5)*.07,M=[[118,.030,1],[205,.024,.8],[390,.014,.55],[720,.008,.35],[1180,.004,.2]];let z=0,m=0;
-  for(let i=0;i<n;i++){const t=i/SR;z+=((R()*2-1)-z)*.35;let v=z*1.1*Math.exp(-t/.005)+z*.10*Math.exp(-t/.05);for(const[f,d,a]of M)v+=a*Math.sin(6.2832*f*k*t)*Math.exp(-t/(d*1.7));y[i]=v*Math.min(1,i/40);m=Math.max(m,Math.abs(y[i]))}return y.map((v,i)=>v/m*Math.min(1,(n-i)/600))});
+// planks: a muffled tap, then the board and the empty space under it ring for a moment
+const KNOCKS=[0,1,2,3].map(q=>{const R=prng(40+q),n=SR*.3|0,y=new Float32Array(n),k=1+(q-1.5)*.07,M=[[88,.044,.75],[136,.036,1],[210,.022,.6],[340,.010,.18]];let z=0,m=0;
+  for(let i=0;i<n;i++){const t=i/SR;z+=((R()*2-1)-z)*.10;let v=z*1.3*Math.exp(-t/.007)+z*.22*Math.exp(-t/.06);for(const[f,d,a]of M)v+=a*Math.sin(6.2832*f*k*t)*Math.exp(-t/(d*1.7));y[i]=v*Math.min(1,i/40);m=Math.max(m,Math.abs(y[i]))}return y.map((v,i)=>v/m*Math.min(1,(n-i)/600))});
 let ac=null,muted=false,A={};
 function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();
   const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to)g.connect(to);return g},F=(t,f,q,to)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b},B=(y,sr=SR)=>{const b=ac.createBuffer(1,y.length,sr);b.getChannelData(0).set(y);return b},loop=(b,to)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(to);s.start();return s};
@@ -1050,7 +1055,7 @@ function blow(p){if(!ac||muted||paused)return;const t=ac.currentTime+.03,s=ac.cr
   for(let i=0;i<5;i++){const a=.16*p*Math.exp(-i*.5);g.gain.linearRampToValueAtTime(a,t+i*.062+.012);g.gain.linearRampToValueAtTime(a*.3,t+i*.062+.055)}g.gain.linearRampToValueAtTime(0,t+.42);s.connect(f);f.connect(g);g.connect(A.out);s.start(t,Math.random());s.stop(t+.45)}
 function beep(f,d){if(!ac||muted)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.03,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(A.lim);o.start(t);o.stop(t+d)}
 // a wheel going over a loose plank of the wooden bridge (one every PLANK metres): a dull, hollow knock, a little different each time; the front wheels sound sharper
-function knock(sp,front){if(!ac||muted||paused||state==='menu')return;const v=.30+.45*sp;shot(A.wood[Math.random()*A.wood.length|0],A.lim,v*(front?1:.8)*(.8+Math.random()*.35),ac.currentTime+Math.random()*.004,(front?1.08:.92)*(.93+Math.random()*.14))}
+function knock(sp,front){if(!ac||muted||paused||state==='menu')return;const v=.36+.52*sp;shot(A.wood[Math.random()*A.wood.length|0],A.lim,v*(front?1:.8)*(.8+Math.random()*.35),ac.currentTime+Math.random()*.004,(front?1.08:.92)*(.93+Math.random()*.14))}
 function thump(v){if(!ac||muted)return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=A.nb;f.type='lowpass';f.frequency.setValueAtTime(1400,t);f.frequency.exponentialRampToValueAtTime(160,t+.18);g.gain.setValueAtTime(.4*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);s.connect(f);f.connect(g);g.connect(A.lim);s.start(t,Math.random());s.stop(t+.25)}
 
 // ---------- controls ----------

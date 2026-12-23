@@ -1,5 +1,20 @@
 # Ale Rally
 
+Il repository contiene due giochi separati, ognuno nella sua cartella e installabile per conto suo:
+
+| Gioco | Cartella | Indirizzo su GitHub Pages |
+|---|---|---|
+| **Ale Rally**, il gioco completo | `canvas/` | `https://<tuo-utente>.github.io/<repository>/canvas/` |
+| **Ale Rally 3D**, le isole Faroe in vero 3D | `webgl/` | `https://<tuo-utente>.github.io/<repository>/webgl/` |
+
+L'indirizzo principale, `https://<tuo-utente>.github.io/<repository>/`, apre una pagina da cui scegliere.
+
+## Ale Rally 3D
+
+Un giro alle isole Faroe disegnato con WebGL 2, solo di giorno e con l'auto da rally: tre isole, due tunnel e tre ponti sul mare. Mentre si guida abbassa da solo la nitidezza, se serve, per restare a 60 fotogrammi al secondo, e ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza.
+
+## Ale Rally (gioco completo)
+
 Gioco di guida su strada sterrata per il browser del tablet. Si guida di giorno, di notte o sulla neve, con curve strette, fango e ostacoli a sorpresa (rocce, balle di fieno, pneumatici, bidoni e, sulla neve, pupazzi di neve) che cambiano posto a ogni giro: se li prendi in pieno senti il botto, diverso per ogni materiale (il fieno attutisce, i bidoni rimbombano, le gomme rimbalzano). Non tutti si comportano allo stesso modo: la balla di fieno e il pupazzo di neve vanno in pezzi, i bidoni rotolano via e la pila di pneumatici si sparpaglia, e la macchina rallenta soltanto (meno se è pesante, come il monster truck); il masso e i sassi caduti invece la fermano. Per ripartire basta tenere premuta una freccia insieme al gas: la macchina si sposta di lato e supera l'ostacolo. I colpi lasciano il segno: graffi e ammaccature dal lato dell'urto, poi il fanale rotto, il lunotto incrinato e il vapore dal motore. Sono danni solo da vedere e spariscono a ogni giro. Anche uscendo di strada si può sbattere contro alberi e rocce, ognuno con il suo rumore. Dietro le ruote si alzano nuvole di polvere e sassolini, nel fango volano zolle che ricadono sulla strada e le ruote affondano con un rumore molle e appiccicoso, e nel guado l'acqua schizza in alto con la schiuma attorno alle ruote; sulla neve, più si va veloci, più i fiocchi diventano strisce. Negli urti volano scintille e pezzi della macchina (di notte le scintille illuminano il buio), oppure paglia, neve o foglie, a seconda di cosa si colpisce. Si può installare sulla schermata Home come un'app e funziona anche offline.
 
 Ci sono tre percorsi, ognuno giocabile di giorno, di notte o sulla neve:
@@ -28,17 +43,21 @@ In cima al menù si sceglie la modalità:
 
 | File | A cosa serve |
 |---|---|
-| `index.html` | Il gioco completo (grafica, comandi, suoni, musica) |
-| `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
-| `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
-| `icons/` | Icone dell'app (Home, Android, favicon) |
+| `index.html` | Pagina iniziale: porta ai due giochi |
+| `sw.js` | Ripulisce i tablet dalla vecchia versione, che stava a questo indirizzo; non salva niente |
+| `canvas/index.html` | Il gioco completo (grafica, comandi, suoni, musica) |
+| `webgl/index.html` | Il gioco in 3D |
+| `canvas/` e `webgl/`: `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
+| `canvas/` e `webgl/`: `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
+| `canvas/` e `webgl/`: `icons/` | Icone dell'app (Home, Android, favicon) |
+| `webgl/splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 
 ## Pubblicare con GitHub Pages
 
 1. Crea un nuovo repository su GitHub, per esempio `sterrato`. Può essere pubblico; con un piano gratuito GitHub Pages richiede un repository pubblico.
-2. Carica tutti i file di questa cartella nella radice del repository, mantenendo la cartella `icons/`:
+2. Carica tutti i file di questa cartella nella radice del repository, mantenendo le cartelle `canvas/` e `webgl/`:
    ```bash
    git init
    git add .
@@ -49,21 +68,23 @@ In cima al menù si sceglie la modalità:
    ```
    In alternativa usa **Add file → Upload files** dalla pagina del repository.
 3. Vai su **Settings → Pages**. In **Build and deployment** scegli **Source: Deploy from a branch**, poi **Branch: main** e cartella **/ (root)**, e premi **Save**.
-4. Dopo uno o due minuti il gioco è online all'indirizzo `https://<tuo-utente>.github.io/sterrato/`.
+4. Dopo uno o due minuti i giochi sono online all'indirizzo `https://<tuo-utente>.github.io/sterrato/`.
 
 ## Installare sul tablet
 
-- **iPad (Safari):** apri l'indirizzo, tocca **Condividi → Aggiungi alla schermata Home**.
-- **Android (Chrome):** apri l'indirizzo, tocca il menu **⋮ → Installa app** (o **Aggiungi a schermata Home**).
+Apri l'indirizzo del gioco che vuoi, non la pagina di scelta: ogni gioco diventa un'app a sé.
+
+- **iPad (Safari):** apri il gioco, tocca **Condividi → Aggiungi alla schermata Home**.
+- **Android (Chrome):** apri il gioco, tocca il menu **⋮ → Installa app** (o **Aggiungi a schermata Home**).
 
 L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza connessione.
 
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. In `sw.js` aumenta il numero di versione, per esempio da `sterrato-v1` a `sterrato-v2`, e metti lo stesso numero nella scritta **v.** accanto al titolo ALE RALLY in `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. Nella cartella del gioco modificato aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v29` a `v30`, e metti lo stesso numero nella scritta **v.** in `index.html`. I due giochi hanno numeri indipendenti. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
-4. Controlla la scritta **v.** accanto al titolo ALE RALLY nel menù: dice quale versione stai giocando.
+4. Controlla la scritta **v.** nel menù (accanto al titolo in Ale Rally, sotto i pulsanti in Ale Rally 3D): dice quale versione stai giocando.
 
 ## Provare in locale
 
@@ -76,6 +97,8 @@ python3 -m http.server 8000
 Poi apri `http://localhost:8000`.
 
 ## Comandi
+
+Questi sono i comandi del gioco completo; in Ale Rally 3D ci sono pedali, frecce, audio, pausa e ricomincia, senza inclinazione né musica.
 
 - Tablet: **GAS** e **FRENO** in basso a sinistra, frecce **sinistra/destra** in basso a destra.
 - Sterzo con l'inclinazione: nel menù tocca **Sterzo: frecce** per passare a **Sterzo: inclina il tablet**, poi gira il tablet come un volante. Il pulsante **Sensibilità** accanto (anche in pausa) cambia quanto sterza la macchina: molto bassa, bassa, media, alta, molto alta. Le frecce spariscono quando il sensore risponde. Su iPad Safari chiede il permesso di usare il movimento: rispondi **Consenti**.

@@ -1,0 +1,19 @@
+{
+  "name": "Ale Rally 3D - isole Faroe",
+  "short_name": "Ale Rally 3D",
+  "description": "Ale Rally in vero 3D: un giro di rally alle isole Faroe, con comandi touch per tablet.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#16323d",
+  "theme_color": "#16323d",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

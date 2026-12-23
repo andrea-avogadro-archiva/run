@@ -82,7 +82,7 @@ button.alt{font-family:inherit;cursor:pointer}
 <canvas id="cv"></canvas>
 <div class="hud" id="hud" hidden>
   <div class="box"><div class="spd"><span id="spd">0</span><small>km/h</small></div></div>
-  <div class="tools"><button id="fps" aria-label="Mostra le prestazioni">fps</button><button id="snd" aria-label="Audio">🔊</button><button id="pz" aria-label="Pausa">❚❚</button><button id="rst" aria-label="Ricomincia da capo">↻</button></div>
+  <div class="tools"><button id="fps" aria-label="Mostra le prestazioni">fps</button><button id="snd" aria-label="Audio">🔊</button><button id="pz" aria-label="Pausa">❚❚</button><button id="rst" aria-label="Torna alla schermata iniziale">↻</button></div>
   <div class="box times"><div>Giro <span id="lap">1</span></div><b id="tm">0:00.0</b><div>Record <span id="best">--</span></div></div>
 </div>
 <div class="ctl" id="ctl" hidden>
@@ -99,7 +99,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
   <a class="alt" id="alt" href="../">Scegli la versione</a>
-  <div class="ver">v.5</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.6</div><!-- keep the version in step with CACHE in sw.js -->
 </div></div>
 <div class="cd" id="cd" hidden></div>
 <script>
@@ -1062,14 +1062,17 @@ addEventListener('keyup',e=>{const k=kmap[e.code];if(k)key[k]=false});addEventLi
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run'&&!paused&&!AUTO)pause()});
 function start(){startAudio();for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();lap=1;lapT=0;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});$('cd').textContent=3;$('cd').hidden=false;state='count';beep(440,.12)}
 function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+TK.name;$('msg').hidden=$('trk').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
-$('go').addEventListener('click',start);$('pz').addEventListener('click',pause);$('rst').addEventListener('click',()=>{paused=false;$('ov').hidden=true;start()});
+// back to the first screen, where the track is chosen: the race is dropped, the world stays as it is and nothing is loaded again
+function toMenu(){if(still||state==='load')return;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
+  $('sub').textContent='Scegli il percorso';$('msg').textContent=TK.msg;$('go').textContent='Partenza';$('go').hidden=$('msg').hidden=$('trk').hidden=false;menuB.hidden=true;$('trk').querySelector('[data-t='+TID+'] small').textContent=best==null?'Nessun record':'Record '+fmt(best);$('ov').hidden=false}
+$('go').addEventListener('click',start);$('pz').addEventListener('click',pause);$('rst').addEventListener('click',toMenu);
 $('snd').addEventListener('click',()=>{muted=!muted;$('snd').classList.toggle('off',muted)});
 // The tracks: choosing another one saves the choice and loads the page again with that world
 const menuB=$('menu');$('msg').textContent=TK.msg;document.title='Ale Rally 3D: '+TK.name;
 const go=t=>{try{localStorage.setItem(TKEY,t)}catch(e){}const u=new URL(location.href);if(u.searchParams.has('pista')){u.searchParams.set('pista',t);location.replace(u)}else location.reload()};
 for(const id in TRACKS){const b=document.createElement('button'),r=document.createElement('small');b.setAttribute('role','radio');b.setAttribute('aria-checked',id===TID);b.dataset.t=id;b.textContent=TRACKS[id].name;let v=null;try{v=parseFloat(localStorage.getItem('sterrato-webgl-'+id+'-best'))||null}catch(e){}r.textContent=v?'Record '+fmt(v):'Nessun record';b.append(r);
   b.addEventListener('click',()=>{if(id===TID||$('go').disabled)return;$('go').disabled=true;$('go').textContent='Un momento…';for(const x of $('trk').children)x.setAttribute('aria-checked',x===b);$('msg').textContent=TRACKS[id].msg;setTimeout(()=>go(id),60)});$('trk').append(b)}
-menuB.addEventListener('click',()=>go(TID));
+menuB.addEventListener('click',toMenu);
 let showF=true;$('fps').addEventListener('click',()=>{showF=!showF;$('fps').textContent='fps'});
 
 // ---------- loop ----------

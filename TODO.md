@@ -22,11 +22,13 @@ Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e
 
 ## 2. Portare i veicoli dalla versione canvas
 
-- [ ] Jeep
-- [ ] Pickup
+- [x] Jeep (v.15)
+- [x] Pickup (v.15)
 - [ ] Monster truck
 
-Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html`. L'auto da rally c'è già.
+Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `webgl/index.html`.
+
+- [ ] Provare jeep e pickup sull'iPad: guida, rumore del motore, fotogrammi al secondo
 
 ## 3. Ostacoli
 
@@ -39,9 +41,9 @@ Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i b
 
 - [x] Quando si fa un record, mostrare una schermata per inserire il nome del guidatore
 - [x] Aggiungere una schermata con tutti i record, divisi per percorso, con nome e data (v.11)
-- [ ] Dividerli anche per veicolo, quando ce ne sarà più di uno (il veicolo è già salvato con ogni record)
+- [x] Dividerli anche per veicolo (v.15)
 
-Per ogni percorso si salvano gli ultimi cinque record (`sterrato-webgl-<percorso>-top`). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
+Per ogni percorso e ogni veicolo si salvano gli ultimi cinque record (`sterrato-webgl-<percorso>-top` per l'auto da rally, `sterrato-webgl-<percorso>-<veicolo>-top` per gli altri). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
 
 ## 5. Ambienti
 
@@ -54,13 +56,14 @@ Per ogni percorso si salvano gli ultimi cinque record (`sterrato-webgl-<percorso
 - [x] Mettere nel progetto i programmi di prova (`prove/`); `webgl/index.html` si modifica direttamente
 - [x] Preparare il codice per avere più percorsi (`TRACKS` e `DRESS` in `webgl/index.html`)
 - [x] Menù per scegliere il percorso
-- [ ] Menù per scegliere il veicolo
+- [x] Menù per scegliere il veicolo (v.15)
 
 Nella versione canvas la strada è un elenco di curve e salite, non una vera mappa: Bosco, Canyon e Montagna sono stati ridisegnati in pianta. Sono riconoscibili, non identici.
 
 ## 7. Più giocatori
 
 - [x] Da 2 a 4 giocatori a turno, con nomi, classifica e rivincita (v.11)
+- [x] Nome di chi guida sul vetro posteriore (v.15)
 
 Quando ci saranno gli ostacoli (punto 3), in una gara devono essere negli stessi punti per tutti i giocatori.
 
@@ -82,6 +85,7 @@ Da fare insieme agli ostacoli (punto 3).
 ## 11. Tipi di strada
 
 - [x] Fango e guado (Bosco; il fango anche nel Canyon)
+- [x] Il fango sporca il veicolo, il guado lo pulisce (v.15)
 - [x] Rampe e curva sopraelevata (Canyon)
 - [x] Dossi per i piccoli salti (Montagna)
 

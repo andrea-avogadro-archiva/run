@@ -2,7 +2,7 @@
 // Usage: node prove/urti.js [track ...]     (needs Playwright; every track is checked if none is given, with every vehicle or only the one in V)
 // N=60 V=jeep node prove/urti.js bosco      (N: how many runs for each)
 const { chromium } = require('playwright'), path = require('path');
-const page = 'file://' + path.resolve(__dirname, '../webgl/index.html');
+const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
 function check(runs) {

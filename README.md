@@ -24,6 +24,25 @@ In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2
 
 Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
 
+### Tempo di gioco
+
+Si può giocare al massimo **20 minuti ogni ora** e **60 minuti al giorno**. I due numeri stanno in `webgl/tempo.json`:
+
+```json
+{
+  "attivo": true,
+  "minutiOgniOra": 20,
+  "minutiAlGiorno": 60
+}
+```
+
+Per cambiarli basta modificare quel file su `main`: non serve aumentare la versione. Una volta pubblicato, il gioco lo rilegge da solo, all'apertura e poi ogni minuto. Con `"attivo": false` non c'è nessun limite; con 60 o più in `minutiOgniOra` resta solo quello del giorno. Senza connessione valgono gli ultimi numeri letti.
+
+- Conta solo il tempo in gara, conto alla rovescia compreso: menù, pausa e classifica no.
+- «Ogni ora» vuol dire in 60 minuti qualsiasi, non dalle 15 alle 16: chi gioca di fila dalle 15:00 alle 15:20 può ricominciare verso le 16:00. Il conto del giorno riparte a mezzanotte.
+- Il menù dice quanto tempo resta; in gara compare un avviso a 5 minuti e uno a 1 minuto dalla fine. Quando il tempo finisce la gara va in pausa e si può riprendere all'ora indicata, se nel frattempo il gioco è rimasto aperto.
+- Il tempo giocato è salvato sul tablet: ogni tablet ha il suo conto, unico per tutti i giocatori. Chi cancella i dati del sito o cambia l'ora del tablet lo aggira, e il gioco completo in `canvas/` non ha limiti.
+
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
 Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
@@ -62,11 +81,12 @@ In cima al menù si sceglie la modalità:
 | `sw.js` | Ripulisce i tablet dalla vecchia versione, che stava a questo indirizzo; non salva niente |
 | `canvas/index.html` | Il gioco completo (grafica, comandi, suoni, musica) |
 | `webgl/index.html` | Il gioco in 3D |
+| `webgl/tempo.json` | Quanto si può giocare ad Ale Rally 3D, ogni ora e ogni giorno |
 | `canvas/` e `webgl/`: `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
 | `canvas/` e `webgl/`: `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `canvas/` e `webgl/`: `icons/` | Icone dell'app (Home, Android, favicon) |
 | `webgl/splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `prove/` | Programmi di prova del gioco 3D: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi |
+| `prove/` | Programmi di prova del gioco 3D: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare su Ale Rally 3D |
@@ -120,6 +140,7 @@ Servono Node e Playwright:
 ```bash
 node prove/urti.js         # centinaia di uscite di strada su ogni percorso
 node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
+node prove/tempo.js        # limiti sul tempo di gioco
 ```
 
 ## Comandi

@@ -94,12 +94,27 @@ Solo quando la versione 3D ha tutto quello che serve.
 
 ## 13. Sensazione di velocità
 
-- [ ] Verificare se l'auto sembra lenta rispetto alla versione canvas, e se serve cambiare qualcosa
+- [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
+- [ ] Decidere se cambiare qualcosa, e quale delle due strade qui sotto
 
-I numeri sono uguali nelle due versioni: 160 km/h al massimo, raggiunti in 6,5 secondi. Nel gioco 3D però i giri sono molto più lunghi (Bosco 4 km contro 1,2), gli alberi sono circa il doppio e mancano la sfocatura del terreno e le strisce a bordo strada. Due strade possibili:
+Misurato sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
+
+| | Canvas | 3D |
+|---|---|---|
+| 500 m a 60 km/h | 30,3 s | 30,0 s |
+| 500 m a 100 km/h | 18,2 s | 18,0 s |
+| 500 m a 160 km/h | 11,4 s | 11,3 s |
+| Da fermo a 160 km/h, su strada piana e asciutta | 6,5 s | 6,5 s |
+| Bordo strada 5 m davanti all'auto, a 160 km/h: larghezze di schermo al secondo | 1,5 | 0,8 |
+
+La velocità è la stessa, ma vicino all'auto il terreno scorre sullo schermo a circa metà velocità: la telecamera canvas è più vicina (3 m dietro invece di 7) e ha un angolo più largo. Oltre i 20 m non c'è differenza. Nel gioco 3D inoltre i giri sono molto più lunghi (Bosco 4 km contro 1,2), gli alberi sono circa il doppio e mancano la sfocatura del terreno e le strisce a bordo strada. Due strade possibili:
 
 - **Solo effetto velocità**: visuale che si allarga di più, telecamera più bassa, più dettagli vicino alla strada. La difficoltà non cambia.
 - **Auto più veloce**, per esempio 200 km/h: giri più corti, ma curve più difficili e sterzo, salti e fango da ritarare.
+
+## 14. Tempo di gioco
+
+- [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `webgl/tempo.json` (v.13)
 
 ## Ordine consigliato
 

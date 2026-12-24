@@ -124,8 +124,9 @@ button.alt{font-family:inherit;cursor:pointer}
   <p id="msg"></p>
   <button class="go" id="go" disabled>Un momento…</button>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
+  <p class="note" id="leftT" hidden></p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button><a class="alt" id="alt" href="../">Scegli la versione</a></div>
-  <div class="ver">v.11</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.13</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="raceP" hidden>
   <h1 id="rcH"></h1><h2 id="rcM"></h2><ol class="board" id="board"></ol>
@@ -136,6 +137,10 @@ button.alt{font-family:inherit;cursor:pointer}
   <input class="name" id="nrN" type="text" maxlength="12" placeholder="Il tuo nome" aria-label="Il tuo nome" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
   <button class="go" style="margin-top:18px">Salva</button>
 </form>
+<div class="card" id="timeP" hidden>
+  <h2>Il tempo di gioco è finito</h2><h1 id="tpH" style="white-space:normal;margin:16px 0 28px"></h1>
+  <button class="alt" id="tpX">Schermata iniziale</button>
+</div>
 <div class="card" id="recsP" hidden>
   <h1>RECORD</h1><div class="recs" id="recs"></div>
   <div class="row" style="align-items:center"><button class="go" id="again" hidden>Corri ancora</button><button class="alt" id="recX">Schermata iniziale</button></div>
@@ -331,13 +336,15 @@ void main(){vec4 w=wld(vP);vec3 n;n.xz=w.xy*2.-1.;n.y=sqrt(max(.02,1.-dot(n.xz,n
 const RVS=COMMON+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec2 aU;layout(location=3)in vec4 aM;out vec3 vP,vN;out vec2 vU;out vec4 vM;
 void main(){vP=aP;vN=aN;vU=aU;vM=aM;vec3 p=aP;p.y+=min(length(aP-uCam)*.0011,.7)*(1.-aM.z);gl_Position=uVP*vec4(p,1.);}`;
 // the road (vM.x: 1 gravel, 0 asphalt) and the inside of the tunnels (vM.z = 1); vM.y: 0 in the open .. 1 deep in a tunnel
-const RFS=COMMON+`in vec3 vP,vN;in vec2 vU;in vec4 vM;out vec4 o;
+const RFS=COMMON+`in vec3 vP,vN;in vec2 vU;in vec4 vM;uniform float uFast;out vec4 o;// uFast: how much the ground near the car is smeared by the speed
 // without tunnels vM.y is mud
 #define TUN ${FAR?1:0}
 float line(float x,float w){float f=fwidth(x)*.75;return 1.-smoothstep(w-f,w+f,abs(x));}
 void main(){vec3 n=normalize(vN),a;vec4 n1=texture(uN,vP.xz*.045),n2=texture(uN,vP.xz*.31),n3=texture(uN,vP.xz*.9);float x=vU.x,ax=abs(x),gl=0.;
   if(vM.z>.5){vec4 r=texture(uN,vec2(vU.y*.085,x*.12)),q=texture(uN,vec2(vU.y*.33,x*.42));a=mix(vec3(.045,.044,.043),vec3(.25,.24,.225),r.b*.5+q.b*.5)*(.55+.9*q.a);n=normalize(n+vec3(r.x+q.x-1.,q.y-.5,r.y-.5)*1.5);}
   else{
+    // at speed the stones become streaks along the road, near the camera: farther away they are too small to tell
+    float sm=uFast*smoothstep(34.,9.,length(vP-uCam));if(sm>.01){vec4 q=texture(uN,vec2(x*.9,vU.y*.045));n3=mix(n3,q,sm);n2=mix(n2,texture(uN,vec2(x*.31,vU.y*.02)),sm*.7);}
     float e=ax+(n1.b-.5)*1.3+(n2.b-.5)*.9;
     // gravel: two wheel tracks, looser stones between and beside them
     float rut=exp(-pow((ax-1.35+(n1.b-.5)*.5)/.62,2.));vec3 gr=mix(${LK.g1},${LK.g2},rut)*(.62+.42*n2.a+.40*n3.a);gr*=mix(.86,1.1,n1.b);
@@ -908,7 +915,7 @@ const TOP=5,RKEY=id=>'sterrato-webgl-'+id+'-top',RECS={};
 function records(id){if(RECS[id])return RECS[id];let l=[],o=null;try{l=JSON.parse(localStorage.getItem(RKEY(id))||'[]')}catch(e){}try{o=parseFloat(localStorage.getItem('sterrato-webgl-'+id+'-best'))||null}catch(e){}
   l=(Array.isArray(l)?l:[]).filter(r=>r&&r.t>0&&isFinite(r.t)).map(r=>({t:+r.t,n:String(r.n||'').slice(0,12),d:+r.d||0,v:String(r.v||'rally')}));if(o&&!l.some(r=>r.t<=o+1e-6))l.push({t:o,n:'',d:0,v:'rally'});return RECS[id]=l.sort((a,b)=>a.t-b.t).slice(0,TOP)}
 function saveRecords(id){try{localStorage.setItem(RKEY(id),JSON.stringify(records(id)))}catch(e){}}
-const c={s:4,d:0,v:0,vd:0,y:0,vy:0,air:false,yaw:0,pit:0,rol:0,st:0,spin:0,shake:0,sq:0,sqv:0,ln:0,rub:-9,in:0},cam={s:-3,d:0,y:0,g:0,ex:1,fov:1,init:false};let AUTO=QS.has('auto'),free=null,moved=false;// moved: a test has put the car somewhere, so its laps are not records
+const c={s:4,d:0,v:0,vd:0,y:0,vy:0,air:false,yaw:0,pit:0,rol:0,st:0,spin:0,shake:0,sq:0,sqv:0,ln:0,rub:-9,in:0},cam={s:-3,d:0,y:0,g:0,ex:1,fov:1,q:0,init:false};let AUTO=QS.has('auto'),free=null,moved=false;// moved: a test has put the car somewhere, so its laps are not records
 const parts=[],MAXP=540,PLANK=2.4;let pAcc=0,wAcc=0;
 function surfY(s,d,P){const a=Math.abs(d);if(P.kind||a<4.7)return P.y+.07-.015*a;const g=ground(P.x,P.z);return lerp(P.y,g,sst(4.7,6.4,a))}
 function reset(){Object.assign(c,{s:4,d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,shake:0,sq:0,sqv:0,ln:0,back:0,wait:0,tries:0,mud:false,wet:false});blk=-9;c.y=surfY(4,0,road(4));cam.init=false;parts.length=0;SIGNS.forEach(standUp)}
@@ -1002,16 +1009,18 @@ function spray(sp,dt){wAcc+=dt*(230+sp*560);const n=Math.floor(wAcc);wAcc-=n;dro
 function spark(P,g){for(let i=0;i<2;i++){const p=road(c.s+Math.random()*2-1,c.d+g*.95),R=Math.random;parts.push({x:p.x,y:c.y+.5,z:p.z,vx:p.tx*c.v*.5+(R()-.5)*4,vy:1+R()*3,vz:p.tz*c.v*.5+(R()-.5)*4,r:.035,gr:0,t:0,l:.35,a:1,c:[2.2,1.4,.5],g:1})}}
 
 // ---------- camera ----------
-// It rides on the road behind the car, so it goes round the curves and through the tunnels without ever cutting a wall
+// It rides on the road behind the car, so it goes round the curves and through the tunnels without ever cutting a wall.
+// The faster the car (cam.q, 0..1), the wider the view and the closer and lower the camera: the car stays as big on the screen, but the ground near it runs by much faster.
+// It is what makes the speed felt: the speed itself is the same as in the original game. Not for those who ask the tablet for less motion
 function camera(dt){let e,t,fy;const as=cv.width/cv.height;
   if(free){e=free.e;t=free.t;fy=free.f||1}
   else if(state==='menu'||state==='load'){const a=clock*.09+2.5,P=road(c.s);e=[P.x+Math.sin(a)*8.6,P.y+2.3+Math.sin(clock*.13)*.7,P.z+Math.cos(a)*8.6];e[1]=Math.max(e[1],ground(e[0],e[2])+1);t=[P.x,P.y+1.25,P.z];fy=.92;cam.init=false}
-  else{const k=r=>1-Math.exp(-dt*r),D=6.3+c.v*.018;if(!cam.init){cam.d=c.d*.85;cam.y=c.y;cam.yaw=0;cam.init=true}
+  else{const k=r=>1-Math.exp(-dt*r),fast=sst(.15,1,c.v/VM);if(!cam.init){cam.d=c.d*.85;cam.y=c.y;cam.yaw=0;cam.q=fast;cam.init=true}cam.q+=(fast-cam.q)*k(4);const q=RM?0:cam.q,D=RM?6.3+c.v*.018:lerp(6.3,5.3,q),up=lerp(2.65,2.15,q);
     cam.d+=(c.d*.86-cam.d)*k(7);cam.y+=((c.air?lerp(road(c.s).y,c.y,.5):c.y)-cam.y)*k(9);cam.yaw+=(c.yaw-cam.yaw)*k(3.5);
     const B=road(c.s-D,cam.d-cam.yaw*2.2),F=road(c.s+9,cam.d*.8+cam.yaw*4),by=surfY(0,cam.d,B),in_=tunIn(((c.s-D)%TR.N+TR.N)%TR.N);
-    e=[B.x,Math.max(by+2.55,lerp(by,cam.y,.45)+2.65),B.z];if(!B.kind&&!in_)e[1]=Math.max(e[1],ground(e[0],e[2])+1.1);if(in_)e[1]=Math.min(e[1],B.y+4.2);t=[F.x,lerp(F.y,cam.y,.35)+1.15,F.z];
-    if(c.shake>0&&!RM){const q=c.shake*c.shake*2.2;e[0]+=gn(clock*17,1)*q;e[1]+=gn(clock*19,5)*q;t[0]+=gn(clock*16,9)*q*2;t[1]+=gn(clock*18,3)*q*2}fy=lerp(.98,1.17,sst(.15,1,c.v/VM))}
-  if(as<1.25)fy=2*Math.atan(Math.tan(fy/2)*Math.min(1.7,1.25/as));
+    e=[B.x,Math.max(by+up-.1,lerp(by,cam.y,.45)+up),B.z];if(!B.kind&&!in_)e[1]=Math.max(e[1],ground(e[0],e[2])+1.1);if(in_)e[1]=Math.min(e[1],B.y+4.2);t=[F.x,lerp(F.y,cam.y,.35)+1.15,F.z];
+    if(c.shake>0&&!RM){const q=c.shake*c.shake*2.2;e[0]+=gn(clock*17,1)*q;e[1]+=gn(clock*19,5)*q;t[0]+=gn(clock*16,9)*q*2;t[1]+=gn(clock*18,3)*q*2}if(q>.3&&!c.air){const a=(q-.3)*.03;e[1]+=gn(clock*13,31)*a;t[0]+=gn(clock*11,37)*a*2;t[1]+=gn(clock*15,41)*a*2}fy=lerp(.98,RM?1.17:1.42,cam.q)}
+  if(as<1.25)fy=2*Math.atan(Math.max(Math.tan(fy/2),Math.min(1.25,Math.tan(fy/2)*Math.min(1.7,1.25/as))));
   return{e,V:look(e,t),P:persp(fy,as,.35,9000)}}
 
 // ---------- drawing ----------
@@ -1087,7 +1096,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   if(TREES){use(pTree);const T=TREES,near=[];for(const g of T.cells){const d=dist(g,e);if(!box(g.min,g.max))continue;if(d<150)for(const q of g.sub){const a=dist(q,e);if(box(q.min,q.max))near.push([a,q])}else for(const[k,o,n]of g.runs)treeRun(T.kinds[k][d>FARTREE?1:0],o,n)}
     for(const[,q]of near.sort((p,q)=>p[0]-q[0]))for(const[k,o,n]of q.runs)treeRun(T.kinds[k][0],o,n)}
   use(pGra);for(const t of tufts){const d=dist(t,e);if(d<99&&box(t.min,t.max))many(t,Math.ceil(t.n*Math.min(1,1.12-Math.max(0,d-15)/75)))}// the same rule as in the shader
-  u=use(pRoad);for(const r of roads)if((!r.tun||dist(r,e)<700)&&box(r.min,r.max)){gl.bindVertexArray(r.vao);draw(r.n)}
+  u=use(pRoad);gl.uniform1f(u.uFast,free||RM||state==='menu'?0:cam.q*.8);for(const r of roads)if((!r.tun||dist(r,e)<700)&&box(r.min,r.max)){gl.bindVertexArray(r.vao);draw(r.n)}
   gl.enable(gl.CULL_FACE);use(pTer);
   for(const k of own){gl.bindVertexArray(k.own.vao);gl.drawElementsInstanced(gl.TRIANGLES,k.own.n,gl.UNSIGNED_SHORT,0,1);stats.tri+=k.own.n/3;stats.calls++}
   for(const l of terr.lods){const n=l.list.length/2;if(!n)continue;gl.bindVertexArray(l.vao);gl.drawElementsInstanced(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,0,n);stats.tri+=l.n/3*n;stats.calls++}
@@ -1176,7 +1185,7 @@ const BK=$('bk'),PEN=2,lost=()=>state==='run'&&!paused&&!still&&(Math.abs(c.d)>5
 function backOnTrack(){if(!lost())return;Object.assign(c,{d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,back:0,wait:0,tries:0,shake:.2});blk=-9;c.y=surfY(c.s,0,road(c.s));cam.init=false;lapT+=PEN;BK.hidden=true;
   const p=$('pen');p.hidden=true;void p.offsetWidth;p.hidden=false}// starts the "+2 s" again
 $('pen').addEventListener('animationend',()=>{$('pen').hidden=true});BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
-function start(){startAudio();card('home');won=0;if(!paused){$('lapRow').hidden=!!race;$('who').hidden=$('turn').hidden=!race;if(race){race.rec=false;$('who').textContent=race.pl[race.cur].name;$('turn').textContent='Tocca a '+race.pl[race.cur].name}}for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();lap=1;lapT=0;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});$('cd').textContent=3;$('cd').hidden=false;state='count';beep(440,.12)}
+function start(){if(!paused&&!mayPlay()){lock();return}/* a lap already begun can be finished */startAudio();card('home');won=0;if(!paused){$('lapRow').hidden=!!race;$('who').hidden=$('turn').hidden=!race;if(race){race.rec=false;$('who').textContent=race.pl[race.cur].name;$('turn').textContent='Tocca a '+race.pl[race.cur].name}}for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();lap=1;lapT=0;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});$('cd').textContent=3;$('cd').hidden=false;state='count';beep(440,.12)}
 function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+(race?race.pl[race.cur].name+', ':'')+TK.name;$('players').hidden=$('msg').hidden=$('trk').hidden=$('recB').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
 // back to the first screen, where the track is chosen: the race is dropped, the world stays as it is and nothing is loaded again
 function toMenu(){if(still||state==='load')return;card('home');won=0;race=null;$('turn').hidden=true;$('players').hidden=false;$('pen').hidden=BK.hidden=true;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
@@ -1191,7 +1200,7 @@ for(const id in TRACKS){const b=document.createElement('button'),r=document.crea
 menuB.addEventListener('click',toMenu);
 // The records. A new one ends the race: the car goes back to the start and the driver writes a name. The time is already saved by then, so it can't be lost
 const NKEY='sterrato-webgl-name';
-function card(id){for(const k of['home','newrec','recsP','raceP'])$(k).hidden=k!==id;$('ov').scrollTop=0}
+function card(id){for(const k of['home','newrec','recsP','raceP','timeP'])$(k).hidden=k!==id;$('ov').scrollTop=0}
 function newRecord(){const t=won;toMenu();$('nrT').textContent=TK.name;$('nrV').textContent=fmt(t);try{$('nrN').value=(localStorage.getItem(NKEY)||'').slice(0,12)}catch(e){}card('newrec')}
 $('newrec').addEventListener('submit',e=>{e.preventDefault();const n=$('nrN').value.trim().replace(/\s+/g,' ').slice(0,12);records(TID)[0].n=n;saveRecords(TID);if(n)try{localStorage.setItem(NKEY,n)}catch(e){}$('nrN').blur();scrollTo(0,0);showRecords(true)});
 function showRecords(fresh){const box=$('recs'),el=(t,s,to)=>{const x=document.createElement(t);if(s!==undefined)x.textContent=s;to.append(x);return x},who=r=>r.n||'Senza nome',day=r=>r.d?new Date(r.d).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'data non salvata';box.replaceChildren();
@@ -1229,11 +1238,55 @@ function endTurn(){const last=race.pl[race.cur-1],next=race.pl[race.cur],ran=rac
 $('next').addEventListener('click',()=>{if(race.cur>=race.pl.length)race={pl:race.pl.map(p=>({name:p.name,t:null})),cur:0};start()});$('rcX').addEventListener('click',toMenu);showPlayers();
 let showF=true;$('fps').addEventListener('click',()=>{showF=!showF;$('fps').textContent='fps'});
 
+// ---------- playing time ----------
+// How long the game can be played: at most TIME.hour minutes in any 60, then an hour of rest, and TIME.day minutes a day (from midnight). The numbers are in tempo.json, next to this page:
+// change them there and publish, nothing else is needed. The last ones read are kept on the tablet for when there is no connection; these are used until then.
+// Only driving counts, countdown included: not the menus, the pause or the ranking. The seconds driven are kept for each minute of the clock, {minute: seconds}
+const TIME={on:true,hour:20,day:60},MINP=55,CKEY='sterrato-webgl-tempo',UKEY='sterrato-webgl-giocato',HKEY='sterrato-webgl-pausa',nowM=()=>Math.floor(Date.now()/6e4),midnight=(m,d=0)=>{const t=new Date(m*6e4);t.setHours(0,0,0,0);t.setDate(t.getDate()+d);return t/6e4};
+function setTime(j){const n=(v,d)=>typeof v==='number'&&v>=0?v:d;if(!j||typeof j!=='object')return false;TIME.on=j.attivo!==false;TIME.hour=n(j.minutiOgniOra,20);TIME.day=n(j.minutiAlGiorno,60);return true}
+try{setTime(JSON.parse(localStorage.getItem(CKEY)))}catch(e){}
+async function readTime(){try{const r=await fetch('tempo.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(setTime(j)){rest();localStorage.setItem(CKEY,JSON.stringify(j))}}catch(e){}}
+// read again now and then, so a change also reaches a game that stays open
+readTime();setInterval(()=>{if(!document.hidden)readTime()},6e4);
+let used={},fresh={},unsaved=0;
+// adds the new seconds to those saved, which another open page may have changed, and forgets what no longer counts
+function saveUse(){const t=nowM(),old=Math.min(t-60,midnight(t)),all={};let s=null;try{s=JSON.parse(localStorage.getItem(UKEY)||'{}')}catch(e){}
+  if(s)for(const m in fresh)s[m]=(+s[m]||0)+fresh[m];else s=used;for(const m in s)if(+m>=old&&+m<=t&&+s[m]>0)all[m]=+s[m];used=all;fresh={};unsaved=0;try{localStorage.setItem(UKEY,JSON.stringify(all))}catch(e){}rest()}
+const spent=(a,b)=>{let n=0;for(const m in used)if(+m>=a&&+m<=b)n+=used[m];return n},dayLeft=t=>TIME.on?Math.max(0,TIME.day*60-spent(midnight(t),t)):Infinity;
+// The rest: once the minutes of the hour are used up, a whole hour from the last one driven. till: the minute it ends, h: the limit it was given for, as a higher one in tempo.json ends it at once
+let pauseR={till:0,h:0};try{const r=JSON.parse(localStorage.getItem(HKEY));if(r&&r.till>0&&r.h>=0)pauseR={till:+r.till,h:+r.h}}catch(e){}
+function rest(){const t=nowM();if(!TIME.on||TIME.hour>=60||TIME.hour*60-spent(t-60,t)>=MINP)return;const last=Math.max(...Object.keys(used).map(Number).filter(m=>m<=t));if(!(last>0)||pauseR.till===last+61&&pauseR.h===TIME.hour)return;
+  pauseR={till:last+61,h:TIME.hour};try{localStorage.setItem(HKEY,JSON.stringify(pauseR))}catch(e){}}
+const resting=t=>t<pauseR.till&&TIME.hour<=pauseR.h&&pauseR.till-nowM()<=61;// (a rest farther away than that comes from a clock that was wrong)
+saveUse();
+// Seconds that can still be driven without stopping, starting at minute t: while driving, what was driven an hour before stops counting
+function timeLeft(t=nowM()){if(!TIME.on)return Infinity;if(resting(t))return 0;let p=0;if(TIME.hour>=60)p=Infinity;else for(let k=0;k<=60;k++){const room=TIME.hour*60-spent(t+k-60,t)-p;if(room<MINP){p+=Math.max(0,room);break}p+=Math.min(60,room)}return Math.min(p,dayLeft(t))}
+const mayPlay=()=>AUTO||timeLeft()>=MINP;// with less than a minute left it isn't worth starting (a little under 60 seconds, as the time up is noticed a moment late)
+// the first minute when it can be played again, null if never (a limit set to 0)
+function nextPlay(){const t=nowM(),a=dayLeft(t)<MINP?midnight(t,1):t;for(let i=0;i<=61;i++)if(timeLeft(a+i)>=MINP)return a+i;return null}
+const mins=s=>{const n=Math.max(1,Math.round(s/60));return n===1?'1 minuto':n+' minuti'},hm=m=>new Date(m*6e4).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),put=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
+// The time is up: this screen stays until it can be played again, then the one that was there comes back
+let lockFrom='home';
+function lock(){if($('timeP').hidden)lockFrom=['raceP','recsP'].find(k=>!$(k).hidden)||'home';showLock();card('timeP');$('ov').hidden=false}
+function showLock(){put('tpH',dayLeft(nowM())<MINP?'Ci vediamo domani':nextPlay()==null?'Adesso non si può giocare':'Ci vediamo fra un’ora')}
+function showLeft(){const l=timeLeft(),d=dayLeft(nowM());$('leftT').hidden=!TIME.on||paused;if(!TIME.on||paused)return;const n=l<MINP&&d>=MINP?nextPlay():null;
+  put('leftT',d<MINP?'Per oggi il tempo di gioco è finito.':l<MINP?'Tempo di pausa'+(n==null?'.':': si gioca di nuovo alle '+hm(n)+'.'):mins(l)===mins(d)?'Per oggi puoi giocare ancora '+mins(l)+'.':'Puoi giocare ancora '+mins(l)+', poi una pausa. Oggi ne restano '+mins(d).split(' ')[0]+'.')}
+$('tpX').addEventListener('click',toMenu);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveUse();else readTime()});addEventListener('pagehide',saveUse);
+// When the time runs out the lap goes on to the finish, and only there the game stops. With more players, or after a record, the lap ends on a screen
+// of its own: the time is up when they want to start again
+let tick=1,lapWas=0;
+function playTime(dt){const on=(state==='count'||state==='run'||state==='end')&&!paused&&!AUTO&&!still;
+  if(on){const m=nowM();used[m]=(used[m]||0)+dt;fresh[m]=(fresh[m]||0)+dt;unsaved+=dt;if(unsaved>5)saveUse();
+    const done=state==='run'&&lap>lapWas;lapWas=lap;if(done&&!mayPlay()){saveUse();toMenu();lock()}return}
+  if(unsaved)saveUse();if((tick+=dt)<.25)return;tick=0;
+  if(!$('ov').hidden){if(!$('timeP').hidden){if(mayPlay())card(lockFrom);else showLock()}else if(!$('home').hidden)showLeft()}}
+
 // ---------- loop ----------
 let last=0,acc=0,fT=0,fN=0,still=false;const tune=tuner(SIZES.length,qLow,k=>{qLow=k;resize()},k=>{try{localStorage.setItem(QKEY,k)}catch(e){}});
 function frame(now){if(HOLD){last=now;requestAnimationFrame(frame);return}let ft=Math.min(250,now-last);last=now;
   // Safari rounds the time to the millisecond: at 60 frames a second every frame is one step, never none or two
-  if(ft>14.5&&ft<18.9){acc=0;if(!paused)update(STEP)}else acc+=Math.min(.1,ft/1000);while(acc>=STEP){if(!paused)update(STEP);acc-=STEP}if(won)newRecord();if(state==='end'&&endT<=0)endTurn();render(ft/1000);
+  if(ft>14.5&&ft<18.9){acc=0;if(!paused)update(STEP)}else acc+=Math.min(.1,ft/1000);while(acc>=STEP){if(!paused)update(STEP);acc-=STEP}if(won)newRecord();if(state==='end'&&endT<=0)endTurn();playTime(ft/1000);render(ft/1000);
   fT+=ft;fN++;if(fT>=500){if(showF)$('fps').textContent=Math.round(fN*1000/fT)+' fps'+(SIZES[qLow]!==1?' · '+Math.round(SIZES[qLow]*100)+'%':'');fT=fN=0}
   if(state==='run'&&!paused&&!still&&!QS.has('dpr'))tune(ft);
   requestAnimationFrame(frame)}

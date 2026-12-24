@@ -2,7 +2,7 @@
 // Bump the number in CACHE when you change any file, and the "v." in index.html with it.
 // The original game (../canvas/) lives on the same site and has its own saved copy: PREFIX tells the two apart.
 const PREFIX = 'ale-rally-webgl-';
-const CACHE = PREFIX + 'v12';
+const CACHE = PREFIX + 'v14';
 const ASSETS = [
   './',
   './manifest.webmanifest',
@@ -47,6 +47,8 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url), own = url.origin === self.location.origin;
+  // The limits on the playing time always come from the network, so changing them doesn't need a new version; the page keeps the last ones itself
+  if (own && url.pathname.endsWith('/tempo.json')) return;
 
   // The page: from the network, so opening the game always shows the latest version; the saved one when there
   // is no connection, or when it hasn't answered within 4 seconds

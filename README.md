@@ -11,18 +11,26 @@ L'indirizzo principale, `https://<tuo-utente>.github.io/<repository>/`, apre una
 
 ## Ale Rally 3D
 
-Quattro percorsi disegnati con WebGL 2, solo di giorno e con l'auto da rally. Si scelgono nel menù, e ognuno ha i suoi record:
+Quattro percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
 - **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
 
+I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
+
+- **Rally**: la più veloce su strada (160 km/h), ma soffre erba, fango e guado.
+- **Jeep**: più lenta (136 km/h), ma passa quasi senza rallentare sull'erba, nel fango e nell'acqua; motore profondo e borbottante.
+- **Pickup**: una via di mezzo (149 km/h).
+
+Il fango sporca il veicolo e il guado del Bosco lo ripulisce; a ogni partenza è di nuovo pulito.
+
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
-In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa sullo stesso percorso. Ognuno scrive il proprio nome; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
+In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa con lo stesso percorso e lo stesso veicolo. Ognuno scrive il proprio nome, che durante il suo turno compare sul vetro posteriore; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
 
-Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
+Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni veicolo e percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
 
 ### Tempo di gioco
 
@@ -87,7 +95,7 @@ In cima al menù si sceglie la modalità:
 | `canvas/` e `webgl/`: `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `canvas/` e `webgl/`: `icons/` | Icone dell'app (Home, Android, favicon) |
 | `webgl/splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `prove/` | Programmi di prova del gioco 3D: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco |
+| `prove/` | Programmi di prova del gioco 3D: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare su Ale Rally 3D |
@@ -142,6 +150,7 @@ Servono Node e Playwright:
 node prove/urti.js         # centinaia di uscite di strada su ogni percorso
 node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 node prove/tempo.js        # limiti sul tempo di gioco
+node prove/veicoli.js      # guida, fango, nome sul vetro e record di ogni veicolo
 ```
 
 ## Comandi

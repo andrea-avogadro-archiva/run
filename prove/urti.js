@@ -1,5 +1,6 @@
 // Checks that the car never goes through what stands beside the road, and that it always gets back on the road by itself.
-// Usage: node prove/urti.js [track ...]     (needs Playwright; every track is checked if none is given)
+// Usage: node prove/urti.js [track ...]     (needs Playwright; every track is checked if none is given, with every vehicle or only the one in V)
+// N=60 V=jeep node prove/urti.js bosco      (N: how many runs for each)
 const { chromium } = require('playwright'), path = require('path');
 const page = 'file://' + path.resolve(__dirname, '../webgl/index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -38,7 +39,9 @@ function check(runs) {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let bad = false;
   await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna']).map(async (t) => {
     const p = await browser.newPage({ viewport: { width: 320, height: 200 } }); await p.goto(page + '?dpr=1&pista=' + t); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
-    await p.evaluate(() => { GIOCO.unpause(); GIOCO.state = 'run'; }); const r = await p.evaluate(check, +process.env.N || 500); if (r.deepestCm > 2 || r.stuck.length) bad = true; console.log(t, JSON.stringify(r)); await p.close();
+    await p.evaluate(() => { GIOCO.unpause(); GIOCO.state = 'run'; });
+    for (const v of process.env.V ? [process.env.V] : await p.evaluate(() => Object.keys(GIOCO.VEHS))) { await p.evaluate((v) => GIOCO.setVeh(v), v); const r = await p.evaluate(check, +process.env.N || 500); if (r.deepestCm > 2 || r.stuck.length) bad = true; console.log(t, v, JSON.stringify(r)); }
+    await p.close();
   }));
   await browser.close(); process.exit(bad ? 1 : 0);
 })();

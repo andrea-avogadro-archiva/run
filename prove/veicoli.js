@@ -1,7 +1,7 @@
 // Checks the vehicles: how they drive, the mud that sticks to them and the ford that washes it off, the name on the rear window, the choice in the menu and the records of each one.
 // Usage: node prove/veicoli.js     (needs Playwright)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const root = path.resolve(__dirname, '../webgl'), args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const root = path.resolve(__dirname, '..'), args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 let bad = 0;
 const ok = (what, got, want = true) => { const good = want instanceof RegExp ? want.test(got) : JSON.stringify(got) === JSON.stringify(want); if (!good) bad++; console.log(good ? 'ok  ' : 'BAD ', what, good ? '' : `: ${JSON.stringify(got)} instead of ${want}`); };
 const server = http.createServer((q, r) => { let f = new URL(q.url, 'http://x').pathname; if (f.endsWith('/')) f += 'index.html'; const p = path.join(root, f); if (!p.startsWith(root) || !fs.existsSync(p)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream'); r.end(fs.readFileSync(p)); });

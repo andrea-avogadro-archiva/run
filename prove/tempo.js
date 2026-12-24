@@ -1,8 +1,8 @@
-// Checks the limits on the playing time (webgl/tempo.json): how long can be driven, when it can be played again, and that changing the file is enough.
+// Checks the limits on the playing time (tempo.json): how long can be driven, when it can be played again, and that changing the file is enough.
 // The clock of the page is moved by hand, so hours go by in a few seconds.
 // Usage: node prove/tempo.js     (needs Playwright)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
-const root = path.resolve(__dirname, '../webgl'), args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const root = path.resolve(__dirname, '..'), args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 const KEY = 'sterrato-webgl-giocato', type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let bad = 0;
 const ok = (what, got, want) => { const good = want instanceof RegExp ? want.test(got) : got === want; if (!good) bad++; console.log(good ? 'ok  ' : 'BAD ', what, good ? '' : `: ${JSON.stringify(got)} instead of ${want}`); };

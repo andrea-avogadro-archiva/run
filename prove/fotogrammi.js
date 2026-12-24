@@ -3,7 +3,7 @@
 // and it can't replace the test on the iPad (add ?misura to the address). One track at a time, or they would slow each other down.
 // Usage: node prove/fotogrammi.js [track ...]
 const { chromium } = require('playwright'), path = require('path');
-const page = 'file://' + path.resolve(__dirname, '../webgl/index.html');
+const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let ref = 0;

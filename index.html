@@ -131,7 +131,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.19</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.20</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="raceP" hidden>
   <h1 id="rcH"></h1><h2 id="rcM"></h2><ol class="board" id="board"></ol>
@@ -1077,8 +1077,8 @@ function snowWall(s0,s1,g){const H=[0,.5,1.05,1.6,2.15,2.6,2.8,2.7],D=[5.15,5.2,
   for(let s=s0;s<s1;s+=2){const c=road(s),M=cell(c.x,c.z);for(let j=0;j<7;j++)M.quad(P(s,j),P(s+2,j),P(s+2,j+1),P(s,j+1),C[j],{p:12})}}
 const DRESS={
   islanda:{build(R){const P=TR.pl,N=TR.N;pasture(345,640,1,[52,95,110,88]);pasture(700,985,1,[46,40,44,52]);pasture(3130,3425,-1,[92,112,104,84]);warn(P.ford-70,1);warn(P.ford-70,-1);warn(P.slot0-40,1);warn(P.slot0-40,-1);
-      // the village under Kirkjufell, with the same houses as the Faroe Islands and its black church; then farms along the fjord, one under the cliffs, and a hut among the coloured mountains
-      church([-17,-21,-25,17,21,25]);settle(R,4,158,17,12,56);settle(R,N-60,N,4,13,36);settle(R,470,900,8,14,60);settle(R,960,1240,5,14,55);settle(R,P.grav2-75,P.grav2-15,2,20,40);settle(R,P.rhy-60,P.rhy+60,2,14,30,['#8a2a22','#6b4a30'],['#33373a','turf']);
+      // the village under Kirkjufell, with the same houses as the Faroe Islands and its black church; then farms along the fjord and one under the cliffs. Nobody lives among the coloured mountains
+      church([-17,-21,-25,17,21,25]);settle(R,4,158,17,12,56);settle(R,N-60,N,4,13,36);settle(R,470,900,8,14,60);settle(R,960,1100,3,14,55);settle(R,P.grav2-75,P.grav2-15,2,20,40);
       for(let k=0;k<TR.bridges.length;k++)bridge(k);
       cascade(176,376,.03,1,9);for(const[q,w]of[[-7.5,2.4],[0,3],[7.2,2]])cascade(-334+q*.96,304-q*.28,.28,.96,w,.9);behindFall();cascade(64,440,.75,.65,1.4,.5);
       brook([[-296,236],[-318,268],[-332,296]],1.3);for(const[x,z]of[[-560,-60],[-590,-150],[-600,-250],[-420,40]])falls(x,z,.5);

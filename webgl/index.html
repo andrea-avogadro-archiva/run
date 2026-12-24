@@ -131,7 +131,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button><a class="alt" id="alt" href="../">Scegli la versione</a></div>
-  <div class="ver">v.18</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.19</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="raceP" hidden>
   <h1 id="rcH"></h1><h2 id="rcM"></h2><ol class="board" id="board"></ol>
@@ -204,6 +204,7 @@ const ILAND=[[1100,-1100],[1100,548],[860,552],[740,556],[610,548],[505,540],[40
   // the great waterfalls: x, z of the edge, which way the water goes, height of the edge, half the width
   IFALL=[[176,376,.03,1,41,10],[-334,304,.28,.96,14.5,12]],
   IVIEW=[[-329,322],[-226,410]],ILAG=[534,288,136,132],IRIV=[[536,400],[528,470],[518,640]],ISKO=[[176,396],[182,470],[192,620]],IKF=[[-331,320],[-346,376],[-352,440],[-340,560]],
+  ISEL=[[290,380],[314,383],[322,430],[318,480],[322,640]],// the pool of the fall that the road goes behind, and its brook to the sea
   // hills: centre, half-sizes, turn, height
   IHILL=[[-500,-130,170,220,.25,178],[-330,40,170,150,0,122],[-170,110,150,190,.2,140],[120,130,260,160,0,84],[-500,-630,190,120,0,132],[-270,-640,190,125,.1,172],[-40,-660,180,125,0,150],[150,-640,160,120,0,128],[-330,-285,150,88,.15,118],[-125,-262,165,100,-.1,150],[70,-300,150,96,.2,112],
     [420,-668,230,110,0,190],[640,-690,210,120,0,205],[850,-500,110,230,0,185],[868,-150,95,270,0,160],[880,190,90,210,0,120],[250,-480,200,160,0,58],[560,-430,230,210,0,96]];
@@ -213,9 +214,9 @@ let IVP=null;function valley(x,z,o={}){if(!IVP){IVP=[];for(let s=TR.pl.grav0-110
   o.d=1e9;if(x<-960||z>330||x<300&&z>-60)return o;let m=1e12,a=0,b=0;for(const p of IVP){const q=(p[0]-x)**2+(p[1]-z)**2,w=1/(q+500)**2;if(q<m)m=q;a+=w*p[2];b+=w}
   const d=o.d=Math.sqrt(m);o.h=a/b-.4+.03*d+.0010*d*d+3*gn(x/48,z/48+3)*sst(12,70,d)-250*sst(115,330,d);return o}
 // What the ground is made of at x, z, each from 0 to 1: snow, coloured rhyolite, black sand, ice. All grass where they are 0
-function region(x,z,cd=inside(ILAND,x,z)){const g=glac(x,z),n=gn(x/70+3,z/70),lk=(Math.hypot((x-ILAG[0])/ILAG[2],(z-ILAG[1])/ILAG[3])-1)*130,riv=Math.min(toLine(ISKO,x,z).d-30,toLine(IRIV,x,z).d-78),
+function region(x,z,cd=inside(ILAND,x,z)){const g=glac(x,z),n=gn(x/70+3,z/70),lk=(Math.hypot((x-ILAG[0])/ILAG[2],(z-ILAG[1])/ILAG[3])-1)*130,riv=Math.min(toLine(ISEL,x,z).d-9,toLine(ISKO,x,z).d-30,toLine(IRIV,x,z).d-78),
     ice=sst(7,1,g.d-g.w),snow=Math.max(ice,sst(1.02,.84,Math.hypot((x-580)/345,(z+590)/300)+.10*n),sst(90,40,g.d-g.w+16*n)*sst(30,-70,z)),
-    rhy=sst(1.02,.84,Math.hypot((x+160)/455,(z+480)/255)+.12*n)*(1-snow),sand=Math.max(sst(96,74,cd+14*n)*sst(-46,12,x)*sst(350,400,z),sst(64,44,lk+14*n)*sst(60,120,z),sst(12,0,riv+8*n)*sst(340,372,z));
+    rhy=sst(1.02,.84,Math.hypot((x+160)/455,(z+480)/255)+.12*n)*(1-snow),sand=(1-sst(408,388,x)*sst(230,262,z)*sst(376,366,z))*Math.max(sst(96,74,cd+14*n)*sst(-46,12,x)*sst(350,400,z),sst(64,44,lk+14*n)*sst(60,120,z),sst(12,0,riv+8*n)*sst(340,372,z));
   return[snow,rhy,sand*(1-ice),ice]}
 const TRACKS={
   faroe:{name:'Isole Faroe',msg:'Tre isole, due tunnel e tre ponti sul mare.',
@@ -270,7 +271,7 @@ const TRACKS={
   // Iceland: from the village under Kirkjufell along the fjord, up among the coloured mountains of Landmannalaugar, over a pass between walls of snow, down beside a glacier to its lagoon and home along the black beach
   islanda:{name:'Islanda',msg:'Il Kirkjufell, le montagne colorate, la neve, il ghiacciaio e la spiaggia nera. Attento al guado!',sea:1,sun:[.98,.56],
     pts:[[-70,474,9],[-150,466,8],[-222,444,9],[-280,416,10],[-332,384,11,'b','kfoss'],[-372,346,11,'.'],[-398,292,11],[-424,220,11],[-484,134,9],[-566,48,7],[-642,-34,6],[-690,-126,7],[-690,-220,11],[-716,-306,18],[-700,-384,26,,'grav0'],[-630,-436,34],[-552,-412,40],[-470,-428,45],[-396,-482,49],[-310,-480,51,,'rhy'],[-232,-426,54],[-146,-412,58],[-66,-466,62],[24,-492,66],[112,-458,71],[196,-420,78],[280,-432,86],
-      [354,-478,93,,'slot0'],[436,-506,98],[524,-500,100,,'slot1'],[610,-452,98],[674,-376,90],[696,-284,78],[684,-190,65,,'ice0'],[686,-100,51],[702,-10,37],[704,78,25,,'ice1'],[708,170,15],[712,262,9],[696,350,7,,'grav1'],[646,428,7.4],[574,464,8,'b'],[534,468,8],[482,472,7.6,'.'],[420,486,6],[340,500,4,,'grav2'],[262,488,3,],[180,470,2.8,,'ford'],[104,482,3],[24,492,4.2,,'col'],[-30,486,6.5,,'grav3']],
+      [354,-478,93,,'slot0'],[436,-506,98],[524,-500,100,,'slot1'],[610,-452,98],[674,-376,90],[696,-284,78],[684,-190,65,,'ice0'],[686,-100,51],[702,-10,37],[704,78,25,,'ice1'],[708,170,15],[712,262,9],[696,350,7,,'grav1'],[646,428,7.4],[574,464,8,'b'],[534,468,8],[482,472,7.6,'.'],[440,476,7],[408,456,6.6],[388,418,6.6,,'grav2'],[368,380,6.8,,'sel0'],[322,354,6.8],[270,354,6.4],[234,382,5.2,,'sel1'],[222,424,4],[208,456,3],[180,470,2.8,,'ford'],[104,482,3],[24,492,4.2,,'col'],[-30,486,6.5,,'grav3']],
     gravel:[['grav0','grav1'],['grav2','grav3']],wet:{ford:7},warm:[30,300,1500,2600,3300,4100],boats:[[-452,330,'#b5281f',.4],[-470,300,'#f0ede4',1.7],[-600,170,'#1f4f86',2.6],[-300,600,'#dca62a',1.2],[-800,-60,'#b5281f',.2]],
     bumps:['grav0','slot0'],
     natural(x,z){const wx=x+15*gn(x/75+3,z/75)+5*gn(x/24,z/24+9),wz=z+15*gn(x/75+40,z/75+7)+5*gn(x/24+5,z/24),cd=inside(ILAND,wx,wz),flat=sst(-90,20,x)*sst(330,400,z);
@@ -280,12 +281,14 @@ const TRACKS={
       const p=inside(ICLIFF,wx,wz);if(p>0){const t=44+9*gn(x/90,z/90)+.10*Math.min(p,120);H=Math.max(H,lerp(H,t,sst(0,9,p)))}
       const G=glac(x,z);if(G.d<G.w){const q=G.d/G.w;H=G.h-G.e*q*q*q}else if(G.d<G.w+120)H=Math.min(H,G.h-G.e-15+(G.d-G.w)*.75);
       const lk=(Math.hypot((x-ILAG[0])/ILAG[2],(z-ILAG[1])/ILAG[3])-1)*130+9*gn(x/45,z/45);if(!(G.d<G.w))H=Math.min(H,lk<0?-1.6+lk*.12:-1.6+lk*.22);
-      const cut=(L,r,st,dp=1.7)=>{const d=toLine(L,x,z).d-r-1.5*gn(x/17,z/17);H=Math.min(H,-dp+Math.max(0,d)*st)};cut(IRIV,29,.3,3);cut(ISKO,lerp(13,7,sst(400,432,z)),lerp(4.5,.26,sst(382,396,z)));cut(IKF,8.5,lerp(4.2,.5,sst(312,326,z)));
+      const cut=(L,r,st,dp=1.7)=>{const d=toLine(L,x,z).d-r-1.5*gn(x/17,z/17);H=Math.min(H,-dp+Math.max(0,d)*st)};cut(IRIV,29,.3,3);cut(ISEL,lerp(15,4.5,sst(386,414,z)),.5,2);cut(ISKO,lerp(13,7,sst(400,432,z)),lerp(4.5,.26,sst(382,396,z)));cut(IKF,8.5,lerp(4.2,.5,sst(312,326,z)));
+      // the cliff over the road, as at Seljalandsfoss: upright towards the sea, then it slopes down inland
+      if(x>190&&x<425&&z>150){const u=x+11*gn(z/23,x/60+2)+5*gn(z/9,x/9);const q=lerp(362,352,sst(230,290,x))+sst(330,400,x)*14-z+5*gn(x/21,z/40+4),t=41+5*gn(x/60,z/60)-Math.max(0,q-55)*.42;H=Math.max(H,lerp(H,t,sst(-9,3,q)*sst(414,366,u)*sst(200,232,x)))}
       H=Math.min(H,8+Math.max(0,toLine(IVIEW,x,z).d-24)*.5);// nothing between the road and the falls of Kirkjufell
       for(const[fx,fz,dx,dz,top,w]of IFALL){const t=(x-fx)*dx+(z-fz)*dz,q=Math.abs((x-fx)*dz-(z-fz)*dx);if(t>-60&&t<9&&q<w+45)H=lerp(H,t<0?top-t*.07+1.2*Math.min(1,q/w)**2:Math.max(-1.7,top-t*8),sst(w+45,w+3,q)*sst(-60,-22,t))}
       const k=kirk(x,z),e=Math.max(14-Math.abs(H-k),0)/14;return Math.max(H,k)+e*e*3.5},
     // on the way to the lighthouse nothing on the left is higher than the road, so the sea can be seen
-    up:(e,s,g)=>g<0&&s>560&&s<990?lerp(.34*e+.0058*e*e,-.012*e+.5*Math.max(0,e-70),sst(560,630,s)*sst(990,930,s)):s>TR.pl.grav0-130&&s<TR.pl.slot0?lerp(.34*e+.0058*e*e,.03*e+.0062*e*e,sst(TR.pl.grav0-130,TR.pl.grav0+70,s)):TR.slotAt(s)?.05*e+1.9*Math.max(0,e-1.2):g>0&&s>TR.pl.ice0-60&&s<TR.pl.ice1+30?.06*e+2.2*Math.max(0,e-7):g>0&&s>TR.pl.col-80&&s<TR.pl.col+50?.08*e+2.4*Math.max(0,e-13):.34*e+.0058*e*e,down:(e,s)=>lerp(.28*e+(e/17)**2.6,.12*e+(e/42)**2.6,sst(TR.pl.grav0-60,TR.pl.grav0+40,s)*sst(TR.pl.ice1-50,TR.pl.ice0+60,s)),
+    up:(e,s,g)=>s>TR.pl.sel0-45&&s<TR.pl.sel1+40?(q=>lerp(.34*e+.0058*e*e,g>0?.05*e+lerp(1.1,4.4,sst(TR.pl.sel0-2,TR.pl.sel0+22,s)*sst(TR.pl.sel1-14,TR.pl.sel1-42,s))*Math.max(0,e-lerp(1.8,4.8,sst(TR.pl.sel0-8,TR.pl.sel0+8,s)*sst(TR.pl.sel1-20,TR.pl.sel1-38,s))):.04*e+.006*e*e,q))(sst(TR.pl.sel0-45,TR.pl.sel0-20,s)*sst(TR.pl.sel1+40,TR.pl.sel1+15,s)):g<0&&s>560&&s<990?lerp(.34*e+.0058*e*e,-.012*e+.5*Math.max(0,e-70),sst(560,630,s)*sst(990,930,s)):s>TR.pl.grav0-130&&s<TR.pl.slot0?lerp(.34*e+.0058*e*e,.03*e+.0062*e*e,sst(TR.pl.grav0-130,TR.pl.grav0+70,s)):TR.slotAt(s)?.05*e+1.9*Math.max(0,e-1.2):g>0&&s>TR.pl.ice0-60&&s<TR.pl.ice1+30?.06*e+2.2*Math.max(0,e-7):g>0&&s>TR.pl.col-80&&s<TR.pl.col+50?.08*e+2.4*Math.max(0,e-13):.34*e+.0058*e*e,down:(e,s,g)=>g<0&&s>TR.pl.sel0&&s<TR.pl.sel1-20?1.8*e:lerp(.28*e+(e/17)**2.6,.12*e+(e/42)**2.6,sst(TR.pl.grav0-60,TR.pl.grav0+40,s)*sst(TR.pl.ice1-50,TR.pl.ice0+60,s)),
     rough(H,x,z,k){if(H<.5)return H;const vd=valley(x,z).d;k*=sst(8,130,vd);if(x<-430&&z<150&&z>-330)k*=sst(55,115,inside(ILAND,x,z));const[,rhy,sand,ice]=region(x,z);for(const f of IFALL)k*=sst(f[5]+4,f[5]+30,Math.hypot(x-f[0],z-f[1]));if(ice>.5)return H-k*(7*Math.pow(1-Math.abs(gn(x/30+z/90,z/19-x/70)),7)+4*Math.pow(1-Math.abs(gn(x/13,z/34+5)),6)-1.5);
       const land=clamp((H-.5)/14)*k*(1-sand*.85),a=H+land*(fbm(x/36+3,z/36+8,3)*8-Math.pow(1-Math.abs(gn(x/88+11,z/88+4)),4)*11),w=3*gn(x/130+8,z/130),P=x<-380&&z>150?15:20,t=(a+w)/P,f=t-Math.floor(t),st=(Math.floor(t)+sst(.2,.85,f))*P-w,m=(x<-380&&z>150?.62:.1+.5*sst(-.3,.4,gn(x/140,z/140+20)))*(1-rhy)*clamp((H-5)/14)*k;
       return lerp(a,st,m)-rhy*land*(12*Math.pow(1-Math.abs(gn(x/52+2,z/52)),3)+7*Math.pow(1-Math.abs(gn(x/21,z/21+6)),3)-7)},
@@ -322,6 +325,8 @@ const TR=(()=>{const n=PTS.length,P=[],at=[];// a dense closed Catmull-Rom curve
   const slotAt=i=>'slot0'in pl&&i>pl.slot0&&i<pl.slot1;
   return{N,X,Y,Y0,Z,TX,TZ,K,G,kind,surf,wet,mud,bank,ramp,pl,slotAt,W,bridges:runs(1),tunnels:runs(2)}})();
 const bumpy=s=>{if(!TK.bumps)return 0;const[a,b]=TK.bumps.map(k=>TR.pl[k]);return clamp((s-a)/45)*clamp((b-s)/45)};// how bad the road is, 0..1
+// Where the road goes behind a waterfall: a hollow under the cliff from a to b, with the water in front of it from c-w to c+w
+const SEL=ICE?{a:TR.pl.sel0+5,b:TR.pl.sel0+112,c:TR.pl.sel0+70,w:23}:null,hollow=s=>SEL?sst(SEL.a,SEL.a+24,s)*sst(SEL.b,SEL.b-24,s):0;
 const DARK=TR.tunnels[1]||[-1e4,-1e4];// this one has no lamps: only the headlights, and reflectors along the walls
 // Position on the road: s metres from the start, d metres right of the middle
 function road(s,d=0,o={}){const N=TR.N;s=(s%N+N)%N;const i=s|0,j=(i+1)%N,t=s-i,L=a=>lerp(a[i],a[j],t),tx=L(TR.TX),tz=L(TR.TZ);
@@ -346,7 +351,7 @@ const HOLES=[];// where the tunnels open
   const n=NW*NH,up=new Float32Array(n).fill(1e9),lo=new Float32Array(n).fill(-1e9),lt=new Float32Array(n).fill(-1e9),nd=new Float32Array(n).fill(1e9),nh=new Float32Array(n),na=new Float32Array(n).fill(1e9),R=150,E=6.4,{N,X,Y0:Y,Z,TX,TZ,kind,bank}=TR,PT=TR.tunnels.flatMap(([a,b])=>[[a,1],[b,-1]].map(([s,d])=>[s,X[s],Z[s],d,TX[s]*d,TZ[s]*d]));// PT: the hill rises again behind the mouths of the tunnels
   for(let s=0;s<N;s++){const kd=kind[s];if(!kd&&s%2&&kind[(s+1)%N]===0&&kind[s-1]===0)continue;const x=X[s],z=Z[s],y=Y[s],pt=kd?null:PT.find(q=>Math.abs(s-q[0])<170&&(s-q[0])*q[3]<=0),r=kd?28:R,i0=Math.max(0,Math.ceil((x-r-X0)/CELL)),i1=Math.min(NW-1,(x+r-X0)/CELL|0),j0=Math.max(0,Math.ceil((z-r-Z0)/CELL)),j1=Math.min(NH-1,(z+r-Z0)/CELL|0);
     for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const c=j*NW+i,dx=X0+i*CELL-x,dz=Z0+j*CELL-z,d=Math.hypot(dx,dz);if(d>r)continue;
-      if(kd===0){const e=Math.max(0,d-E),into=pt?1.3*Math.max(0,(dx+x-pt[1])*pt[4]+(dz+z-pt[2])*pt[5]-2):0,lat=dz*TX[s]-dx*TZ[s],sea=FAR&&s<3640&&lat<0,tilt=bank[s]*clamp(lat,-9,9),a=TK.up?y-.35+tilt+TK.up(e,s,lat<0?-1:1):into+(sea?y-.35-.07*Math.min(e,34)+.02*Math.max(0,e-34)**2:y-.35+.36*e+.0055*e*e),b=y-.35+tilt-(TK.down?TK.down(e,s):.3*e+(e/17)**2.6);if(a<up[c])up[c]=a;if(b>lo[c])lo[c]=b;if(d<nd[c]){nd[c]=d;nh[c]=y-.35+tilt}}
+      if(kd===0){const e=Math.max(0,d-E),into=pt?1.3*Math.max(0,(dx+x-pt[1])*pt[4]+(dz+z-pt[2])*pt[5]-2):0,lat=dz*TX[s]-dx*TZ[s],sea=FAR&&s<3640&&lat<0,tilt=bank[s]*clamp(lat,-9,9),a=TK.up?y-.35+tilt+TK.up(e,s,lat<0?-1:1):into+(sea?y-.35-.07*Math.min(e,34)+.02*Math.max(0,e-34)**2:y-.35+.36*e+.0055*e*e),b=y-.35+tilt-(TK.down?TK.down(e,s,lat<0?-1:1):.3*e+(e/17)**2.6);if(a<up[c])up[c]=a;if(b>lo[c])lo[c]=b;if(d<nd[c]){nd[c]=d;nh[c]=y-.35+tilt}}
       if(d<na[c])na[c]=d;
       if(kd===1){const e=Math.max(0,d-8),a=y-2.6+.8*e;if(a<up[c])up[c]=a}
       else if(kd===2&&Math.abs(dx*TX[s]+dz*TZ[s])<1.6){const b=y+8.6-1.1*Math.max(0,d-9.5);if(b>lt[c])lt[c]=b}}}
@@ -474,6 +479,8 @@ void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5)
   if(part==12){float q=texture(uN,vec2(vP.x+vP.z,vP.y*2.)*.045).b;a*=.70+.55*q;}// ice
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
   if(part==7)a*=.68+.6*texture(uN,vec2(vP.x+vP.z,vP.y)*.22).a;// rough concrete and stone
+${ICE?`if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
+    a=vC.r*(mix(${LK.r1},${LK.r2},q.b)*(.55+.9*q.a)*1.5);a=mix(a,turf(vP.xz+vP.y*.4)*vC.r*1.5,k*smoothstep(-.25,.35,n.y)*vC.g);n=normalize(n-vec3(q.x-.5,(q.y-.5)*.8,q.x-.5)*.9);}`:''}// the rock over the road behind the waterfall, the same as in the cliffs
   float mud=0.;if(uOwn>.5&&uDirt>.01){vec3 l=(uCarI*vec4(vP,1.)).xyz;vec2 q=abs(n.y)>.8?l.xz:vec2(l.x+l.z,l.y);float s=textureLod(uN,q*.61,0.).b*.4+textureLod(uN,q*1.9+.37,0.).b*.6,h=1.-smoothstep(.2,uMudH,l.y),d=sqrt(uDirt),k=.86-d*(.20+.27*h);
     mud=max(smoothstep(k-.03,k+.05,s),d*(1.-smoothstep(.38,.86,l.y+(s-.5)*.9)))*.95;// splashes everywhere, more of them low down, where it is also coated all over
     a=mix(a,vec3(.080,.048,.024)*(.6+.8*s),mud);}
@@ -486,6 +493,11 @@ void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5)
   if(part==8)c+=vC.rgb*uIn*7./(1.+d*d*.0016);// a reflector: it sends the headlights back
   c+=vC.rgb*vE.x*4.;if(part==1)c+=vec3(1.,.05,.02)*(uBrake*2.4+uIn*.45);
   o=vec4(tone(haze(c,vP)),1.);}`;
+// The veil of a waterfall that can be seen through, from behind too: threads that fall faster and faster. vE.w: how far down, 0..1; vE.x: how thick
+const FFS=COMMON+`in vec3 vP,vN;in vec4 vC,vE;out vec4 o;void main(){float x=vP.x-vP.z*.25,t=2.9*sqrt(vE.w+.002),d=length(vP-uCam);
+  float q=texture(uN,vec2(x*.13,t*.42-uT*.40)).b*.5+texture(uN,vec2(x*.34+.4,t*.75-uT*.70)).b*.5,f=texture(uN,vec2(x*1.3,t*.8-uT*.85)).a;q+=(f-.5)*.16*smoothstep(60.,8.,d);
+  float a=smoothstep(.68,.36,q+(1.-vE.x)*.36);a=a*.74+.17*vE.x;a*=smoothstep(0.,.30,vE.x);
+  vec3 c=mix(vec3(.50,.60,.66),vec3(.93,.96,.98),smoothstep(.60,.40,q));c*=SUNC*.27*clouds(vP.xz)+vec3(.26,.32,.40);o=vec4(tone(haze(c,vP)),a);}`;
 // Tufts of grass: thinner with distance (aJ.w is the order in which they go), and lit at the corners, in the sun and in the shade: each pixel only picks between the two.
 // The shadow map is not read at the corners: the graphics chip would have to wait for it to be finished
 const GVS=COMMON+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aC;layout(location=4)in vec4 aI;layout(location=5)in vec4 aJ;out vec3 vC,vD,vS;out float vW;
@@ -613,7 +625,7 @@ function inv(m){const r=new Float32Array(16),a=Array.from(m),n=[];for(let i=0;i<
   for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[j*4+i]=n[i][4+j];return r}
 const ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // ---------- scene ----------
-let pTree,TREES=null,pGra,pTer,pRoad,pSta,pIns,pWat,pSky,pPar,pDep,pDepI;
+let pFal,veil=null,pTree,TREES=null,pGra,pTer,pRoad,pSta,pIns,pWat,pSky,pPar,pDep,pDepI;
 let tN,tW,tH,tB,tG=null,shTex,shFb;const SHN=1024;
 let terr,roads=[],cells=[],tufts=[],sheep,cows,gulls,rocks,far,boats=[],carM,wheelM,partV,partA,partB,quadV;
 const LIM=[new Float32Array(TR.N),new Float32Array(TR.N)];// how far from the middle the car can go, left and right
@@ -1037,6 +1049,18 @@ const MIST=[];// spray under the waterfalls and steam from the hot springs: x, y
 function cascade(x,z,dx,dz,w,mist=1){const l=Math.hypot(dx,dz);dx/=l;dz/=l;const nu=Math.max(4,Math.round(w)),L=[];for(let t=-7;t<40;t+=.5){L.push(t);if(ground(x+dx*t,z+dz*t)<-1){L.push(t+1.2,t+2.4);break}}
   const at=(u,t)=>{const q=(u*2-1)*w*(1+.05*gn(t*.3,u*9+x)),X=x+dx*t-dz*q,Z=z+dz*t+dx*q;let h=-9;for(const o of[-1.2,0,1.2])h=Math.max(h,ground(X-dx*o,Z-dz*o));return[X+dx*.7,Math.max(-.2,h+.45*(1-Math.abs(u*2-1)**4)+.05),Z+dz*.7]},M=cell(x,z);
   M.grid(nu,L.length-1,(u,v)=>at(u,L[Math.round(v*(L.length-1))]),'#ffffff',{p:11});const e=L[L.length-1],top=ground(x-dx*3,z-dz*3);if(mist)for(let i=0;i<7;i++)MIST.push([x+dx*(e+4)-dz*(i/3-1)*w*1.2,.5,z+dz*(e+4)+dx*(i/3-1)*w*1.2,top*.15*mist,top*.34,1.15])}
+// The cliff hangs over the road, and a river falls in front of it. Each section goes from the foot of the wall up to the roof, out to the edge, up the front and back to the grass on top
+function behindFall(){const{a,b,c,w}=SEL,S=[[7.9,-1.4],[8.2,1.8],[8.7,4.6],[7.9,7.6],[5,10],[.6,11.3],[-5,11.5],[-9,11],[-10.5,12.3],[-11,18],[-10.5,25],[-9.3,32],[-6.5,38],[-1,41],[9,42],[27,39]],nv=45,nu=40,lid=s=>{const h=s=>{const p=road(s,24);return ground(p.x,p.z)-road(s).y};return Math.max(17,lerp(h(s),h(c)+1.5,sst(w+24,w+3,Math.abs(s-c))))};
+  const at=(s,v)=>{const p=road(s),i=Math.min(S.length-2,v*(S.length-1)|0),k=Math.min(1,hollow(s)*lerp(5,1,sst(1.5,5,v*(S.length-1)))),/* the wall comes out before the roof does */f=v*(S.length-1)-i,C=j=>S[clamp(j,0,S.length-1)],cr=n=>{const[A,B,D,E]=[C(i-1)[n],C(i)[n],C(i+1)[n],C(i+2)[n]];return .5*(2*B+(D-A)*f+(2*A-5*B+4*D-E)*f*f+(3*B-A-3*D+E)*f*f*f)},
+      top=lid(s),calm=1-.85*sst(w+16,w+2,Math.abs(s-c))*sst(.45,.55,v);let d=cr(0),y=cr(1),r=sst(.12,.3,v)*calm;const nz=gn(s*.075,v*5)*2.2+gn(s*.21,v*13+4)*1.1;
+    let hid=9;for(const h=p.y+Math.max(0,y)+1.2;hid<44;hid+=.5){const g=road(s,hid);if(ground(g.x,g.z)>h)break}hid+=1.2;d=v>.93?d:lerp(Math.max(d,hid),d-r*nz*.8,k);y+=r*(1-sst(.6,.9,v))*(gn(s*.11+7,v*6)*1.5+.9*(1-k));if(y>12.5)y=12.5+(y-12.5)*(top-12.1)/29.5-(1-k)*7*sst(.55,.7,v);if(v>.985)y=top-6;
+    return[p.x-p.tz*d,p.y+y,p.z+p.tx*d]},m=road(c);
+  cell(m.x,m.z).grid(nu,nv,(u,v)=>at(lerp(a,b,u),v),(u,v)=>{const y=v*(S.length-1),l=clamp(Math.round((y<7?lerp(.95,.72,sst(1,5,y)):lerp(.72,1,sst(7,9,y)))*Math.sqrt(1/1.5)*255*.98),0,255),h=q=>q.toString(16).padStart(2,'0');return'#'+h(l)+h(y>7.5?255:y<3?90:40)+'00'},{p:15,vc:1});
+  // the veil starts a little outside the edge and lands in the pool
+  const M=new Mesh(),V=(u,v)=>{const s=lerp(c-w,c+w,u),e=at(s,9.6/15),p=road(s),Y=p.y+lid(s)+.5,g=9.9+1.9*Math.sqrt(v)+.35*gn(s*.3,v*2),y=lerp(Y-1,-.1,v),b=v<.12?lerp(6.5,g+1.2,Math.sqrt(v/.12)):g+1.2;return[p.x+p.tz*b,y,p.z-p.tx*b]};
+  const nx=40,ny=16,th=u=>{const q=Math.abs(u*2-1);return clamp((1-q**2.5)*(.80+.55*gn(u*9,2.2)))};for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)for(const[A,B]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const u=(i+A)/nx,v=((j+B)/ny)**1.3;M.v(V(u,v),[0,0,1],'#ffffff',{e:th(u),t:v})}
+  veil=M.done();for(let i=0;i<9;i++){const p=road(lerp(c-w,c+w,(i+.5)/9),-13.5);MIST.push([p.x,.3,p.z,5,9,.75])}
+  for(let s=a-6;s<b+6;s+=3)for(const d of[-9.5,9]){const p=road(s,d);take(p.x,p.z,2.6)}}
 // a brook over the land through the points, w metres wide on each side
 function brook(P,w){for(let i=0;i<P.length-1;i++){const[a,b]=[P[i],P[i+1]],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.5),l=Math.hypot(b[0]-a[0],b[1]-a[1]),px=-(b[1]-a[1])/l,pz=(b[0]-a[0])/l,at=(k,g)=>{const x=lerp(a[0],b[0],k/n)+3*gn(k*.13+i*5,1.5)*px*(k%n?1:0)+px*w*g,z=lerp(a[1],b[1],k/n)+3*gn(k*.13+i*5,1.5)*pz*(k%n?1:0)+pz*w*g;return[x,Math.max(ground(x,z),ground(x-px*w*g,z-pz*w*g))+.2,z]};
     for(let k=0;k<n;k++)cell(at(k,0)[0],at(k,0)[2]).quad(at(k,-1),at(k,1),at(k+1,1),at(k+1,-1),'#e8f0f0',{p:5})}}
@@ -1054,9 +1078,9 @@ function snowWall(s0,s1,g){const H=[0,.5,1.05,1.6,2.15,2.6,2.8,2.7],D=[5.15,5.2,
 const DRESS={
   islanda:{build(R){const P=TR.pl,N=TR.N;pasture(345,640,1,[52,95,110,88]);pasture(700,985,1,[46,40,44,52]);pasture(3130,3425,-1,[92,112,104,84]);warn(P.ford-70,1);warn(P.ford-70,-1);warn(P.slot0-40,1);warn(P.slot0-40,-1);
       // the village under Kirkjufell, with the same houses as the Faroe Islands and its black church; then farms along the fjord, one under the cliffs, and a hut among the coloured mountains
-      church([-17,-21,-25,17,21,25]);settle(R,4,158,17,12,56);settle(R,N-60,N,4,13,36);settle(R,470,900,8,14,60);settle(R,960,1240,5,14,55);settle(R,P.ford-210,P.ford-120,2,24,44);settle(R,P.rhy-60,P.rhy+60,2,14,30,['#8a2a22','#6b4a30'],['#33373a','turf']);
+      church([-17,-21,-25,17,21,25]);settle(R,4,158,17,12,56);settle(R,N-60,N,4,13,36);settle(R,470,900,8,14,60);settle(R,960,1240,5,14,55);settle(R,P.grav2-75,P.grav2-15,2,20,40);settle(R,P.rhy-60,P.rhy+60,2,14,30,['#8a2a22','#6b4a30'],['#33373a','turf']);
       for(let k=0;k<TR.bridges.length;k++)bridge(k);
-      cascade(176,376,.03,1,9);for(const[q,w]of[[-7.5,2.4],[0,3],[7.2,2]])cascade(-334+q*.96,304-q*.28,.28,.96,w,.9);cascade(300,352,.4,.9,1.7,.7);cascade(64,440,.75,.65,1.4,.5);
+      cascade(176,376,.03,1,9);for(const[q,w]of[[-7.5,2.4],[0,3],[7.2,2]])cascade(-334+q*.96,304-q*.28,.28,.96,w,.9);behindFall();cascade(64,440,.75,.65,1.4,.5);
       brook([[-296,236],[-318,268],[-332,296]],1.3);for(const[x,z]of[[-560,-60],[-590,-150],[-600,-250],[-420,40]])falls(x,z,.5);
       columns(P.col-58,P.col+30,1,13,6);for(const[x,z,r,h,o]of[[96,618,11,44,1],[62,634,8,33,4],[128,640,6.5,24,7],[30,612,4,11,9]])stack(x,z,r,h,o);
       for(const g of[-1,1])snowWall(P.slot0,P.slot1,g);lighthouse(-742,-120);
@@ -1102,7 +1126,7 @@ const DRESS={
 
 // ---------- put it all together ----------
 function build(){
-  pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS);pIns=prog(SVS(1),SFS);pWat=prog(WVS,WFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
+  pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS);pIns=prog(SVS(1),SFS);pWat=prog(WVS,WFS);if(ICE)pFal=prog(SVS(0),FFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
   tN=noiseTex();tH=tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HG,{near:1});if(ICE)tG=regionTex();
   shTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SHN,SHN,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
@@ -1116,7 +1140,7 @@ function build(){
   if(FAR)lamps();const RL=rails();chevrons();gantry();if(FAR){lighthouse(38,-62);barges()}
   if(FAR)for(const[x,z]of[[-300,-215],[-470,-215],[-250,300],[330,-160],[560,-300],[-560,300],[345,-60]])falls(x,z);
   // how far the car can wander on each side
-  for(const g of[0,1]){const sd=g*2-1,L=LIM[g];for(let s=0;s<N;s++){const k=TR.kind[s];const bend=2*Math.max(0,-TR.K[s]*sd);if(k===1){L[s]=3.92-bend;continue}if(k===2||tunIn(s)>0){L[s]=4.05;continue}if(RL[g][s]){L[s]=3.92-bend;continue}if(s>10&&s<18){L[s]=4.3;continue}/* the legs of the start arch */if(TR.wet[s]){L[s]=4.7;continue}if(TR.slotAt(s)){L[s]=3.92-bend;continue}
+  for(const g of[0,1]){const sd=g*2-1,L=LIM[g];for(let s=0;s<N;s++){const k=TR.kind[s];const bend=2*Math.max(0,-TR.K[s]*sd);if(k===1){L[s]=3.92-bend;continue}if(k===2||tunIn(s)>0){L[s]=4.05;continue}if(RL[g][s]){L[s]=3.92-bend;continue}if(s>10&&s<18){L[s]=4.3;continue}/* the legs of the start arch */if(TR.wet[s]){L[s]=4.7;continue}if(TR.slotAt(s)){L[s]=3.92-bend;continue}if(g&&SEL&&s>SEL.a-8&&s<SEL.b+8){L[s]=4.9;continue}
       if(!FAR){// it stops before a bank it can't climb, a drop, the water or a house: what stands on the ground stops it by itself (SOLID)
         let d=5,q=road(s,sd*5),h=surfY(s,sd*5,q);for(;d<10.5;d+=.5){const P=road(s,sd*(d+1.2)),e=ground(P.x,P.z);if(e-h>.55||h-e>.75||Math.abs(e-P.y)>2.4||e<.25||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1.2))break;const p=road(s,sd*(d+.5));h=ground(p.x,p.z)}L[s]=Math.max(4.2,d);continue}
       let d=5;for(;d<13;d+=.5){const P=road(s,sd*(d+1)),h=ground(P.x,P.z);if(Math.abs(h-P.y)>2||h<1.4||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1.2))break}L[s]=Math.max(4.2,d)}
@@ -1135,7 +1159,7 @@ function build(){
       const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+3.6)continue;const calf=k>1&&R2()<.2;Q.push([x,y-.04,z,R2()*6.28,(calf?.62:.96)+R2()*.09,R2()*6.28,R2()<.8?herd:R2()*2<1?2:3,0]);k++}}
   cows=inst(cowMesh(),Q,1);cows.all=Q;
   rocks=inst(rockMesh(),K);
-  const tm=tuftMesh(),TL=[];let off=0;const T=[];for(let s0=0;s0<N;s0+=60){const a=T.length;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<({canyon:170,bosco:900,montagna:1050}[TID]||1300);k++){const s=s0+R()*60,sd=R()<.5?-1:1,d=5.1+R()**2.1*24;if(s>=N||TR.kind[s|0]||tunIn(s))continue;const P=road(s,sd*d),y=ground(P.x,P.z);if(y<(FAR?2.6:.35)||slope(P.x,P.z,1.5)>.62||TR.slotAt(s)||ICE&&Math.max(...region(P.x,P.z))>.3)continue;if(d>8&&nearRoad(P.x,P.z)[0]<5.2)continue;T.push([P.x,y+(d<6.4?.12:0),P.z,R()*6.28,.55+R()*.95*(d>7?1.15:.75),0,0,0]);for(const[i,v]of[P.x,y,P.z].entries()){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)}}for(let i=a;i<T.length;i++)T[i][7]=(i-a)/(T.length-a);if(T.length>a)TL.push({a,n:T.length-a,min:mn,max:mx})}
+  const tm=tuftMesh(),TL=[];let off=0;const T=[];for(let s0=0;s0<N;s0+=60){const a=T.length;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<({canyon:170,bosco:900,montagna:1050}[TID]||1300);k++){const s=s0+R()*60,sd=R()<.5?-1:1,d=5.1+R()**2.1*24;if(s>=N||TR.kind[s|0]||tunIn(s)||hollow(s)>.1)continue;const P=road(s,sd*d),y=ground(P.x,P.z);if(y<(FAR?2.6:.35)||slope(P.x,P.z,1.5)>.62||TR.slotAt(s)||ICE&&Math.max(...region(P.x,P.z))>.3)continue;if(d>8&&nearRoad(P.x,P.z)[0]<5.2)continue;T.push([P.x,y+(d<6.4?.12:0),P.z,R()*6.28,.55+R()*.95*(d>7?1.15:.75),0,0,0]);for(const[i,v]of[P.x,y,P.z].entries()){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)}}for(let i=a;i<T.length;i++)T[i][7]=(i-a)/(T.length-a);if(T.length>a)TL.push({a,n:T.length-a,min:mn,max:mx})}
   const ib=buf(new Float32Array(T.flat()));tufts=TL.map(t=>({...t,m:tm,vao:new Mesh().vao(tm.vb,ib,t.a*32)}));
   far=FAR?farIslands():DRESS[TID].far();if(FAR)farms();
   for(const[x,z,c,y]of TK.boats||[])if(ground(x,z)<-1.5)boats.push({m:boatMesh(c),x,z,y});
@@ -1150,7 +1174,7 @@ function build(){
 const STEP=1/60,VM=160/3.6,ACC=VM/6.5,BRK=VM,DEC=VM/5,OFFDEC=VM/2,PUSH=80,GRAV=16,RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const key={l:false,r:false,g:false,b:false};let state='load',paused=false,cdT=0,lapT=0,lap=1,best=null,won=0,undo=null,race=null,endT=0,clock=0;// won: the time of a record just set, until its screen is shown
 // A record for each track and vehicle. Those of the rally car keep the names they had when it was the only one
-const RID=(id,v)=>'sterrato-webgl-'+id+(v==='rally'?'':'-'+v),BKEY=()=>RID(TID,veh)+'-best',bestOf=(id,v=veh)=>{try{return parseFloat(localStorage.getItem(RID(id,v)+'-best'))||null}catch(e){return null}};
+const RID=(id,v)=>'sterrato-webgl-'+id+(id==='islanda'?'2':'')/* the lap is longer than it was: other records */+(v==='rally'?'':'-'+v),BKEY=()=>RID(TID,veh)+'-best',bestOf=(id,v=veh)=>{try{return parseFloat(localStorage.getItem(RID(id,v)+'-best'))||null}catch(e){return null}};
 best=bestOf(TID);
 // The records of a track with a vehicle, the best first: t seconds, n name, d date (0 when it was not kept), v vehicle. The one set before names existed has only its time
 const TOP=5,RKEY=(id,v)=>RID(id,v)+'-top',RECS={};
@@ -1223,6 +1247,7 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   c.sqv+=(-c.sq*190-c.sqv*13)*dt;if(!c.air&&c.v>3)c.sqv+=(Math.random()-.5)*(off?3.4:P.surf*1.5+.25+bumpy(c.s)*1.7)*Math.min(1,sp*2);c.sq=clamp(c.sq+c.sqv*dt,-.09,.07);
   c.spin-=c.v*dt/V.wr;c.shake=Math.max(0,c.shake-dt*.9);if(run&&!c.air&&!off&&TK.bumps)c.shake=Math.max(c.shake,bumpy(c.s)*sp*.13);
   // what the wheels throw up
+  if(SEL){const q=Math.abs(c.s-SEL.c)-SEL.w,k=sst(9,-3,q);c.fall=sst(150,0,q);if(k>0&&Math.random()<k*dt*70)fling(2+Math.random()*7,-6+Math.random()*7-c.d,road(c.s).y+3+Math.random()*3,1+Math.random()*2.5,-1-Math.random()*2,.15,{r:.018+Math.random()*.03,l:.7,a:.75,h:.5,g:1,c:[.50,.56,.60]})}
   if(!c.air&&c.v>2){if(inWet)spray(sp,dt);else if(inMud)clods(sp,dt);else if(P.surf>.3||off)dust(sp,dt,off)}
   const bridge=!c.air&&TR.wood&&P.kind===1;for(const e of[1.3,-1.3]){const k=Math.floor((c.s+e)/PLANK);if(bridge&&k!==c['p'+e]&&c.v>1)knock(sp,e>0);c['p'+e]=k}
   let j=0;for(const p of parts){p.t+=dt;if(p.t>=p.l)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.g)p.vy-=9*dt;else{const k=Math.exp(-dt*2.4);p.vx=p.vx*k+dt*.9;p.vy*=k;p.vz=p.vz*k+dt*.5}p.r+=p.gr*dt*(1-p.t/p.l*.5);parts[j++]=p}parts.length=j;if(j>MAXP)parts.splice(0,j-MAXP);
@@ -1348,6 +1373,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   for(const l of terr.lods){const n=l.list.length/2;if(!n)continue;gl.bindVertexArray(l.vao);gl.drawElementsInstanced(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,0,n);stats.tri+=l.n/3*n;stats.calls++}
   gl.disable(gl.CULL_FACE);gl.bindVertexArray(quadV);if(TID!=='canyon'){use(pWat);draw(4,gl.TRIANGLE_STRIP)}
   u=use(pSky);gl.uniformMatrix4fv(u.uIV,false,IV);draw(4,gl.TRIANGLE_STRIP);
+  if(veil&&dist(veil,e)<1100&&box(veil.min,veil.max)){u=use(pFal);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);obj(veil,ID,0);gl.depthMask(true);gl.disable(gl.BLEND)}
   if(n){u=use(pPar);gl.uniform3f(u.uR,K.V[0],K.V[4],K.V[8]);gl.uniform3f(u.uU,K.V[1],K.V[5],K.V[9]);gl.bindVertexArray(partV);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.depthMask(true);gl.disable(gl.BLEND);stats.calls++}
   gl.bindVertexArray(null);gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH]);stats.cpu+=(performance.now()-t0-stats.cpu)*.05;hud()}
 const fmt=t=>t==null?'--':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),shown={};
@@ -1384,7 +1410,7 @@ function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||w
   // lope: two slow waves that make the engine beat unevenly, for the jeep and the pickup
   A.am=G(1,A.out);A.am.connect(A.send);A.g=G(0,A.am);A.lo=[1,1.37].map(()=>{const g=G(0,A.am.gain),o=ac.createOscillator();o.connect(g);o.start();return{o,g}});A.f=F('lowpass',900,.6,A.g);A.body=F('peaking',190,.9,A.f);A.body.gain.value=2;A.sg=G(0,A.f);A.so=ac.createOscillator();A.so.type='triangle';A.so.connect(A.sg);A.so.start();A.eng=LOOPS.map(y=>{const g=G(0,A.body);return{g,s:loop(B(y),g)}});A.pop=POPS.map(y=>B(y));A.wood=KNOCKS.map(y=>B(y));
   {const y=new Float32Array(SR*2);for(let i=0;i<y.length;i++)y[i]=Math.random()*2-1;A.nb=B(y)}const N=(t,f,q)=>{const g=G(0,A.out);g.connect(A.send);const b=F(t,f,q,g);loop(A.nb,b);return{f:b,g}};
-  A.gr=N('bandpass',900,.6);A.ro=N('bandpass',420,.5);A.wi=N('lowpass',420,.7);A.tu=N('bandpass',4000,7);A.sq=N('bandpass',900,16);A.sq2=N('bandpass',1370,20);
+  A.gr=N('bandpass',900,.6);A.ro=N('bandpass',420,.5);A.wi=N('lowpass',420,.7);A.fa=N('lowpass',1500,.4);A.tu=N('bandpass',4000,7);A.sq=N('bandpass',900,16);A.sq2=N('bandpass',1370,20);
   // the whine of the straight-cut gears, faint
   A.wh=G(0,A.out);A.wh.connect(A.send);A.wo=ac.createOscillator();A.wo.type='triangle';A.wo.connect(A.wh);A.wo.start()}catch(e){console.error(e);ac=null}}
 // Five gears: the share of top speed at which each reaches 7000 turns a minute. The fifth is long, so the engine is calmer when flat out. E: turns, gear, time left with the power cut, how far the
@@ -1410,7 +1436,7 @@ function engine(sp,loose,run,k=0){const S=V.eng,on=drive(STEP,sp/D.top,loose,run
   const grip=c.air?0:sst(.5,1.05,Math.abs(k)*PUSH*sp+Math.abs(c.vd)*.03)*Math.min(1,sp*3);
   q(A.gr.g.gain,c.air?0:loose*sp*(.46+grip*.12));q(A.gr.f.frequency,560+sp*1030);q(A.ro.g.gain,c.air?0:(1-loose*.6)*sp*.2);q(A.ro.f.frequency,260+sp*380);q(A.wi.g.gain,sp*sp*.14*(1-c.in));
   const sq=grip*Math.max(0,1-loose*3);q(A.sq.g.gain,sq*.68);q(A.sq2.g.gain,sq*.39);q(A.sq.f.frequency,820+sq*160+Math.random()*50);q(A.sq2.f.frequency,1280+sq*220+Math.random()*70);
-  q(A.send.gain,c.in*.55,.15)}
+  if(SEL){q(A.fa.g.gain,(c.fall||0)**2*.34,.1);q(A.fa.f.frequency,700+1900*(c.fall||0)**3)}q(A.send.gain,Math.max(c.in*.55,hollow(c.s)*.3),.15)}
 function shot(buf,to,v,when,rate=1){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(to);s.start(when);return[s,g]}
 function bang(v,late){if(!ac||muted||paused||Math.random()>.25+V.eng.turbo)return;const[,g]=shot(A.pop[Math.random()*4|0],A.out,v*.55,ac.currentTime+late,.8+Math.random()*.5);g.connect(A.send)}
 // the turbo letting its pressure out: a sigh that flutters

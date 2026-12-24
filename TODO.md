@@ -20,7 +20,7 @@ Il gioco 3D è pensato per i tablet:
 
 Percorsi nuovi, che nella versione canvas non ci sono:
 
-- [x] Islanda (v.18)
+- [x] Islanda (v.19)
 - [ ] Provare l'Islanda sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.

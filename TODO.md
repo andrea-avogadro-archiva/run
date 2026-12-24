@@ -95,9 +95,10 @@ Solo quando la versione 3D ha tutto quello che serve.
 ## 13. Sensazione di velocità
 
 - [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
-- [ ] Decidere se cambiare qualcosa, e quale delle due strade qui sotto
+- [x] Aumentare solo l'effetto velocità, senza cambiare la guida (v.13)
+- [ ] Provarlo sull'iPad: sensazione di velocità e fotogrammi al secondo
 
-Misurato sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
+Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
 
 | | Canvas | 3D |
 |---|---|---|
@@ -107,10 +108,15 @@ Misurato sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e du
 | Da fermo a 160 km/h, su strada piana e asciutta | 6,5 s | 6,5 s |
 | Bordo strada 5 m davanti all'auto, a 160 km/h: larghezze di schermo al secondo | 1,5 | 0,8 |
 
-La velocità è la stessa, ma vicino all'auto il terreno scorre sullo schermo a circa metà velocità: la telecamera canvas è più vicina (3 m dietro invece di 7) e ha un angolo più largo. Oltre i 20 m non c'è differenza. Nel gioco 3D inoltre i giri sono molto più lunghi (Bosco 4 km contro 1,2), gli alberi sono circa il doppio e mancano la sfocatura del terreno e le strisce a bordo strada. Due strade possibili:
+La velocità è la stessa, ma vicino all'auto il terreno scorre sullo schermo a circa metà velocità: la telecamera canvas è più vicina (3 m dietro invece di 7) e ha un angolo più largo. Oltre i 20 m non c'è differenza. Nel gioco 3D inoltre i giri sono molto più lunghi (Bosco 4 km contro 1,2), gli alberi sono circa il doppio e mancavano la sfocatura del terreno e le strisce a bordo strada.
 
-- **Solo effetto velocità**: visuale che si allarga di più, telecamera più bassa, più dettagli vicino alla strada. La difficoltà non cambia.
-- **Auto più veloce**, per esempio 200 km/h: giri più corti, ma curve più difficili e sterzo, salti e fango da ritarare.
+Cosa fa adesso la v.13, tanto di più quanto più si va forte; da fermi è tutto come prima:
+
+- la telecamera si avvicina e si abbassa (da 7,1 a 5,3 m dietro, da 2,65 a 2,15 m di altezza) e la visuale si allarga da 67 a 81 gradi in verticale: accanto all'auto il terreno scorre il 36% più veloce;
+- i sassi vicini diventano strisce lungo la strada;
+- l'immagine vibra appena.
+
+Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h: giri più corti, ma curve più difficili e sterzo, salti e fango da ritarare.
 
 ## 14. Tempo di gioco
 

@@ -40,7 +40,8 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 - Conta solo il tempo in gara, conto alla rovescia compreso: menù, pausa e classifica no.
 - «Ogni ora» vuol dire in 60 minuti qualsiasi, non dalle 15 alle 16: chi gioca di fila dalle 15:00 alle 15:20 può ricominciare verso le 16:00. Il conto del giorno riparte a mezzanotte.
-- Il menù dice quanto tempo resta; in gara compare un avviso a 5 minuti e uno a 1 minuto dalla fine. Quando il tempo finisce la gara va in pausa e si può riprendere all'ora indicata, se nel frattempo il gioco è rimasto aperto.
+- Il menù dice quanto tempo resta. In gara non compare nessun avviso: se il tempo finisce si arriva comunque al traguardo, poi il gioco si ferma con il cartello **Ci vediamo fra un'ora** (finiti i minuti dell'ora) o **Ci vediamo domani** (finiti quelli del giorno). Quello che si guida in più conta come il resto.
+- Il cartello sparisce da solo appena si può giocare di nuovo: chi ha giocato 20 minuti di fila aspetta circa 40 minuti. L'ora precisa è nel menù.
 - Il tempo giocato è salvato sul tablet: ogni tablet ha il suo conto, unico per tutti i giocatori. Chi cancella i dati del sito o cambia l'ora del tablet lo aggira, e il gioco completo in `canvas/` non ha limiti.
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**

@@ -5,18 +5,19 @@ Il repository contiene due giochi separati, ognuno nella sua cartella e installa
 | Gioco | Cartella | Indirizzo su GitHub Pages |
 |---|---|---|
 | **Ale Rally**, il gioco completo | `canvas/` | `https://<tuo-utente>.github.io/<repository>/canvas/` |
-| **Ale Rally 3D**, quattro percorsi in vero 3D | `webgl/` | `https://<tuo-utente>.github.io/<repository>/webgl/` |
+| **Ale Rally 3D**, cinque percorsi in vero 3D | `webgl/` | `https://<tuo-utente>.github.io/<repository>/webgl/` |
 
 L'indirizzo principale, `https://<tuo-utente>.github.io/<repository>/`, apre una pagina da cui scegliere.
 
 ## Ale Rally 3D
 
-Quattro percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
+Cinque percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
 - **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
+- **Islanda**: il monte Kirkjufell con la sua cascata, le montagne colorate di Landmannalaugar, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg e la spiaggia nera con i faraglioni e un guado; un po' asfalto e un po' sterrato.
 
 I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
@@ -24,7 +25,7 @@ I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 - **Jeep**: più lenta (136 km/h), ma passa quasi senza rallentare sull'erba, nel fango e nell'acqua; motore profondo e borbottante.
 - **Pickup**: una via di mezzo (149 km/h).
 
-Il fango sporca il veicolo e il guado del Bosco lo ripulisce; a ogni partenza è di nuovo pulito.
+Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni partenza è di nuovo pulito.
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
@@ -54,7 +55,7 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`) si sceglie il percorso.
+Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`) si sceglie il percorso.
 
 ## Ale Rally (gioco completo)
 

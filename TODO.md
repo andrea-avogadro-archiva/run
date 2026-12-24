@@ -18,6 +18,11 @@ Il gioco 3D è pensato per i tablet:
 - [x] Montagna (v.3)
 - [x] Provarli sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
 
+Percorsi nuovi, che nella versione canvas non ci sono:
+
+- [x] Islanda (v.16)
+- [ ] Provare l'Islanda sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
+
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
 ## 2. Portare i veicoli dalla versione canvas
@@ -84,7 +89,7 @@ Da fare insieme agli ostacoli (punto 3).
 
 ## 11. Tipi di strada
 
-- [x] Fango e guado (Bosco; il fango anche nel Canyon)
+- [x] Fango e guado (Bosco; il fango anche nel Canyon, il guado anche in Islanda)
 - [x] Il fango sporca il veicolo, il guado lo pulisce (v.15)
 - [x] Rampe e curva sopraelevata (Canyon)
 - [x] Dossi per i piccoli salti (Montagna)

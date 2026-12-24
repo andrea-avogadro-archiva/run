@@ -1,8 +1,8 @@
 # Da fare
 
-Lavori per **Ale Rally 3D** (`webgl/`). Quando un punto è finito si segna con `[x]`.
+Lavori per **Ale Rally 3D**. Quando un punto è finito si segna con `[x]`.
 
-L'obiettivo è abbandonare poco per volta la versione canvas. Fino ad allora `canvas/` resta online così com'è, senza novità.
+La versione canvas non è più online: ce n'è una copia nel ramo `canvas`, da cui riprendere quello che manca ancora qui.
 
 Vale per tutti: il gioco deve restare ad almeno 50 fotogrammi al secondo sull'iPad A16: il dettaglio viene prima dei fotogrammi. Il limite è il numero di pixel da colorare, quindi ogni aggiunta va misurata.
 
@@ -26,7 +26,7 @@ Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e
 - [x] Pickup (v.15)
 - [ ] Monster truck
 
-Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `webgl/index.html`.
+Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html` del ramo `canvas`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `index.html`.
 
 - [ ] Provare jeep e pickup sull'iPad: guida, rumore del motore, fotogrammi al secondo
 
@@ -53,8 +53,8 @@ Per ogni percorso e ogni veicolo si salvano gli ultimi cinque record (`sterrato-
 ## 6. Preparare il gioco 3D
 
 - [x] Pubblicare la v.2
-- [x] Mettere nel progetto i programmi di prova (`prove/`); `webgl/index.html` si modifica direttamente
-- [x] Preparare il codice per avere più percorsi (`TRACKS` e `DRESS` in `webgl/index.html`)
+- [x] Mettere nel progetto i programmi di prova (`prove/`); `index.html` si modifica direttamente
+- [x] Preparare il codice per avere più percorsi (`TRACKS` e `DRESS` in `index.html`)
 - [x] Menù per scegliere il percorso
 - [x] Menù per scegliere il veicolo (v.15)
 
@@ -91,10 +91,9 @@ Da fare insieme agli ostacoli (punto 3).
 
 ## 12. Togliere la versione canvas
 
-- [ ] Portare alla versione 3D chi ha già installato la canvas sul tablet
-- [ ] Togliere `canvas/` e sistemare la pagina iniziale e il README
-
-Solo quando la versione 3D ha tutto quello che serve.
+- [x] Portare alla versione 3D chi ha già installato la canvas sul tablet (v.16, `404.html`)
+- [x] Togliere `canvas/` e sistemare la pagina iniziale e il README (v.16)
+- [ ] Provare sull'iPad che le icone già installate aprano la v.16, con i record di prima
 
 ## 13. Sensazione di velocità
 
@@ -124,15 +123,13 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 ## 14. Tempo di gioco
 
-- [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `webgl/tempo.json` (v.13)
+- [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
 
 ## Ordine consigliato
 
-1. Provare i nuovi percorsi sull'iPad (1).
-2. Record, nomi e più giocatori (4 e 7).
-3. Ostacoli e danni (3 e 10).
-4. Veicoli (2).
-5. Notte e neve (5).
-6. Togliere la versione canvas (12).
+1. Provare la v.16 sull'iPad (2, 12 e 13).
+2. Ostacoli e danni (3 e 10).
+3. Monster truck (2).
+4. Notte e neve (5).
 
-Comandi, musica e festa al traguardo (8 e 9) e la sensazione di velocità (13) sono separati: si possono fare in qualsiasi momento.
+Musica e festa al traguardo (9) è separato: si può fare in qualsiasi momento.

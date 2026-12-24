@@ -1197,9 +1197,9 @@ function fling(s,d,y,a,vy,f,o){const p=road(c.s+s,c.d+d);parts.push({x:p.x,y,z:p
 // the colour of what the wheels raise: in Iceland it changes with the ground
 const dirtC=()=>{if(!ICE)return LK.dust;const p=road(c.s,c.d),[a,b,d]=region(p.x,p.z);return a>.5?[.36,.42,.52]:b>.5?[.36,.28,.19]:d>.5?[.10,.10,.105]:LK.dust};
 function dust(sp,dt,off){const base=dirtC(),slide=sst(.10,.42,Math.abs(c.yaw)+Math.abs(c.st)*.22*sp)*sst(.12,.45,sp),out=-(Math.abs(c.yaw)>.04?Math.sign(c.yaw):Math.sign(c.st)),grass=off&&TID!=='canyon'&&base===LK.dust,col=grass?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s-1.5,c.d))+.12;
-  pAcc+=dt*(24+sp*60+slide*80);while(pAcc>1){pAcc--;const turn=rnd()<slide,sd=turn?(rnd()<.7?out:-out):rnd()<.5?-1:1,k=grass?.5:1,f=.62+rnd()*.3;
+  pAcc+=dt*(24+sp*60+slide*80);while(pAcc>1){pAcc--;const turn=rnd()<slide,sd=turn?(rnd()<.7?out:-out):rnd()<.5?-1:1,k=grass?.5:base[2]>.5?.35:1,/* thin over the snow, or it would hide the glacier */f=.62+rnd()*.3;
     fling(-1.5,sd*.85,y,turn?out*(1.5+rnd()*4.5):sd*(.4+rnd()*1.6),.5+rnd()*(turn?1.9:1),f,{r:.22+rnd()*(turn?.3:.2),gr:turn?2.2+rnd()*1.8:1.5+rnd()*1.4,l:.6+rnd()*(turn?.9:.7),a:(turn?.75:.5)*k*Math.min(1,sp*2.4),c:col.map(v=>v*(turn?1.22:1.12)*(.9+rnd()*.25))});
-    if(rnd()<.12+slide*.5)fling(-1.4,sd*.85,y,turn?out*(1+rnd()*6):(rnd()-.5)*5,1+rnd()*3.4*(.4+sp),.7+rnd()*.25,{r:.018+rnd()*.03,l:.5+rnd()*.3,a:1,h:.3,g:1,c:col.map(v=>v*.42)})}}
+    if(rnd()<.12+slide*.5)fling(-1.4,sd*.85,y,turn?out*(1+rnd()*6):(rnd()-.5)*5,1+rnd()*3.4*(.4+sp),.7+rnd()*.25,{r:.018+rnd()*.03,l:.5+rnd()*.3,a:1,h:.3,g:1,c:col.map(v=>v*(base[2]>.5?1.4:.42))})}}
 // back on the ground after a jump: a cloud bursts out from under the car to both sides, thicker the harder it lands (h: 0..1)
 function landing(h,off){if(h<.15)return;const base=dirtC(),col=off&&TID!=='canyon'&&base===LK.dust?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s,c.d))+.12,n=Math.round(22+h*48);
   for(let i=0;i<n;i++){const sd=i%2?1:-1,s=(rnd()<.6?-1.4:1.3)+(rnd()-.5)*.8;

@@ -53,7 +53,7 @@ const CASES = [
     await click(p, 'pz'); await p.clock.runFor(500); await click(p, 'go'); await p.clock.runFor(500); ok('also after a pause', await p.evaluate(() => GIOCO.state === 'run' && document.getElementById('ov').hidden), true);
     await finish(p); ok('stopped at the finish', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); ok('the race is over', await p.evaluate(() => GIOCO.state), 'menu');
     await p.keyboard.press('KeyP'); await p.clock.runFor(500); ok('the P key does not go round it', await text(p, 'tpH'), 'Ci vediamo fra un’ora');
-    await jump(p, 30); ok('still closed at 15:31', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 14); ok('open again at 15:45', await text(p, 'go'), 'Partenza'); await p.context().close();
+    await jump(p, 30); await p.reload(); await ready(p); await click(p, 'go'); await p.clock.runFor(500); ok('still closed at 15:31, also after opening the game again', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 28); ok('still closed just before the hour', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 4); ok('open again after a whole hour', await text(p, 'go'), 'Partenza'); ok('with all the minutes', await text(p, 'leftT'), /ancora 20 minuti/); await p.context().close();
   },
   async (T, p) => {
     p = await T.open(at); await click(p, 'go'); await p.clock.runFor(5000); await finish(p); ok('with time left one lap follows the other', await p.evaluate(() => GIOCO.state === 'run' && document.getElementById('lap').textContent), '2'); await p.context().close();
@@ -63,7 +63,7 @@ const CASES = [
   },
   async (T, p) => {
     p = await T.open(at, [[21, 20]]); await click(p, 'go'); await p.clock.runFor(500); ok('closed also after opening the game again', await text(p, 'tpH'), 'Ci vediamo fra un’ora');
-    await click(p, 'tpX'); await p.clock.runFor(500); ok('the first screen says when', await text(p, 'leftT'), 'Tempo di pausa: si gioca di nuovo alle 15:40.');
+    await click(p, 'tpX'); await p.clock.runFor(500); ok('the first screen says when', await text(p, 'leftT'), 'Tempo di pausa: si gioca di nuovo alle 15:59.');
     T.limits = L(30, 60); await click(p, 'go'); await p.clock.runFor(62000); await new Promise((r) => setTimeout(r, 300)); await p.clock.runFor(600); ok('more time in the file opens a game already closed', await text(p, 'go'), 'Partenza'); ok('and is shown', await text(p, 'leftT'), /ancora 10 minuti/);
     T.limits = null; await p.reload(); await ready(p); ok('without a connection the last limits hold', await text(p, 'leftT'), /ancora (9|10) minuti/); await p.context().close();
   },
@@ -86,7 +86,7 @@ const CASES = [
     // more players: the ranking waits behind the screen too
     T.limits = L(20, 60); p = await T.open(at, [[19, 19]]); await p.evaluate(() => { document.querySelector('[data-pm=multi]').click(); [...document.querySelectorAll('#names .name')].slice(0, 2).forEach((e, i) => { e.value = 'AB'[i]; e.dispatchEvent(new Event('input')); }); }); await click(p, 'go'); await p.clock.runFor(4500);
     await p.evaluate(() => GIOCO.put(GIOCO.TR.N - 3, 30)); await p.clock.runFor(4000); ok('first turn over', await text(p, 'next'), 'Tocca a B');
-    await p.evaluate((k) => { const u = JSON.parse(localStorage.getItem(k)), m = Math.floor(Date.now() / 6e4); u[m] = 60; localStorage.setItem(k, JSON.stringify(u)); }, KEY); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await click(p, 'next'); await p.clock.runFor(500); ok('time up between two turns', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 45); ok('then the ranking comes back', await text(p, 'next'), 'Tocca a B'); await p.context().close();
+    await p.evaluate((k) => { const u = JSON.parse(localStorage.getItem(k)), m = Math.floor(Date.now() / 6e4); u[m] = 60; localStorage.setItem(k, JSON.stringify(u)); }, KEY); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await click(p, 'next'); await p.clock.runFor(500); ok('time up between two turns', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 62); ok('then the ranking comes back', await text(p, 'next'), 'Tocca a B'); await p.context().close();
   },
   async (T, p) => {
     // the saved copy of the game (service worker) must not keep the old limits

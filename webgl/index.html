@@ -1239,23 +1239,28 @@ $('next').addEventListener('click',()=>{if(race.cur>=race.pl.length)race={pl:rac
 let showF=true;$('fps').addEventListener('click',()=>{showF=!showF;$('fps').textContent='fps'});
 
 // ---------- playing time ----------
-// How long the game can be played: at most TIME.hour minutes in any 60 and TIME.day minutes a day (from midnight). The numbers are in tempo.json, next to this page:
+// How long the game can be played: at most TIME.hour minutes in any 60, then an hour of rest, and TIME.day minutes a day (from midnight). The numbers are in tempo.json, next to this page:
 // change them there and publish, nothing else is needed. The last ones read are kept on the tablet for when there is no connection; these are used until then.
 // Only driving counts, countdown included: not the menus, the pause or the ranking. The seconds driven are kept for each minute of the clock, {minute: seconds}
-const TIME={on:true,hour:20,day:60},MINP=55,CKEY='sterrato-webgl-tempo',UKEY='sterrato-webgl-giocato',nowM=()=>Math.floor(Date.now()/6e4),midnight=(m,d=0)=>{const t=new Date(m*6e4);t.setHours(0,0,0,0);t.setDate(t.getDate()+d);return t/6e4};
+const TIME={on:true,hour:20,day:60},MINP=55,CKEY='sterrato-webgl-tempo',UKEY='sterrato-webgl-giocato',HKEY='sterrato-webgl-pausa',nowM=()=>Math.floor(Date.now()/6e4),midnight=(m,d=0)=>{const t=new Date(m*6e4);t.setHours(0,0,0,0);t.setDate(t.getDate()+d);return t/6e4};
 function setTime(j){const n=(v,d)=>typeof v==='number'&&v>=0?v:d;if(!j||typeof j!=='object')return false;TIME.on=j.attivo!==false;TIME.hour=n(j.minutiOgniOra,20);TIME.day=n(j.minutiAlGiorno,60);return true}
 try{setTime(JSON.parse(localStorage.getItem(CKEY)))}catch(e){}
-async function readTime(){try{const r=await fetch('tempo.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(setTime(j))localStorage.setItem(CKEY,JSON.stringify(j))}catch(e){}}
+async function readTime(){try{const r=await fetch('tempo.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(setTime(j)){rest();localStorage.setItem(CKEY,JSON.stringify(j))}}catch(e){}}
 // read again now and then, so a change also reaches a game that stays open
 readTime();setInterval(()=>{if(!document.hidden)readTime()},6e4);
 let used={},fresh={},unsaved=0;
 // adds the new seconds to those saved, which another open page may have changed, and forgets what no longer counts
 function saveUse(){const t=nowM(),old=Math.min(t-60,midnight(t)),all={};let s=null;try{s=JSON.parse(localStorage.getItem(UKEY)||'{}')}catch(e){}
-  if(s)for(const m in fresh)s[m]=(+s[m]||0)+fresh[m];else s=used;for(const m in s)if(+m>=old&&+m<=t&&+s[m]>0)all[m]=+s[m];used=all;fresh={};unsaved=0;try{localStorage.setItem(UKEY,JSON.stringify(all))}catch(e){}}
-saveUse();
+  if(s)for(const m in fresh)s[m]=(+s[m]||0)+fresh[m];else s=used;for(const m in s)if(+m>=old&&+m<=t&&+s[m]>0)all[m]=+s[m];used=all;fresh={};unsaved=0;try{localStorage.setItem(UKEY,JSON.stringify(all))}catch(e){}rest()}
 const spent=(a,b)=>{let n=0;for(const m in used)if(+m>=a&&+m<=b)n+=used[m];return n},dayLeft=t=>TIME.on?Math.max(0,TIME.day*60-spent(midnight(t),t)):Infinity;
+// The rest: once the minutes of the hour are used up, a whole hour from the last one driven. till: the minute it ends, h: the limit it was given for, as a higher one in tempo.json ends it at once
+let pauseR={till:0,h:0};try{const r=JSON.parse(localStorage.getItem(HKEY));if(r&&r.till>0&&r.h>=0)pauseR={till:+r.till,h:+r.h}}catch(e){}
+function rest(){const t=nowM();if(!TIME.on||TIME.hour>=60||TIME.hour*60-spent(t-60,t)>=MINP)return;const last=Math.max(...Object.keys(used).map(Number).filter(m=>m<=t));if(!(last>0)||pauseR.till===last+61&&pauseR.h===TIME.hour)return;
+  pauseR={till:last+61,h:TIME.hour};try{localStorage.setItem(HKEY,JSON.stringify(pauseR))}catch(e){}}
+const resting=t=>t<pauseR.till&&TIME.hour<=pauseR.h&&pauseR.till-nowM()<=61;// (a rest farther away than that comes from a clock that was wrong)
+saveUse();
 // Seconds that can still be driven without stopping, starting at minute t: while driving, what was driven an hour before stops counting
-function timeLeft(t=nowM()){if(!TIME.on)return Infinity;let p=0;if(TIME.hour>=60)p=Infinity;else for(let k=0;k<=60;k++){const room=TIME.hour*60-spent(t+k-60,t)-p;if(room<MINP){p+=Math.max(0,room);break}p+=Math.min(60,room)}return Math.min(p,dayLeft(t))}
+function timeLeft(t=nowM()){if(!TIME.on)return Infinity;if(resting(t))return 0;let p=0;if(TIME.hour>=60)p=Infinity;else for(let k=0;k<=60;k++){const room=TIME.hour*60-spent(t+k-60,t)-p;if(room<MINP){p+=Math.max(0,room);break}p+=Math.min(60,room)}return Math.min(p,dayLeft(t))}
 const mayPlay=()=>AUTO||timeLeft()>=MINP;// with less than a minute left it isn't worth starting (a little under 60 seconds, as the time up is noticed a moment late)
 // the first minute when it can be played again, null if never (a limit set to 0)
 function nextPlay(){const t=nowM(),a=dayLeft(t)<MINP?midnight(t,1):t;for(let i=0;i<=61;i++)if(timeLeft(a+i)>=MINP)return a+i;return null}

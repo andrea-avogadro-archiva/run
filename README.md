@@ -39,9 +39,9 @@ Si può giocare al massimo **20 minuti ogni ora** e **60 minuti al giorno**. I d
 Per cambiarli basta modificare quel file su `main`: non serve aumentare la versione. Una volta pubblicato, il gioco lo rilegge da solo, all'apertura e poi ogni minuto. Con `"attivo": false` non c'è nessun limite; con 60 o più in `minutiOgniOra` resta solo quello del giorno. Senza connessione valgono gli ultimi numeri letti.
 
 - Conta solo il tempo in gara, conto alla rovescia compreso: menù, pausa e classifica no.
-- «Ogni ora» vuol dire in 60 minuti qualsiasi, non dalle 15 alle 16: chi gioca di fila dalle 15:00 alle 15:20 può ricominciare verso le 16:00. Il conto del giorno riparte a mezzanotte.
+- «Ogni ora» vuol dire in 60 minuti qualsiasi, non dalle 15 alle 16: chi gioca un po' alla volta ha sempre i minuti non usati nell'ultima ora. Quando sono finiti serve una pausa di un'ora intera, contata dall'ultimo minuto guidato: chi gioca di fila dalle 15:00 alle 15:20 ricomincia alle 16:20, con tutti i 20 minuti. Il conto del giorno riparte a mezzanotte.
 - Il menù dice quanto tempo resta. In gara non compare nessun avviso: se il tempo finisce si arriva comunque al traguardo, poi il gioco si ferma con il cartello **Ci vediamo fra un'ora** (finiti i minuti dell'ora) o **Ci vediamo domani** (finiti quelli del giorno). Quello che si guida in più conta come il resto.
-- Il cartello sparisce da solo appena si può giocare di nuovo: chi ha giocato 20 minuti di fila aspetta circa 40 minuti. L'ora precisa è nel menù.
+- Il cartello sparisce da solo appena si può giocare di nuovo; l'ora precisa è nel menù. Se intanto si alza `minutiOgniOra` in `tempo.json`, la pausa finisce subito.
 - Il tempo giocato è salvato sul tablet: ogni tablet ha il suo conto, unico per tutti i giocatori. Chi cancella i dati del sito o cambia l'ora del tablet lo aggira, e il gioco completo in `canvas/` non ha limiti.
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**

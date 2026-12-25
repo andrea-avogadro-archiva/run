@@ -131,7 +131,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.21</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.22</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="raceP" hidden>
   <h1 id="rcH"></h1><h2 id="rcM"></h2><ol class="board" id="board"></ol>
@@ -1159,6 +1159,8 @@ function build(){
     const herd=R2()<.45?6:R2()<.6?3:2;for(let i=0,k=0;i<24&&k<n;i++){const x=P.x+(R2()-.5)*22,z=P.z+(R2()-.5)*22,y=ground(x,z);if(y<1.2||slope(x,z,2)>.36||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2.5)||Q.some(q=>Math.hypot(q[0]-x,q[2]-z)<3)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<2)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.8+q[4])||TREES.list.some(p=>Math.abs(p.q[0]-x)<7&&Math.hypot(p.q[0]-x,p.q[2]-z)<1.7+Math.max(.6,KINDS[p.kind][1]*p.q[4])))continue;
       const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+3.6)continue;const calf=k>1&&R2()<.2;Q.push([x,y-.04,z,R2()*6.28,(calf?.62:.96)+R2()*.09,R2()*6.28,R2()<.8?herd:R2()*2<1?2:3,0]);k++}}
   cows=inst(cowMesh(),Q,1);cows.all=Q;OBM=obsMeshes();
+  // on the Faroe Islands the rocks don't stop the car, so they have to be out of its reach, also where the edge widens just before or after: those too close are moved outwards
+  if(FAR)for(const q of K){const at=nearRoad(q[0],q[2])[1];let m=1e9,s=at;for(let j=-4;j<=4;j++){const i=TR.W(at+j),d=Math.hypot(TR.X[i]-q[0],TR.Z[i]-q[2]);if(d<m){m=d;s=i}}const P=road(s),g=(q[0]-P.x)*-P.tz+(q[2]-P.z)*P.tx>0?1:0;let L=0;for(let j=-7;j<=7;j++)L=Math.max(L,LIM[g][TR.W(s+j)]);const need=L+HALF+.66*q[4]+.3;if(m<need){const k=need/m;q[0]=P.x+(q[0]-P.x)*k;q[2]=P.z+(q[2]-P.z)*k;q[1]=ground(q[0],q[2])}}
   rocks=inst(rockMesh(),K);
   const tm=tuftMesh(),TL=[];let off=0;const T=[];for(let s0=0;s0<N;s0+=60){const a=T.length;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<({canyon:170,bosco:900,montagna:1050}[TID]||1300);k++){const s=s0+R()*60,sd=R()<.5?-1:1,d=5.1+R()**2.1*24;if(s>=N||TR.kind[s|0]||tunIn(s)||hollow(s)>.1)continue;const P=road(s,sd*d),y=ground(P.x,P.z);if(y<(FAR?2.6:.35)||slope(P.x,P.z,1.5)>.62||TR.slotAt(s)||ICE&&Math.max(...region(P.x,P.z))>.3)continue;if(d>8&&nearRoad(P.x,P.z)[0]<5.2)continue;T.push([P.x,y+(d<6.4?.12:0),P.z,R()*6.28,.55+R()*.95*(d>7?1.15:.75),0,0,0]);for(const[i,v]of[P.x,y,P.z].entries()){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)}}for(let i=a;i<T.length;i++)T[i][7]=(i-a)/(T.length-a);if(T.length>a)TL.push({a,n:T.length-a,min:mn,max:mx})}
   const ib=buf(new Float32Array(T.flat()));tufts=TL.map(t=>({...t,m:tm,vao:new Mesh().vao(tm.vb,ib,t.a*32)}));

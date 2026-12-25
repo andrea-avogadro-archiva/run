@@ -135,7 +135,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 ## Ordine consigliato
 
-1. Provare la v.21 sull'iPad (2, 12 e 13).
+1. Provare la v.22 sull'iPad (2, 12 e 13).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

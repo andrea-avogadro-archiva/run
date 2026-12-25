@@ -2,7 +2,7 @@
 // Bump the number in CACHE when you change any file, and the "v." in index.html with it.
 // PREFIX tells these copies from those of other pages of the same site.
 const PREFIX = 'ale-rally-webgl-';
-const CACHE = PREFIX + 'v21';
+const CACHE = PREFIX + 'v22';
 const ASSETS = [
   './',
   './manifest.webmanifest',

@@ -22,6 +22,14 @@ Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni par
 
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
+A ogni giro ci sono da uno a quattro **ostacoli a sorpresa**, sempre in posti diversi, dove si vedono in tempo e c'è spazio per girarci attorno; in una gara con più giocatori sono gli stessi per tutti.
+
+- **Isole Faroe** e **Islanda**: balle di fieno, che vanno in pezzi, e pecore, da una a tre insieme. Una pecora presa in pieno rotola via o rimbalza, poi si rialza e se ne va a bordo strada.
+- **Bosco** e **Canyon**: balle di fieno, pile di pneumatici che si sparpagliano, bidoni che rotolano via e massi.
+- **Montagna**: massi e pietre cadute.
+
+Chi prende un ostacolo che si rompe perde velocità (la jeep meno dell'auto da rally); un masso ferma l'auto.
+
 In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa con lo stesso percorso e lo stesso veicolo. Ognuno scrive il proprio nome, che durante il suo turno compare sul vetro posteriore; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
 
 Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni veicolo e percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
@@ -48,7 +56,7 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 40 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`) si sceglie il percorso.
+Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello schermo (133%) e il gioco la abbassa da solo, se serve, per restare ad almeno 50 fotogrammi al secondo, poi ricorda la scelta. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`) si sceglie il percorso.
 
 ## Contenuto del repository
 
@@ -61,7 +69,7 @@ Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello sc
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -115,6 +123,7 @@ node prove/urti.js         # centinaia di uscite di strada su ogni percorso
 node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 node prove/tempo.js        # limiti sul tempo di gioco
 node prove/veicoli.js      # guida, fango, nome sul vetro e record di ogni veicolo
+node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 ```
 
 ## Comandi

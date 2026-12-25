@@ -107,7 +107,8 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 
 - [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
 - [x] Aumentare solo l'effetto velocità, senza cambiare la guida (v.13)
-- [ ] Provarlo sull'iPad: sensazione di velocità e fotogrammi al secondo
+- [x] Provare sull'iPad la sensazione di velocità: va bene
+- [ ] Provare sull'iPad i fotogrammi al secondo
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
 

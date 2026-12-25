@@ -19,7 +19,7 @@ const at = '2026-03-10T15:00:00+01:00';
 
 // One tablet with its own server, so the cases can run side by side. limits: what the server gives as tempo.json; null = it can't be reached
 async function run(browser, test) {
-  let limits = fs.readFileSync(path.join(root, 'tempo.json'), 'utf8');
+  let limits = L(20, 60);// not those of tempo.json, which can be changed at any time
   const server = http.createServer((q, r) => { let f = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (f.endsWith('/')) f += 'index.html';
     if (f === '/tempo.json') { if (limits === null) return q.socket.destroy(); r.setHeader('content-type', type['.json']); return r.end(limits); }
     const p = path.join(root, f); if (!p.startsWith(root) || !fs.existsSync(p)) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', type[path.extname(p)] || 'text/plain'); r.end(fs.readFileSync(p)); });
@@ -41,6 +41,7 @@ async function run(browser, test) {
 const CASES = [
   async (T, p) => {
     p = await T.open(at);
+    const real = JSON.parse(fs.readFileSync(path.join(root, 'tempo.json'), 'utf8')); ok('the numbers in tempo.json make sense', typeof real.attivo === 'boolean' && real.minutiOgniOra >= 0 && real.minutiAlGiorno >= 0, true);
     ok('nothing driven yet', await text(p, 'leftT'), 'Puoi giocare ancora 20 minuti, poi una pausa. Oggi ne restano 60.');
     await click(p, 'go'); await p.clock.runFor(8000); ok('driving is counted, countdown included', (await total(p)) >= 5, true);
     await click(p, 'pz'); await p.clock.runFor(500); const n = await total(p); await p.clock.runFor(20000); ok('the pause is not', await total(p), n); ok('about 8 seconds', n >= 7 && n <= 9, true); await p.context().close();

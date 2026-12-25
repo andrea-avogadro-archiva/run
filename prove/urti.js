@@ -37,7 +37,7 @@ function check(runs) {
 }
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let bad = false;
-  await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna']).map(async (t) => {
+  await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna', 'islanda']).map(async (t) => {
     const p = await browser.newPage({ viewport: { width: 320, height: 200 } }); await p.goto(page + '?dpr=1&pista=' + t); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
     await p.evaluate(() => { GIOCO.unpause(); GIOCO.state = 'run'; });
     for (const v of process.env.V ? [process.env.V] : await p.evaluate(() => Object.keys(GIOCO.VEHS))) { await p.evaluate((v) => GIOCO.setVeh(v), v); const r = await p.evaluate(check, +process.env.N || 500); if (r.deepestCm > 2 || r.stuck.length) bad = true; console.log(t, v, JSON.stringify(r)); }

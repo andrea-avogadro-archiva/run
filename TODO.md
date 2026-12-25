@@ -18,6 +18,11 @@ Il gioco 3D è pensato per i tablet:
 - [x] Montagna (v.3)
 - [x] Provarli sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
 
+Percorsi nuovi, che nella versione canvas non ci sono:
+
+- [x] Islanda (v.20)
+- [ ] Provare l'Islanda sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
+
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
 ## 2. Portare i veicoli dalla versione canvas
@@ -32,8 +37,11 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 
 ## 3. Ostacoli
 
-- [ ] Verificare quali ostacoli si possono aggiungere senza appesantire il disegno
-- [ ] Mantenere l'effetto degli ostacoli che si rompono
+- [x] Verificare quali ostacoli si possono aggiungere senza appesantire il disegno (v.21)
+- [x] Mantenere l'effetto degli ostacoli che si rompono (v.21)
+- [ ] Provare gli ostacoli sull'iPad: con `?misura` l'ultima riga è quella con gli ostacoli
+
+Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni.
 
 Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i bidoni rotolano via, gli pneumatici si sparpagliano; il masso e i sassi caduti fermano la macchina.
 
@@ -65,7 +73,7 @@ Nella versione canvas la strada è un elenco di curve e salite, non una vera map
 - [x] Da 2 a 4 giocatori a turno, con nomi, classifica e rivincita (v.11)
 - [x] Nome di chi guida sul vetro posteriore (v.15)
 
-Quando ci saranno gli ostacoli (punto 3), in una gara devono essere negli stessi punti per tutti i giocatori.
+In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori.
 
 ## 8. Comandi
 
@@ -80,11 +88,11 @@ Quando ci saranno gli ostacoli (punto 3), in una gara devono essere negli stessi
 
 - [ ] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro
 
-Da fare insieme agli ostacoli (punto 3).
+Gli ostacoli (punto 3) ci sono: si può fare.
 
 ## 11. Tipi di strada
 
-- [x] Fango e guado (Bosco; il fango anche nel Canyon)
+- [x] Fango e guado (Bosco; il fango anche nel Canyon, il guado anche in Islanda)
 - [x] Il fango sporca il veicolo, il guado lo pulisce (v.15)
 - [x] Rampe e curva sopraelevata (Canyon)
 - [x] Dossi per i piccoli salti (Montagna)
@@ -127,8 +135,8 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 ## Ordine consigliato
 
-1. Provare la v.16 sull'iPad (2, 12 e 13).
-2. Ostacoli e danni (3 e 10).
+1. Provare la v.22 sull'iPad (2, 12 e 13).
+2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).
 

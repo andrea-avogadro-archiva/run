@@ -7,7 +7,7 @@ const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let ref = 0;
-  for (const t of only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna']) {
+  for (const t of only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna', 'islanda']) {
     const p = await browser.newPage({ viewport: { width: 590, height: 410 } }); await p.goto(page + '?dpr=1&pista=' + t); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
     const r = await p.evaluate(() => { const G = GIOCO, g = G.gl, x = new Uint8Array(4), o = []; G.unpause(); G.state = 'idle'; G.auto(true);
       for (let i = 0; i < 24; i++) { const s = 30 + i * G.TR.N / 24; G.state = 'run'; G.put(s, 28); G.step(10); G.state = 'idle'; let best = 1e9; for (let k = 0; k < 3; k++) { const t0 = performance.now(); G.draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, x); best = Math.min(best, performance.now() - t0); } o.push({ s: Math.round(s), ms: best, tri: G.stats.tri, calls: G.stats.calls }); }

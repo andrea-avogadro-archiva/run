@@ -36,9 +36,9 @@ Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nom
 
 ### Garage
 
-Il pulsante **🔧 Garage**, accanto a «Partenza», apre una pagina in cui si prepara il veicolo mentre gira sullo schermo. È facoltativo: chi preme subito «Partenza» guida il veicolo di serie.
+Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attrezzi alle pareti, in cui si prepara il veicolo mentre gli si gira intorno. Lì i veicoli hanno molti più particolari (interni, freni, fari, fessure delle portiere); in gara hanno l'aspetto di sempre. È facoltativo: chi preme subito «Partenza» guida il veicolo di serie.
 
-- **Aspetto**: 12 colori, il numero da 1 a 99 (anche sulla targa) e quattro cerchioni: cinque razze, otto razze, reticolo e turbina. Non cambia la guida.
+- **Aspetto**: 12 colori, il numero da 1 a 99, da scrivere (compare anche sulla targa) e quattro cerchioni: cinque razze, otto razze, reticolo e turbina. Non cambia la guida.
 - **Assetto**: cambia la guida, e ogni scelta dà qualcosa e toglie qualcos'altro.
 
 | | | |

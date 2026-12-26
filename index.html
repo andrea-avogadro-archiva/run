@@ -1614,9 +1614,9 @@ let dpr=1,qLow=0,W=0,H=0;const stats={tri:0,calls:0,cpu:0};
 const TARGET=50,SIZES=[1.33,1.16,1,.92,.84,.76,.68,.6,.5],QKEY='sterrato-webgl-'+TID+'-size'+TARGET;try{qLow=clamp(localStorage.getItem(QKEY)|0,0,SIZES.length-1)}catch(e){}
 // Given the time of every frame it goes down one size at a time, and keeps the size that works. If even the smallest does not help
 // (a tablet saving energy stops at 30 whatever is drawn) it goes back to where it was and stays there until the frames run free again.
-// It also goes up again while driving: after RISE ms at nearly 60 frames a second, a sign that there is room, it tries the next size up. If that can't keep TARGET it is back in little more than a second,
+// It also goes up again while driving: after RISE ms at 55 frames a second or more it tries the next size up. If that can't keep TARGET it is back in little more than a second,
 // and every failure doubles the wait before the next try, up to LONG. A size that works for a while and then gives in within HOLDS counts as a failure too, or a track with light and heavy stretches would go up and down at every lap
-const RISE=15000,LONG=300000,HOLDS=120000,ROOM=1000/57;
+const RISE=15000,LONG=300000,HOLDS=120000,ROOM=1000/55;// the iPad A16 seldom gets to a full 60, even with few pixels: 55 to 57 is what it does when it has room
 function tuner(n,lv,apply,save){let skip=1500,T=0,N=0,bad=0,base=0,from=lv,done=false,free=0,wait=RISE,age=HOLDS,trial=0;const go=k=>{lv=k;apply(k);skip=500;T=N=0},fail=()=>{wait=Math.min(wait*2,LONG);age=HOLDS;free=0};// free: time spent with room to spare, age: since the last time it went up
   return ft=>{if(ft>=100)return;if(skip>0){skip-=ft;return}T+=ft;N++;if(T<(trial?900:1500))return;const avg=T/N,t=T,ok=avg<1000/TARGET+.06;T=N=0;
     if(trial){if(!ok){trial=0;fail();go(lv+1)}else if(++trial>4){trial=0;age=0;save(lv)}return}

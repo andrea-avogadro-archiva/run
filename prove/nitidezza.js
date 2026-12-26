@@ -19,4 +19,8 @@ r = drive((s, t) => (t % 130 < 40 ? 27 : 13) * px(s), 30); ok('light and heavy s
 r = drive(() => 33.3, 10, 1); ok('saving energy, 30 frames whatever is drawn: the picture is not made softer', r.lv === 1 && r.saved === 1, show(r));
 r = drive((s, t) => t < 120 ? 33.3 : 14 * px(s), 10, 2); ok('then no longer saving energy: sharp again', r.lv === 0, show(r));
 r = drive((s) => 60 * px(s), 10); ok('a very slow tablet gets all the way to what it can do', 60 * px(SIZES[r.saved]) < 21 || r.saved === SIZES.length - 1, show(r));
+// Frames a second measured on the iPad A16 with ?misura (v.24) at 133%, 116%, 100%, 92% and 84%
+const IPAD = { faroe: [57.7, 56.7, 57.3, 59, 60], montagna: [47.8, 55, 56.6, 56.4, 56.6], canyon: [49.6, 54.6, 55.6, 56.6, 59.4], bosco: [49.3, 54.5, 55.5, 56.5, 57.9], islanda: [54.5, 57.2, 56.9, 57.1, 58.8] };
+for (const k in IPAD) { let n = 0, w = 0, q = 11; const R = () => (q = (q * 16807) % 2147483647) / 2147483647, f = IPAD[k], best = f[0] >= 50 ? 0 : 1; r = drive((s) => { if (n-- <= 0) { n = 80; w = (R() + R() + R() - 1.5) * 3; } return 1000 / (f[Math.min(SIZES.indexOf(s), 4)] + w); }, 20, 2);
+  ok('the iPad, ' + k + ': from 100% to ' + Math.round(SIZES[best] * 100) + '% in less than a minute', r.moves[0][0] < 60 && r.saved === best && r.up <= 8, `first up after ${r.moves[0][0]} s, ` + show(r)); }
 console.log(bad ? bad + ' wrong' : 'all right'); process.exit(bad ? 1 : 0);

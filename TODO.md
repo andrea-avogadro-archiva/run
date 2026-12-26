@@ -21,7 +21,8 @@ Il gioco 3D è pensato per i tablet:
 Percorsi nuovi, che nella versione canvas non ci sono:
 
 - [x] Islanda (v.20)
-- [ ] Provare l'Islanda sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
+- [x] Provare l'Islanda sull'iPad: fotogrammi al secondo (54 a nitidezza piena)
+- [ ] Provare l'Islanda sull'iPad: difficoltà, durata dei giri
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
@@ -39,7 +40,7 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 
 - [x] Verificare quali ostacoli si possono aggiungere senza appesantire il disegno (v.21)
 - [x] Mantenere l'effetto degli ostacoli che si rompono (v.21)
-- [ ] Provare gli ostacoli sull'iPad: con `?misura` l'ultima riga è quella con gli ostacoli
+- [x] Misurare gli ostacoli sull'iPad: da 46 a 53 fotogrammi al secondo a nitidezza piena (tabella al punto 13)
 
 Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni.
 
@@ -108,7 +109,18 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 - [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
 - [x] Aumentare solo l'effetto velocità, senza cambiare la guida (v.13)
 - [x] Provare sull'iPad la sensazione di velocità: va bene
-- [ ] Provare sull'iPad i fotogrammi al secondo
+- [x] La nitidezza risale da sola anche durante la guida, quando c'è margine (v.25)
+- [x] Misurare i fotogrammi al secondo sull'iPad A16 (v.24, rally, dentro il browser, con `?misura`):
+
+  | Percorso | 133% | 116% | 100% | 133% con ostacoli |
+  |---|---|---|---|---|
+  | Isole Faroe | 57,7 | 56,7 | 57,3 | 53,4 |
+  | Islanda | 54,5 | 57,2 | 56,9 | 47,9 |
+  | Canyon | 49,6 | 54,6 | 55,6 | 48,6 |
+  | Bosco | 49,3 | 54,5 | 55,5 | 46,5 |
+  | Montagna | 47,8 | 55,0 | 56,6 | 49,0 |
+
+- [ ] Provare sull'iPad che i cambi di nitidezza non diano fastidio
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
 
@@ -146,7 +158,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.24 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.25 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

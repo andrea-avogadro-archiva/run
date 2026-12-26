@@ -134,9 +134,18 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 - [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
 
+## 15. Garage
+
+- [x] Colore, numero e quattro cerchioni, che non cambiano la guida (v.23)
+- [x] Pneumatici, motore e sospensioni, che la cambiano (v.23)
+- [x] Con più giocatori ognuno prepara il suo veicolo, prima che parta il primo (v.23)
+- [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
+
+Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Le scelte valgono per la gara, rivincite comprese, e non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
+
 ## Ordine consigliato
 
-1. Provare la v.22 sull'iPad (2, 12 e 13).
+1. Provare la v.23 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

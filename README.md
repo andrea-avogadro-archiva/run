@@ -34,6 +34,27 @@ In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2
 
 Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni veicolo e percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
 
+### Garage
+
+Il pulsante **🔧 Garage**, accanto a «Partenza», apre una pagina in cui si prepara il veicolo mentre gira sullo schermo. È facoltativo: chi preme subito «Partenza» guida il veicolo di serie.
+
+- **Aspetto**: 12 colori, il numero da 1 a 99 (anche sulla targa) e quattro cerchioni: cinque razze, otto razze, reticolo e turbina. Non cambia la guida.
+- **Assetto**: cambia la guida, e ogni scelta dà qualcosa e toglie qualcos'altro.
+
+| | | |
+|---|---|---|
+| Pneumatici | Asfalto | In curva tengono di più sull'asfalto, di meno su sterrato e fango |
+| | Sterrato (di serie) | Vanno bene un po' dappertutto |
+| | Fango | Forti nel fango e fuori strada, tengono di meno sull'asfalto |
+| Motore | Scatto | Riparte più in fretta, velocità massima più bassa |
+| | Equilibrato (di serie) | Una via di mezzo |
+| | Velocità | Più veloce sui rettilinei, ci mette di più ad arrivarci |
+| Sospensioni | Morbide | Meglio su sterrato e dossi, in curva il veicolo si piega di più |
+| | Normali (di serie) | Una via di mezzo |
+| | Rigide | Meglio sull'asfalto, su sterrato e dossi si salta di più |
+
+Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita» e «Corri ancora»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. I record sono gli stessi, qualunque sia la preparazione.
+
 ### Tempo di gioco
 
 Si può giocare al massimo **20 minuti ogni ora** e **120 minuti al giorno**. I due numeri stanno in `tempo.json`:
@@ -69,7 +90,7 @@ Il dettaglio viene prima dei fotogrammi: si parte dalla nitidezza piena dello sc
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -124,6 +145,7 @@ node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 node prove/tempo.js        # limiti sul tempo di gioco
 node prove/veicoli.js      # guida, fango, nome sul vetro e record di ogni veicolo
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
+node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida
 ```
 
 ## Comandi

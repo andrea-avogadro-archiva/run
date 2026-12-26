@@ -78,6 +78,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 
 ## 8. Comandi
 
+- [x] Semaforo orizzontale alla partenza, insieme al conto alla rovescia: tre luci rosse una alla volta, poi verdi al via (v.26)
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 
 ## 9. Musica e festa al traguardo
@@ -109,7 +110,9 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 - [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
 - [x] Aumentare solo l'effetto velocità, senza cambiare la guida (v.13)
 - [x] Provare sull'iPad la sensazione di velocità: va bene
-- [x] La nitidezza risale da sola anche durante la guida, quando c'è margine (v.25)
+- [x] La nitidezza risale da sola anche durante la guida, quando c'è margine (v.25; tolto nella v.26)
+- [x] Nitidezza fissa al 116%: i cambi durante la guida si vedevano come una brevissima interruzione (v.26)
+- [x] In gara fotogrammi e nitidezza sono sempre visibili, anche se si tocca l'indicatore (v.26)
 - [x] Misurare i fotogrammi al secondo sull'iPad A16 (v.24, rally, dentro il browser, con `?misura`):
 
   | Percorso | 133% | 116% | 100% | 133% con ostacoli |
@@ -120,7 +123,7 @@ Gli ostacoli (punto 3) ci sono: si può fare.
   | Bosco | 49,3 | 54,5 | 55,5 | 46,5 |
   | Montagna | 47,8 | 55,0 | 56,6 | 49,0 |
 
-- [ ] Provare sull'iPad che i cambi di nitidezza non diano fastidio
+- [ ] Provare sull'iPad la nitidezza fissa: niente interruzioni, almeno 50 fotogrammi al secondo anche con il gioco installato
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
 
@@ -149,6 +152,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 ## 15. Garage
 
 - [x] Colore, numero e quattro cerchioni, che non cambiano la guida (v.24)
+- [x] Numero fino a 999 (v.26)
 - [x] Pneumatici, motore e sospensioni, che la cambiano (v.24)
 - [x] Con più giocatori ognuno prepara il suo veicolo, prima che parta il primo (v.24)
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
@@ -158,7 +162,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.25 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.26 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

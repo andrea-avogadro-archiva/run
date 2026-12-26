@@ -90,7 +90,7 @@ La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `semaforo.js` le luci alla partenza |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -145,6 +145,7 @@ node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 node prove/tempo.js        # limiti sul tempo di gioco
 node prove/veicoli.js      # guida, fango, nome sul vetro e record di ogni veicolo
 node prove/semaforo.js     # le luci alla partenza
+node prove/giri.js         # il tempo dell'ultimo giro sopra il record
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida
 ```

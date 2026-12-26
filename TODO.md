@@ -79,6 +79,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 ## 8. Comandi
 
 - [x] Semaforo orizzontale alla partenza, insieme al conto alla rovescia: tre luci rosse una alla volta, poi verdi al via (v.26)
+- [x] Dal secondo giro il tempo dell'ultimo giro, sopra il record (v.26)
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 
 ## 9. Musica e festa al traguardo

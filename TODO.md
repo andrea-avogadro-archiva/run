@@ -108,7 +108,8 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 - [x] Verificare se l'auto è più lenta rispetto alla versione canvas: no, ma sembra più lenta
 - [x] Aumentare solo l'effetto velocità, senza cambiare la guida (v.13)
 - [x] Provare sull'iPad la sensazione di velocità: va bene
-- [ ] Provare sull'iPad i fotogrammi al secondo
+- [x] La nitidezza risale da sola anche durante la guida, quando c'è margine (v.25)
+- [ ] Provare sull'iPad i fotogrammi al secondo, e che i cambi di nitidezza non diano fastidio
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
 
@@ -146,7 +147,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.24 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.25 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

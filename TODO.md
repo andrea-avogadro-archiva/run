@@ -79,6 +79,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 ## 8. Comandi
 
 - [x] Semaforo orizzontale alla partenza, insieme al conto alla rovescia: tre luci rosse una alla volta, poi verdi al via (v.26)
+- [x] Il semaforo è un oggetto vero, appeso sotto il tabellone «ALE RALLY»; si spegne quando l'auto si allontana (v.27)
 - [x] Dal secondo giro il tempo dell'ultimo giro, sopra il record (v.26)
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 
@@ -163,7 +164,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.26 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.27 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

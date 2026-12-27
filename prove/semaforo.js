@@ -1,19 +1,20 @@
-// Checks the starting lights: one more red at 3, 2 and 1, all green at VIA!, always together with the number, and gone after it.
+// Checks the starting lights that hang under the board of the start: one more red at 3, 2 and 1, all green at VIA!, always together with the number,
+// out once the car is away and in the next lap. The colours are read from the picture. The camera must pass well under them with every vehicle.
 // Usage: node prove/semaforo.js [folder for the pictures]
 const { chromium } = require('playwright'), path = require('path');
 (async () => {
   let bad = 0; const ok = (what, got, want) => { const good = JSON.stringify(got) === JSON.stringify(want); if (!good) bad++; console.log(good ? 'ok  ' : 'BAD ', what, good ? '' : `: ${JSON.stringify(got)} instead of ${JSON.stringify(want)}`); };
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1180, height: 690 } }); p.on('pageerror', (e) => ok('error in the page: ' + e.message, false, true));
-  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?dpr=.5&pista=faroe'); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
-  const look = () => p.evaluate(() => { const s = document.getElementById('sem'), c = [...s.children].map((e) => getComputedStyle(e).backgroundImage); return { n: document.getElementById('cd').textContent, seen: getComputedStyle(s).display !== 'none', red: c.filter((x) => x.includes('240, 34, 15')).length, green: c.filter((x) => x.includes('47, 212, 58')).length }; });
-  ok('no lights in the menu', (await look()).seen, false);
-  // every change of the number, seen at the moment it happens
-  await p.evaluate(() => { window.__seen = []; new MutationObserver(() => { const s = document.getElementById('sem'), n = document.getElementById('cd').textContent, k = n + ':' + s.dataset.n; if (__seen[__seen.length - 1] !== k) __seen.push(k); }).observe(document.getElementById('cd'), { childList: true }); document.getElementById('turn').textContent = 'Tocca a Anna'; });
-  await p.evaluate(() => document.querySelector('#go').click()); await p.evaluate(() => { document.getElementById('turn').hidden = false; });
-  const seen = {}; for (const [n, red, green] of [['3', 1, 0], ['2', 2, 0], ['1', 3, 0], ['VIA!', 0, 3]]) { await p.waitForFunction((n) => document.getElementById('cd').textContent === n, n, { timeout: 40000, polling: 20 }); ok('at ' + n, await look(), { n, seen: true, red, green }); if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'sem_' + n.replace('!', '') + '.png') }); }
-  ok('number and lights change together', await p.evaluate(() => __seen), ['3:3', '2:2', '1:1', 'VIA!:0']);
-  const R = await p.evaluate(() => ['sem', 'turn'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [r.top, r.bottom]; })); ok('the lights do not cover whose turn it is', R[1][0] >= R[0][1], true);
-  await p.waitForFunction(() => document.getElementById('cd').hidden, null, { timeout: 40000 }); ok('gone after the start', (await look()).seen, false);
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?dpr=1&pista=faroe'); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
+  // draws the picture and reads the colour in the middle of the three lamps; the number is read in the same moment
+  const look = () => p.evaluate(() => { const G = GIOCO, gl = G.gl, x = new Uint8Array(4); G.draw(); const M = G.view, C = G.LIGHTS.at.map((a) => { const q = [0, 1, 3].map((i) => M[i] * a[0] + M[4 + i] * a[1] + M[8 + i] * a[2] + M[12 + i]); gl.readPixels(Math.round((q[0] / q[2] * .5 + .5) * gl.drawingBufferWidth), Math.round((q[1] / q[2] * .5 + .5) * gl.drawingBufferHeight), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, x); return x[0] > 200 && x[1] < 170 ? 'red' : x[1] > 200 && x[0] < 170 ? 'green' : Math.max(x[0], x[1], x[2]) < 90 ? 'off' : [...x].join(); }); return [document.getElementById('cd').textContent, ...C]; });
+  const under = async () => { const R = await p.evaluate(() => { const M = GIOCO.view, a = GIOCO.LIGHTS.at[1], y = a[1] - .7, q = [1, 3].map((i) => M[i] * a[0] + M[4 + i] * y + M[8 + i] * a[2] + M[12 + i]); return [(.5 - q[0] / q[1] * .5) * innerHeight, document.getElementById('turn').getBoundingClientRect().top]; }); ok('whose turn it is stands under the lights', R[1] > R[0], true); };
+  await p.evaluate(() => { document.querySelector('#go').click(); document.getElementById('turn').textContent = 'Tocca a Anna'; document.getElementById('turn').hidden = false; });
+  for (const want of [['3', 'red', 'off', 'off'], ['2', 'red', 'red', 'off'], ['1', 'red', 'red', 'red'], ['VIA!', 'green', 'green', 'green']]) { await p.waitForFunction((n) => document.getElementById('cd').textContent === n, want[0], { timeout: 40000, polling: 20 }); ok('at ' + want[0], await look(), want); if (want[0] === '2') await under(); if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'sem_' + want[0].replace('!', '') + '.png') }); }
+  // away from the start, and through it again
+  const r = await p.evaluate(() => { const G = GIOCO, out = {}; G.state = 'run'; G.auto(true); G.placeObs([]); let i = 0; while (G.c.s < 140 && i++ < 3000) G.step(1); out.near = G.lit; while (G.c.s < 160 && i++ < 3000) G.step(1); out.away = G.lit;
+    out.under = {}; for (const v in G.VEHS) { G.setVeh(v); G.put(G.TR.N - 40, 30); G.placeObs([]); let least = 99, n = 0; while ((G.c.s > 100 || G.c.s < 60) && n++ < 900) { G.step(1); if (G.c.s < 30 || n < 3) G.draw(1 / 60); const e = G.eye; if (Math.hypot(e[0] - G.LIGHTS.at[1][0], e[2] - G.LIGHTS.at[1][2]) < 3) least = Math.min(least, G.LIGHTS.at[1][1] - .48 - e[1]); } out.under[v] = +least.toFixed(2); out.next = G.lit; } return out; });
+  ok('still green near the start', r.near, 4); ok('out once the car is away', r.away, 0); ok('out in the next lap', r.next, 0); console.log('      room between the camera and the lights, metres:', JSON.stringify(r.under)); ok('the camera passes well under them', Object.values(r.under).every((x) => x > .5 && x < 90), true);
   await b.close(); console.log(bad ? bad + ' wrong' : 'all right'); process.exit(bad ? 1 : 0);
 })();

@@ -144,7 +144,7 @@ node prove/urti.js         # centinaia di uscite di strada su ogni percorso
 node prove/fotogrammi.js   # peso di ogni percorso rispetto alle Faroe
 node prove/tempo.js        # limiti sul tempo di gioco
 node prove/veicoli.js      # guida, fango, nome sul vetro e record di ogni veicolo
-node prove/semaforo.js     # le luci alla partenza
+node prove/semaforo.js     # il semaforo appeso sotto il tabellone della partenza
 node prove/giri.js         # il tempo dell'ultimo giro sopra il record
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida

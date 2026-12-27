@@ -23,6 +23,7 @@ Percorsi nuovi, che nella versione canvas non ci sono:
 - [x] Islanda (v.20)
 - [x] Provare l'Islanda sull'iPad: fotogrammi al secondo (54 a nitidezza piena)
 - [ ] Provare l'Islanda sull'iPad: difficoltà, durata dei giri
+- [x] Cavalli islandesi in branchi nei recinti, insieme alle pecore (v.28)
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
@@ -164,7 +165,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.27 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.28 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

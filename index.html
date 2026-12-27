@@ -141,7 +141,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.27</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.28</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -488,14 +488,22 @@ ${TK.bumps?`float bu=smoothstep(${TR.pl[TK.bumps[0]]}.,${TR.pl[TK.bumps[0]]+50}.
 const SVS=(I)=>COMMON+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aC;layout(location=3)in vec4 aE;
 ${I?'layout(location=4)in vec4 aI;layout(location=5)in vec4 aJ;':'uniform mat4 uM;'}uniform float uSteer;out vec3 vP,vN;out vec4 vC,vE;
 const vec3 TN[7]=vec3[7](vec3(.80,.76,.68),vec3(.72,.66,.56),vec3(.10,.075,.06),vec3(.27,.17,.10),vec3(.36,.33,.31),vec3(.15,.14,.13),vec3(.33,.135,.055));
+${ICE?`// the coats of the horses and their manes: chestnut with a fair mane, bay, black, grey, dun, silver dapple, piebald chestnut and black
+const vec3 HB[8]=vec3[8](vec3(.26,.085,.028),vec3(.15,.050,.020),vec3(.020,.017,.016),vec3(.44,.42,.39),vec3(.42,.25,.095),vec3(.070,.043,.032),vec3(.24,.080,.028),vec3(.022,.018,.017)),
+  HM[8]=vec3[8](vec3(.66,.49,.27),vec3(.013,.011,.010),vec3(.010,.009,.009),vec3(.55,.53,.49),vec3(.62,.52,.35),vec3(.50,.46,.39),vec3(.60,.42,.24),vec3(.012,.010,.010));`:''}
 void main(){vec3 p=aP,n=aN;vC=vec4(aC.rgb*aC.rgb,aC.a);vE=aE;${I?`
   int part=int(aE.y*255.+.5);float ph=aJ.y;
   if(part==2){float g=smoothstep(-.2,.5,sin(uT*.35+ph*7.));p.y-=g*.33;p.y+=g*.02*sin(uT*7.+ph);p.z-=g*.06;}// a sheep's head, down to graze and up again
   if(part==10){float g=smoothstep(-.35,.35,sin(uT*.22+ph*7.)),k=clamp((-p.z-.7)/.45,0.,1.);p.y-=g*k*.98;p.y+=g*k*.02*sin(uT*5.+ph);p.x+=k*(1.-g)*.10*sin(uT*.5+ph*3.);}// a cow's neck and head: the farther from the shoulders, the lower they go
-  if(part==9)p.y+=sin(uT*.8+ph*6.28+p.x*.12)*.07;// a salmon pen, riding the swell
+${ICE?`  if(part>15&&part<20){float g=smoothstep(-.55,-.05,sin(uT*.19+ph*7.)),k=smoothstep(0.,.36,dot(p.yz-vec2(1.08,-.42),vec2(.70,-.71))),a=-.80*g,q=cos(a),r=sin(a);// a horse: the head turns at the nape, then the whole neck goes down from the shoulders
+    if(part==17||part==19){vec2 m=p.yz-vec2(1.63,-.95);k=1.;p.yz=vec2(1.63,-.95)+vec2(m.x*q+m.y*r,m.y*q-m.x*r);n.yz=vec2(n.y*q+n.z*r,n.z*q-n.y*r);}
+    a=k*g*(1.50+.03*sin(uT*4.+ph));q=cos(a);r=sin(a);vec2 m=p.yz-vec2(1.08,-.46);p.yz=vec2(1.08,-.46)+vec2(m.x*q+m.y*r,m.y*q-m.x*r);n.yz=vec2(n.y*q+n.z*r,n.z*q-n.y*r);p.x+=k*(1.-g)*.05*sin(uT*.6+ph*3.);}
+  if(part==23)vE.z=aJ.z>12.5?clamp(.5+.6*(sin(p.x*4.6+ph*5.)*sin(p.y*5.2+ph*3.)+.8*sin(p.z*4.4+ph*9.)*cos(p.x*3.1-p.y*2.6+ph)+.12),0.,1.):0.;// piebald: no two are alike
+  if(part==27&&p.y>.2&&p.z>.72)p.x+=(1.2-p.y)*.10*sin(uT*1.3+ph*5.);// its tail
+`:''}  if(part==9)p.y+=sin(uT*.8+ph*6.28+p.x*.12)*.07;// a salmon pen, riding the swell
   if(part==3){float f=sin(uT*(5.+ph)+ph*9.)*smoothstep(-.3,.5,sin(uT*.5+ph*5.));p.y+=abs(p.x)*f*.55;}// a gull's wing
   if(aJ.w!=0.&&p.y>0.){float q=cos(aJ.w),r=sin(aJ.w);p=vec3(p.x,p.y*q-p.z*r,p.y*r+p.z*q);n=vec3(n.x,n.y*q-n.z*r,n.y*r+n.z*q);}// a sign that has been knocked over
-  if(aE.z>.5)vC.rgb*=TN[int(aJ.z+.5)];
+  if(aE.z>.5)vC.rgb*=${ICE?'aJ.z>6.5?(part==18||part==19||part==27?HM[int(aJ.z-6.5)]:HB[int(aJ.z-6.5)]):':''}TN[int(aJ.z+.5)];
   float c=cos(aI.w),s=sin(aI.w);p*=aJ.x;p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x)+aI.xyz;n=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);`
   :`p=(uM*vec4(p,1.)).xyz;n=mat3(uM)*n;${ICE?`int part=int(aE.y*255.+.5);
   if(part==13){float d=length(p-uCam);p.y+=(aE.z*2.-1.)*max(.006,d*.00032)*(1.-smoothstep(45.,130.,d));}// a wire: never much thinner than a point of the screen, and gone before it becomes a smudge
@@ -507,7 +515,8 @@ void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5)
   if(part==12){float q=texture(uN,vec2(vP.x+vP.z,vP.y*2.)*.045).b;a*=.70+.55*q;}// ice
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
   if(part==7)a*=.68+.6*texture(uN,vec2(vP.x+vP.z,vP.y)*.22).a;// rough concrete and stone
-${ICE?`if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
+${ICE?`if(part==23)a=mix(a,vec3(.60,.57,.52),smoothstep(.47,.53,vE.z));
+  if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
     a=vC.r*(mix(${LK.r1},${LK.r2},q.b)*(.55+.9*q.a)*1.5);a=mix(a,turf(vP.xz+vP.y*.4)*vC.r*1.5,k*smoothstep(-.25,.35,n.y)*vC.g);n=normalize(n-vec3(q.x-.5,(q.y-.5)*.8,q.x-.5)*.9);}`:''}// the rock over the road behind the waterfall, the same as in the cliffs
   float mud=0.;if(uOwn>.5&&uDirt>.01){vec3 l=(uCarI*vec4(vP,1.)).xyz;vec2 q=abs(n.y)>.8?l.xz:vec2(l.x+l.z,l.y);float s=textureLod(uN,q*.61,0.).b*.4+textureLod(uN,q*1.9+.37,0.).b*.6,h=1.-smoothstep(.2,uMudH,l.y),d=sqrt(uDirt),k=.86-d*(.20+.27*h);
     mud=max(smoothstep(k-.03,k+.05,s),d*(1.-smoothstep(.38,.86,l.y+(s-.5)*.9)))*.95;// splashes everywhere, more of them low down, where it is also coated all over
@@ -690,7 +699,7 @@ const ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // ---------- scene ----------
 let pGar,pFal,veil=null,pTree,TREES=null,pGra,pTer,pRoad,pSta,pIns,pWat,pSky,pPar,pDep,pDepI;
 let tN,tW,tH,tB,tG=null,shTex,shFb;const SHN=1024;
-let terr,roads=[],cells=[],tufts=[],sheep,cows,gulls,rocks,far,boats=[],carM,wheelM,partV,partA,partB,quadV;
+let terr,roads=[],cells=[],tufts=[],sheep,cows,horses,gulls,rocks,far,boats=[],carM,wheelM,partV,partA,partB,quadV;
 const LIM=[new Float32Array(TR.N),new Float32Array(TR.N)];// how far from the middle the car can go, left and right
 const CAPS=[];// where the summits hold a cap of cloud
 function tex2(w,h,int,fmt,type,data,o={}){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,int,w,h,0,fmt,type,data);
@@ -883,6 +892,20 @@ function cowMesh(){const M=new Mesh(),T={f:1},H={f:1,p:10},h={p:10},W='#efe9dc',
     for(const z of[-.62,.70]){M.tube([s*.19,.42,z+(z>0?.05:0)],[s*.20,.92,z],.062,.115,'#ffffff',T,7);M.tube([s*.19,.09,z],[s*.19,.44,z+(z>0?.05:0)],.043,.060,W,{},6);M.tube([s*.19,0,z-.02],[s*.19,.10,z],.062,.050,D,{},6)}}
   M.ball(0,.60,.50,.15,.13,.19,'#d3a193',{},8,6);M.tube([0,1.26,.95],[0,.62,1.05],.028,.018,'#ffffff',T,5);M.ball(0,.54,1.05,.045,.12,.045,D,{},6,5);
   M.tube([0,1.13,-1.0],[0,1.18,-1.06],.225,.205,'#8a2a1c',h,9);M.tube([0,.86,-1.06],[0,.98,-1.05],.075,.045,'#c79a35',{p:10,g:.5},8);return M.done(1)}
+// An Icelandic horse, 1.35 m at the shoulders: sturdy, with short legs, a thick mane on both sides of the neck and a long tail; looking along -z like the others.
+// Parts: 16 the neck and 17 the head, which go down to graze; 18, 19 and 27 the mane, the forelock and the tail, in their own colour; 23 the patches, white on the piebald ones
+function horseMesh(){const M=new Mesh(),T={f:1},W='#ffffff',D='#1c1815',N={f:1,p:16},H={f:1,p:17},h={p:17};
+  // a tube through rings [y, z, half width, half height], each square to the way it goes
+  const at=(S,v)=>{const q=v*(S.length-1),i=Math.min(S.length-2,Math.floor(q)),t=q-i,p=[S[Math.max(0,i-1)],S[i],S[i+1],S[Math.min(S.length-1,i+2)]];return[0,1,2,3].map(k=>{const a=p[0][k],b=p[1][k],c=p[2][k],d=p[3][k],w=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));return k>1?Math.max(.004,w):w})};
+  const ring=(S,v,a,k=1)=>{const p=at(S,v),q=at(S,Math.min(1,v+.02)),o=at(S,Math.max(0,v-.02)),dy=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dy,dz)||1,c=Math.sin(a)*p[3]*k;return[Math.cos(a)*p[2]*k,p[0]+c*dz/l,p[1]-c*dy/l]},loft=(S,n,m,c,o)=>M.grid(n,m,(u,v)=>ring(S,v,u*6.2832),c,o);
+  loft([[1.03,-.72,.03,.05],[1.01,-.66,.17,.22],[.98,-.48,.255,.340],[.94,-.15,.300,.350],[.93,.15,.315,.350],[.98,.42,.295,.325],[1.02,.62,.23,.27],[1.05,.75,.11,.16],[1.05,.79,.01,.02]],14,14,W,{f:1,p:23});
+  const NK=[[1.03,-.34,.18,.28],[1.19,-.53,.17,.265],[1.39,-.71,.13,.205],[1.54,-.86,.10,.155],[1.63,-.95,.065,.095]],HD=[[1.68,-.90,.03,.04],[1.63,-.97,.088,.115],[1.52,-1.07,.092,.122],[1.40,-1.17,.070,.090],[1.29,-1.265,.060,.070],[1.23,-1.315,.045,.050],[1.215,-1.33,.005,.006]];
+  loft(NK,10,6,W,N);loft(HD,10,10,(u,v)=>v>.70?['#4a3d38',h]:[W,H],{});
+  for(const s of[-1,1]){M.grid(9,3,(u,v)=>ring(NK,.10+u*.90,s>0?-1.5708+v*(1.45+.55*gn(u*9,s*3)):-1.5708-v*(1.45+.55*gn(u*9,s*3)),1.10+.07*v),W,{f:1,p:18},-s);
+    M.tube([s*.055,1.67,-.955],[s*.075,1.80,-.965],.034,.006,W,H,5);M.ball(s*.083,1.555,-1.085,.014,.022,.022,'#0b0908',{p:17,g:.6},5,4);M.ball(s*.036,1.262,-1.325,.012,.012,.012,'#0b0908',h,4,3);
+    for(const z of[-.46,.56]){const b=z>0,k=b?.06:0;M.tube([s*.155,.44,z+k],[s*(b?.17:.15),.95,z-(b?.03:0)],.072,b?.165:.125,W,T,7);M.tube([s*.155,.13,z+(b?.03:0)],[s*.155,.46,z+k],.048,.070,W,T,6);M.tube([s*.155,.07,z-.02+(b?.03:0)],[s*.155,.15,z+(b?.03:0)],.070,.054,W,{f:1,p:27},6);M.tube([s*.155,0,z-.035+(b?.03:0)],[s*.155,.08,z-.015+(b?.03:0)],.074,.062,D,{},6)}}
+  M.ball(0,1.665,-1.005,.066,.052,.125,W,{f:1,p:19},7,5);// the forelock
+  loft([[1.20,.74,.03,.03],[1.15,.84,.05,.045],[.95,.92,.085,.065],[.65,.94,.10,.07],[.38,.91,.07,.05],[.24,.89,.01,.01]],7,8,W,{f:1,p:27});return M.done(1)}
 function gullMesh(){const M=new Mesh();M.ball(0,0,0,.09,.09,.32,'#f4f4f0',{},8,6);M.ball(0,.05,-.28,.06,.06,.09,'#f8f8f5',{},6,5);M.tube([0,.04,-.35],[0,.03,-.45],.02,.005,'#e8a52a',{},4);for(const s of[-1,1]){M.quad([s*.05,.03,-.12],[s*.05,.03,.12],[s*.42,.05,.10],[s*.42,.05,-.16],'#b9c0c6',{p:3});M.quad([s*.42,.05,-.16],[s*.42,.05,.10],[s*.72,.03,.10],[s*.78,.03,.02],'#8f979e',{p:3})}M.quad([-.05,.02,.28],[.05,.02,.28],[.1,.02,.45],[-.1,.02,.45],'#f4f4f0');return M.done(1)}
 function rockMesh(){const M=new Mesh();M.ball(0,.15,0,.6,.45,.5,ICE?'#5f5b56':'#8d877d',{p:7},8,6,(u,v)=>.86+.25*gn(Math.cos(u*6.2832)*1.4+v*3,Math.sin(u*6.2832)*1.4+5));return M.done(1)}
 function tuftMesh(){const M=new Mesh(),R=prng(4);for(let i=0;i<8;i++){const a=R()*6.28,l=.2+R()*.3,x=(R()-.5)*.62,z=(R()-.5)*.62,c=Math.cos(a),s=Math.sin(a),t=(R()-.5)*.5,w=.046;const n=[c*.25,.95,s*.25];M.v([x-s*w,-.08,z+c*w],n,'#909090',{p:4});M.v([x+s*w,-.08,z-c*w],n,'#909090',{p:4});M.v([x+c*t*l+c*.12,l,z+s*t*l+s*.12],n,'#ffffff',{p:4})}return M.done(1)}
@@ -1401,7 +1424,12 @@ function build(){
   const Q=[],R2=prng(88);for(let t=0;t<3000&&Q.length<72&&TID==='montagna';t++){const s=R2()*N,g=R2()<.5?0:1,P=road(s,(g*2-1)*(LIM[g][s|0]+6+R2()**1.5*34)),n=3+R2()*4|0;if(TR.kind[s|0]||P.y>112||slope(P.x,P.z,5)>.34||Q.some(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<70))continue;
     const herd=R2()<.45?6:R2()<.6?3:2;for(let i=0,k=0;i<24&&k<n;i++){const x=P.x+(R2()-.5)*22,z=P.z+(R2()-.5)*22,y=ground(x,z);if(y<1.2||slope(x,z,2)>.36||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2.5)||Q.some(q=>Math.hypot(q[0]-x,q[2]-z)<3)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<2)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.8+q[4])||TREES.list.some(p=>Math.abs(p.q[0]-x)<7&&Math.hypot(p.q[0]-x,p.q[2]-z)<1.7+Math.max(.6,KINDS[p.kind][1]*p.q[4])))continue;
       const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+3.6)continue;const calf=k>1&&R2()<.2;Q.push([x,y-.04,z,R2()*6.28,(calf?.62:.96)+R2()*.09,R2()*6.28,R2()<.8?herd:R2()*2<1?2:3,0]);k++}}
-  cows=inst(cowMesh(),Q,1);cows.all=Q;OBM=obsMeshes();
+  cows=inst(cowMesh(),Q,1);cows.all=Q;
+  // horses on Iceland: two herds in each of the great pastures, among the sheep. A herd keeps together and looks more or less the same way, the foals close to the others
+  const HO=[],R3=prng(131),herds=[];if(ICE)for(const F of PADS){const X=F.map(p=>p[0]),Z=F.map(p=>p[1]),lo=[Math.min(...X),Math.min(...Z)],hi=[Math.max(...X),Math.max(...Z)];for(let t=0,g=0;t<900&&g<2;t++){const x0=lerp(lo[0],hi[0],R3()),z0=lerp(lo[1],hi[1],R3());if(inside(F,x0,z0)<9||nearRoad(x0,z0)[0]>(t<500?38:60)||slope(x0,z0,5)>.4||herds.some(q=>Math.hypot(q[0]-x0,q[1]-z0)<75))continue;
+    const n=6+R3()*4|0,way=R3()*6.28,L=[];for(let i=0;i<160&&L.length<n;i++){const a=R3()*6.28,d=Math.sqrt(R3())*10,x=x0+Math.cos(a)*d,z=z0+Math.sin(a)*d,y=ground(x,z),foal=L.length>2&&L.length%4===3,gap=foal?1.9:2.9;if(y<1.5||inside(F,x,z)<2||slope(x,z,1.5)>.38||!room(x,z,1.5)||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<gap)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.9)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.5+q[4])||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2))continue;
+      L.push([x,y-.03,z,way+(R3()-.5)*(R3()<.75?1.3:5),(foal?.62:.97)+R3()*.08,R3()*6.28,[7,7,8,8,8,9,10,11,11,12,13,13,14][R3()*13|0],0])}if(L.length<5)continue;herds.push([x0,z0]);HO.push(...L);g++}}
+  horses=inst(horseMesh(),HO,1);horses.all=HO;OBM=obsMeshes();
   // on the Faroe Islands the rocks don't stop the car, so they have to be out of its reach, also where the edge widens just before or after: those too close are moved outwards
   if(FAR)for(const q of K){const at=nearRoad(q[0],q[2])[1];let m=1e9,s=at;for(let j=-4;j<=4;j++){const i=TR.W(at+j),d=Math.hypot(TR.X[i]-q[0],TR.Z[i]-q[2]);if(d<m){m=d;s=i}}const P=road(s),g=(q[0]-P.x)*-P.tz+(q[2]-P.z)*P.tx>0?1:0;let L=0;for(let j=-7;j<=7;j++)L=Math.max(L,LIM[g][TR.W(s+j)]);const need=L+HALF+.66*q[4]+.3;if(m<need){const k=need/m;q[0]=P.x+(q[0]-P.x)*k;q[2]=P.z+(q[2]-P.z)*k;q[1]=ground(q[0],q[2])}}
   rocks=inst(rockMesh(),K);
@@ -1656,7 +1684,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   // sheep, gulls and rocks in view
   const list=(o,src,R,r)=>{let n=0;for(const w of[1,0]){for(const q of src){const dx=q[0]-e[0],dz=q[2]-e[2];if((Math.hypot(q[0]-near[0],q[2]-near[2])<44?1:0)!==w||dx*dx+dz*dz>R*R||!ball(q[0],q[1]+.5,q[2],r))continue;o.F.set(q,n*8);n++}if(w)o.near=n}o.n=n;// the ones near the car come first: only they need a shadow
     if(n){gl.bindBuffer(gl.ARRAY_BUFFER,o.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,o.F,0,n*8)}};
-  list(sheep,sheep.all,420,1.5);list(cows,cows.all,520,2.2);signs.forEach((o,k)=>list(o,o.all,k<2?420:260,2));
+  list(sheep,sheep.all,420,1.5);list(cows,cows.all,520,2.2);list(horses,horses.all,520,2);signs.forEach((o,k)=>list(o,o.all,k<2?420:260,2));
   if(SEA)fly(K,e,ti);const OL=obsList(e,near);
   // All the data goes to the graphics chip here, before the picture is started: sent halfway, it makes a tablet's chip put the picture aside and take it up again
   for(const l of terr.lods)l.list.length=0;const own=[];for(const k of terr.chunks)k.dd=dist(k,e);const vis=terr.chunks.filter(k=>box(k.min,k.max)).sort((a,b)=>a.dd-b.dd);
@@ -1670,7 +1698,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   // the shadows of the car and of what stands near it
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFb);gl.viewport(0,0,SHN,SHN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.6,3);
   gl.useProgram(pDep.P);gl.uniformMatrix4fv(pDep.u.uSM,false,shM);if(c.in<.95){const D=(m,M)=>{gl.uniformMatrix4fv(pDep.u.uM,false,M);gl.bindVertexArray(m.vao);draw(m.n)};D(carM,C.body);for(const w of C.wh)D(wheelM,w);for(const q of cells)if(dist(q,near)<34)D(q,ID);for(const[m,M,d]of OL)if(d<34)D(m,M);
-    gl.useProgram(pDepI.P);gl.uniformMatrix4fv(pDepI.u.uSM,false,shM);for(const o of[sheep,cows,signs[0],signs[1]])if(o.near){gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,o.near)}
+    gl.useProgram(pDepI.P);gl.uniformMatrix4fv(pDepI.u.uSM,false,shM);for(const o of[sheep,cows,horses,signs[0],signs[1]])if(o.near){gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,o.near)}
     if(TREES)for(const g of TREES.cells)if(dist(g,near)<38)for(const q of g.sub)if(dist(q,near)<38)for(const[k,o,n]of q.runs)treeRun(TREES.kinds[k][0],o,n)}
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   [[0,tN],[1,tW],[2,shTex],[3,tH],[4,tB],[5,tG]].forEach(([i,t])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
@@ -1682,7 +1710,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   if(lit&&dist(LIGHTS[0],e)<300){const m=LIGHTS[lit>3?1:0];gl.uniformMatrix4fv(u.uM,false,ID);gl.uniform1f(u.uOwn,0);gl.bindVertexArray(m.vao);draw(m.n/3*Math.min(lit,3))}
   for(const[m,M]of OL)obj(m,M,-1);
   if(!ti||free)obj(far,ID,0);
-  u=use(pIns);gl.uniform1f(u.uOwn,-1);const many=(o,n=o.n)=>{if(!n)return;gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,n);stats.tri+=o.m.n/3*n;stats.calls++};many(sheep);many(cows);if(SEA)many(gulls);many(rocks);signs.forEach(o=>many(o));for(const f of pens){const d=dist(f,e);if(d<1700&&box(f.min,f.max))many(d<330?f.near:f.far)}
+  u=use(pIns);gl.uniform1f(u.uOwn,-1);const many=(o,n=o.n)=>{if(!n)return;gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.m.n,n);stats.tri+=o.m.n/3*n;stats.calls++};many(sheep);many(cows);many(horses);if(SEA)many(gulls);many(rocks);signs.forEach(o=>many(o));for(const f of pens){const d=dist(f,e);if(d<1700&&box(f.min,f.max))many(d<330?f.near:f.far)}
   if(TREES){use(pTree);const T=TREES,near=[];for(const g of T.cells){const d=dist(g,e);if(!box(g.min,g.max))continue;if(d<150)for(const q of g.sub){const a=dist(q,e);if(box(q.min,q.max))near.push([a,q])}else for(const[k,o,n]of g.runs)treeRun(T.kinds[k][d>FARTREE?1:0],o,n)}
     for(const[,q]of near.sort((p,q)=>p[0]-q[0]))for(const[k,o,n]of q.runs)treeRun(T.kinds[k][0],o,n)}
   use(pGra);for(const t of tufts){const d=dist(t,e);if(d<99&&box(t.min,t.max))many(t,Math.ceil(t.n*Math.min(1,1.12-Math.max(0,d-15)/75)))}// the same rule as in the shader
@@ -1958,7 +1986,7 @@ requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();build()
   // draw a few places once, dust included, so nothing has to be prepared while driving
   for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
 // for tests: move the car, look from anywhere, read the numbers
-window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
+window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,horses:()=>horses,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
 // Offline support: only over https or localhost
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }

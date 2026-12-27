@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), path = require('path');
 const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const KINDS = { faroe: 'hay sheep', islanda: 'hay sheep', montagna: 'boulder stones', bosco: 'boulder drumB drumR hay tyres', canyon: 'boulder drumB drumR hay tyres' };
+const KINDS = { olanda: 'bike cow', faroe: 'hay sheep', islanda: 'hay sheep', montagna: 'boulder stones', bosco: 'boulder drumB drumR hay tyres', canyon: 'boulder drumB drumR hay tyres' };
 
 function check() {
   const G = GIOCO, { c, key, TR, SOFT, OBR } = G, N = TR.N, bad = [], out = {}, say = (ok, t) => { if (!ok && bad.length < 12) bad.push(t); };
@@ -21,7 +21,7 @@ function check() {
     let was = c.v, now = 0; const t = drive(600, () => { const hit = SOFT[n] ? !G.obs.length : c.v < was - 1.5; if (hit) now = c.v; else was = c.v; return hit; }); key.g = false; if (t >= 600) { say(false, name + ': nothing happened'); continue; }
     if (SOFT[n]) { const want = SOFT[n] + (1 - SOFT[n]) * G.VEHS[v].drive.heft; say(Math.abs(now / was - want) < .05, name + ': the speed went from ' + was + ' to ' + now); say(G.flung.length > 0, name + ': no pieces'); if (v === 'rally' && v0 === 40) out.hits[n] = Math.round(now / was * 100) + '%';
       let hi = 0; drive(900, () => { for (const p of G.flung) { hi = Math.max(hi, p.h); say(isFinite(p.s + p.d + p.h) && Math.abs(p.d) < 14 && p.h > -.01, name + ': a piece is lost'); } });
-      if (n === 'sheep') { const p = G.flung[0]; say(p && p.up === 3 && p.roll === 0 && Math.abs(p.d) > 3.4, name + ': the sheep did not get up and walk off: ' + JSON.stringify(p && [p.up, p.roll, p.d])); if (v0 === 40) out.jump = Math.max(out.jump || 0, +hi.toFixed(1)); } if (n === 'hay') say(!G.flung.length, name + ': straw left behind'); }
+      if (n === 'sheep' || n === 'cow') { const p = G.flung[0]; say(p && p.up === 3 && p.roll === 0 && Math.abs(p.d) > 3.4, name + ': the animal did not get up and walk off: ' + JSON.stringify(p && [p.up, p.roll, p.d])); if (v0 === 40) out.jump = Math.max(out.jump || 0, +hi.toFixed(1)); } if (n === 'hay') say(!G.flung.length, name + ': straw left behind'); }
     else { drive(20); say(c.v < 6, name + ': it did not stop, ' + c.v); if (v === 'rally' && v0 === 40) out.hits[n] = Math.round(c.v / 40 * 100) + '%'; // then the accelerator alone has to get it past
       key.g = true; const k = drive(1200, () => { const t = G.touch(); say(!t || t.dep < .02, name + ': inside the rock'); return c.s > spot.s + 6; }); say(k < 1200, name + ': stuck behind it'); out.away = Math.max(out.away || 0, +(k / 60).toFixed(1)); key.g = false; }
     G.placeObs([]); say(G.SOLIDS.length === before - (SOFT[n] ? 0 : 1), name + ': rocks left behind'); }

@@ -13,6 +13,7 @@ function check(runs) {
   if (G.TREES) for (const p of G.TREES.list) all.push({ x: p.q[0], z: p.q[2], y: p.q[1], r: (G.KINDS[p.kind][1] || .8) * p.q[4], what: p.kind });
   for (const q of G.sheep().all) all.push({ x: q[0], z: q[2], y: q[1], r: .45, what: 'sheep' });
   for (const q of G.cows().all) all.push({ x: q[0], z: q[2], y: q[1], r: 1.2 * q[4], what: 'cow' });
+  for (const q of G.horses().all) all.push({ x: q[0], z: q[2], y: q[1], r: 1.2 * q[4], what: 'horse' });
   for (let i = 0; i < G.rocks.n; i++) all.push({ x: G.rocks.F[i * 8], z: G.rocks.F[i * 8 + 2], y: G.rocks.F[i * 8 + 1], r: .5 * G.rocks.F[i * 8 + 4], what: 'rock' });
   const grid = new Map(), K = (i, j) => i * 4096 + j;
   for (const q of all) for (let i = Math.floor((q.x - q.r) / 8); i <= Math.floor((q.x + q.r) / 8); i++) for (let j = Math.floor((q.z - q.r) / 8); j <= Math.floor((q.z + q.r) / 8); j++) { if (!grid.has(K(i, j))) grid.set(K(i, j), []); grid.get(K(i, j)).push(q); }
@@ -37,7 +38,7 @@ function check(runs) {
 }
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let bad = false;
-  await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna', 'islanda']).map(async (t) => {
+  await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna', 'islanda', 'olanda']).map(async (t) => {
     const p = await browser.newPage({ viewport: { width: 320, height: 200 } }); await p.goto(page + '?dpr=1&pista=' + t); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
     await p.evaluate(() => { GIOCO.unpause(); GIOCO.state = 'run'; });
     for (const v of process.env.V ? [process.env.V] : await p.evaluate(() => Object.keys(GIOCO.VEHS))) { await p.evaluate((v) => GIOCO.setVeh(v), v); const r = await p.evaluate(check, +process.env.N || 500); if (r.deepestCm > 2 || r.stuck.length) bad = true; console.log(t, v, JSON.stringify(r)); }

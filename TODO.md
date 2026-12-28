@@ -23,6 +23,9 @@ Percorsi nuovi, che nella versione canvas non ci sono:
 - [x] Islanda (v.20)
 - [x] Provare l'Islanda sull'iPad: fotogrammi al secondo (54 a nitidezza piena)
 - [ ] Provare l'Islanda sull'iPad: difficoltà, durata dei giri
+- [x] Cavalli islandesi in branchi nei recinti, insieme alle pecore (v.29)
+- [x] Olanda (v.29)
+- [ ] Provare l'Olanda sull'iPad: fotogrammi al secondo (`?misura&pista=olanda`), difficoltà, durata dei giri
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 
@@ -42,7 +45,7 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 - [x] Mantenere l'effetto degli ostacoli che si rompono (v.21)
 - [x] Misurare gli ostacoli sull'iPad: da 46 a 53 fotogrammi al secondo a nitidezza piena (tabella al punto 13)
 
-Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni.
+Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni, in Olanda biciclette in città e mucche in campagna.
 
 Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i bidoni rotolano via, gli pneumatici si sparpagliano; il masso e i sassi caduti fermano la macchina.
 
@@ -164,7 +167,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.28 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.30 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

@@ -4,13 +4,14 @@ Gioco di guida su strada sterrata per il browser del tablet, in vero 3D. Si può
 
 La prima versione del gioco, disegnata con canvas, non è più online: una copia completa è nel ramo **`canvas`** ([come rivederla](#la-versione-canvas)).
 
-Cinque percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
+Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
 - **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
-- **Islanda**: il monte Kirkjufell con la sua cascata, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; un po' asfalto e un po' sterrato.
+- **Islanda**: il monte Kirkjufell con la sua cascata, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
+- **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati e un viale di pioppi sterrato.
 
 I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
@@ -27,6 +28,7 @@ A ogni giro ci sono da uno a quattro **ostacoli a sorpresa**, sempre in posti di
 - **Isole Faroe** e **Islanda**: balle di fieno, che vanno in pezzi, e pecore, da una a tre insieme. Una pecora presa in pieno rotola via o rimbalza, poi si rialza e se ne va a bordo strada.
 - **Bosco** e **Canyon**: balle di fieno, pile di pneumatici che si sparpagliano, bidoni che rotolano via e massi.
 - **Montagna**: massi e pietre cadute.
+- **Olanda**: biciclette lasciate per strada in città, che volano via e restano a terra, e mucche in campagna. Una mucca rallenta molto il veicolo: viene spinta di lato, muggisce e se ne va nel prato.
 
 Chi prende un ostacolo che si rompe perde velocità (la jeep meno dell'auto da rally); un masso ferma l'auto.
 
@@ -77,7 +79,7 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo su tutti i percorsi (senza ostacoli), e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`) si sceglie il percorso.
+La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda è ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
 
 ## Contenuto del repository
 

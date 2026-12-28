@@ -7,6 +7,7 @@ Proposte da riprendere pi√π avanti. Ogni percorso, come Bosco e Canyon, si potr√
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
 - **Canyon** (nel codice `salti`): canyon di roccia rossa con un cantiere vicino al fango e una strettoia tra alte rocce sulla salita prima del ponte; tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.
 - **Montagna**: tornanti in salita tra il fianco della montagna e lo strapiombo sulla valle, strada di cresta al passo, discesa veloce con dossi; ostacoli a sorpresa: rocce cadute.
+- **Islanda** e **Olanda**: nati direttamente nel gioco 3D, descritti nel README.
 
 ## Proposte
 

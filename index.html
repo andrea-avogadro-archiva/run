@@ -141,7 +141,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.27</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.28</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -1430,7 +1430,7 @@ function saveRecords(id){try{localStorage.setItem(RKEY(id,veh),JSON.stringify(re
 const c={s:4,d:0,v:0,vd:0,y:0,vy:0,air:false,yaw:0,pit:0,rol:0,st:0,spin:0,shake:0,sq:0,sqv:0,ln:0,rub:-9,in:0,dirt:0},cam={s:-3,d:0,y:0,g:0,ex:1,fov:1,q:0,init:false};let AUTO=QS.has('auto'),free=null,moved=false;// moved: a test has put the car somewhere, so its laps are not records
 const parts=[],MAXP=540,PLANK=2.4;let pAcc=0,wAcc=0;
 function surfY(s,d,P){const a=Math.abs(d);if(P.kind||a<4.7)return P.y+.07-.015*a;const g=ground(P.x,P.z);return lerp(P.y,g,sst(4.7,6.4,a))}
-function reset(){Object.assign(c,{s:4,d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,shake:0,sq:0,sqv:0,ln:0,back:0,wait:0,tries:0,mud:false,wet:false,dirt:0});blk=-9;lit=0;c.y=surfY(4,0,road(4));cam.init=false;parts.length=0;clearObs();SIGNS.forEach(standUp)}
+function reset(){Object.assign(c,{s:4,d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,shake:0,sq:0,sqv:0,ln:0,back:0,wait:0,tries:0,held:0,mud:false,wet:false,dirt:0});blk=-9;lit=0;c.y=surfY(4,0,road(4));cam.init=false;parts.length=0;clearObs();SIGNS.forEach(standUp)}
 // how much of the push of a curve is left where the road is banked, and in the hairpins (radius 16-19 m), where the tyres hold more than they really would
 const hold=P=>TK.bank?1-.8*Math.min(1,Math.abs(P.b)/TK.bank[2]):TK.tight?lerp(1,TK.tight,sst(1/35,1/20,Math.abs(P.k))):1;
 function auto(){let lim=1;for(let k=0;k<90;k+=6){const F=road(c.s+k),q=Math.abs(F.k)*PUSH*hold(F);if(q>.01){const v=.86*hug(F)/q;lim=Math.min(lim,Math.sqrt(v*v+k*.045*(k>12?1:.3)))}}const sp=c.v/VM,t=dodge?lane(12+c.v*1.6):null;if(t!=null&&Math.abs(t-c.d)>.4)lim*=.72;key.g=sp<lim;key.b=sp>lim+.05;if(t!=null){/* round an obstacle: the share of the wheel that is needed, a little at a time */const F=road(c.s+c.v*.1),u=(clamp((t-c.d)*3.5,-6,6)/9/Math.max(sp,.1)+sp*F.k*PUSH*hold(F))/hug(F);key.r=u>c.st+.1;key.l=u<c.st-.1;return}const e=-c.d-c.vd*.25+road(c.s+c.v*.15).k*PUSH*hold(road(c.s))*sp*4.4;key.r=e>.35;key.l=e<-.35}
@@ -1547,7 +1547,10 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   // if that is not enough it backs off for a moment, the way it came. A child is never left stuck behind a tree
   const way=(st||blkD)*(c.tries%3===2?-1:1);// every third go it tries the other side
   if(run&&key.g&&clock-blk<.5&&c.v<3.5&&!(c.back>0)){c.d+=way*1.7*dt;c.s=Math.max(0,c.s-.9*dt);c.v=Math.min(c.v,.6);if((c.wait=(c.wait||0)+dt)>.6){c.back=1.1+Math.random()*.9;c.wait=0;c.tries++}}else if(!(c.back>0)&&clock-blk>5)c.wait=c.tries=0;
-  if(c.tries>4){c.tries=c.wait=c.back=c.v=c.vd=c.yaw=0;c.d=p0.d=0;c.s=p0.s=past();blk=-9;p0.yaw=0;cam.init=false}// ten seconds without getting out: it is put back on the road
+  // how long it has been trying. The time is counted, not only the tries: each of them can last more than four seconds, with the reversing and the way back to what is in front,
+  // so that between two rocks and the edge five of them took over fifteen
+  c.held=c.tries||c.wait?c.held+(run&&key.g?dt:0):0;
+  if(c.tries>4||c.held>10&&c.tries>1&&(c.back>0||clock-blk<.5&&c.v<3.5)){c.held=c.tries=c.wait=c.back=c.v=c.vd=c.yaw=0;c.d=p0.d=0;c.s=p0.s=past();blk=-9;p0.yaw=0;cam.init=false}// ten seconds without getting out: it is put back on the road
   if(c.back>0){c.back-=dt;if(run&&key.g){c.v=c.vd=0;c.s=Math.max(0,c.s-3.4*dt);if(c.back<.8)c.d+=way*1.9*dt}else c.back=0}
   if(lit===4&&c.s>150)lit=0;// the green goes out once the car is away
   if(run)lapT+=dt;if(c.s>=TR.N){c.s-=TR.N;cam.s-=TR.N;if(run){if(!AUTO&&!moved&&(best==null||lapT<best)){const l=records(TID);undo={l:l.slice(),best};best=won=lapT;l.unshift({t:best,n:race?race.pl[race.cur].name:'',d:Date.now(),v:veh});if(race){won=0;race.rec=true}l.length=Math.min(l.length,TOP);saveRecords(TID);try{localStorage.setItem(BKEY(),best)}catch(e){}beep(1175,.4)}else beep(784,.3);lap++;/* with more players the turn ends after one lap */if(race){race.pl[race.cur++].t=lapT;state='end';endT=1.6}else{lastT=lapT;lapT=0;if(obsOn)placeObs(rollObs())}}}if(state==='end')endT-=dt;
@@ -1792,7 +1795,7 @@ addEventListener('keyup',e=>{const k=kmap[e.code];if(k)key[k]=false});addEventLi
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='run'&&!paused&&!AUTO)pause()});
 // Back on track, as in the original game: shown when the car is off the road or stuck against something, puts it back in the middle at a standstill; costs PEN seconds on the lap
 const BK=$('bk'),PEN=2,lost=()=>state==='run'&&!paused&&!still&&(Math.abs(c.d)>5.2||clock-blk<.8&&c.v<3.5);
-function backOnTrack(){if(!lost())return;Object.assign(c,{s:past(),d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,back:0,wait:0,tries:0,shake:.2});blk=-9;c.y=surfY(c.s,0,road(c.s));cam.init=false;lapT+=PEN;BK.hidden=true;
+function backOnTrack(){if(!lost())return;Object.assign(c,{s:past(),d:0,v:0,vd:0,vy:0,air:false,yaw:0,st:0,back:0,wait:0,tries:0,held:0,shake:.2});blk=-9;c.y=surfY(c.s,0,road(c.s));cam.init=false;lapT+=PEN;BK.hidden=true;
   const p=$('pen');p.hidden=true;void p.offsetWidth;p.hidden=false}// starts the "+2 s" again
 $('pen').addEventListener('animationend',()=>{$('pen').hidden=true});BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
 const count=n=>{$('cd').textContent=n>0?n:'VIA!';lit=n>0?4-n:4};// the number and the lights on the gantry always change together
@@ -1958,7 +1961,7 @@ requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();build()
   // draw a few places once, dust included, so nothing has to be prepared while driving
   for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
 // for tests: move the car, look from anywhere, read the numbers
-window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
+window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=c.held=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
 // Offline support: only over https or localhost
 if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }

@@ -6,12 +6,12 @@ La prima versione del gioco, disegnata con canvas, non è più online: una copia
 
 Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
 
-- **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare.
-- **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
-- **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
-- **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
-- **Islanda**: il monte Kirkjufell con la sua cascata, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
-- **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati e un viale di pioppi sterrato.
+- **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare, un dosso dopo la partenza e un tratto di buche sullo sterrato a nord.
+- **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano; una chicane tra le cataste di tronchi dopo la partenza, due dossi prima del guado e una S dopo il terzo fango.
+- **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, una discesa piena di buche dopo il ponte, un cantiere, una chicane e la curva sopraelevata.
+- **Montagna**: una frana che stringe la strada, quattro tornanti fino al passo, la strada di cresta con una doppia S e una discesa veloce con due dossi e due chicane.
+- **Islanda**: il monte Kirkjufell con la sua cascata, una strettoia tra rocce di lava lungo il fiordo, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, una discesa ghiacciata dove si scivola e si frena in quasi il doppio dello spazio, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
+- **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, due curve strette intorno alle fattorie, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati, una chicane tra le barriere e un viale di pioppi sterrato con buche e fango.
 
 I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
@@ -35,6 +35,8 @@ Chi prende un ostacolo che si rompe perde velocità (la jeep meno dell'auto da r
 In cima al menù si sceglie se giocare **da solo** o in **più giocatori**: da 2 a 4, a turno sullo stesso tablet, un giro a testa con lo stesso percorso e lo stesso veicolo. Ognuno scrive il proprio nome, che durante il suo turno compare sul vetro posteriore; dopo ogni giro compare la classifica e alla fine vince il tempo più basso. **Rivincita** rifà la gara con gli stessi giocatori.
 
 Quando si gioca da soli e si batte un record la gara si ferma e si scrive il nome del guidatore; con **Annulla** il tempo non viene salvato. Il pulsante **🏆 Record** della schermata iniziale mostra, per ogni veicolo e percorso, il record con nome e data e fino a quattro record precedenti; con più giocatori il nome è quello di chi sta guidando. Sono salvati solo su quel tablet.
+
+In gara, sotto il contachilometri, una piccola **mappa** mostra tutto il percorso visto dall'alto: il puntino rosso è la macchina, la lineetta gialla la partenza.
 
 ### Garage
 

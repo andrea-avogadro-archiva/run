@@ -55,7 +55,7 @@ Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i b
 - [x] Aggiungere una schermata con tutti i record, divisi per percorso, con nome e data (v.11)
 - [x] Dividerli anche per veicolo (v.15)
 
-Per ogni percorso e ogni veicolo si salvano gli ultimi cinque record (`sterrato-webgl-<percorso>-top` per l'auto da rally, `sterrato-webgl-<percorso>-<veicolo>-top` per gli altri). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
+Per ogni percorso e ogni veicolo si salvano gli ultimi cinque record (`sterrato-webgl-<percorso>-top` per l'auto da rally, `sterrato-webgl-<percorso>-<veicolo>-top` per gli altri); dove la strada è cambiata il nome del percorso è seguito da un 2 (Islanda, Bosco, Montagna, Olanda). Se si faranno notte e neve (punto 5), decidere se dividere i record anche per ambiente.
 
 ## 5. Ambienti
 
@@ -85,6 +85,9 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Il semaforo è un oggetto vero, appeso sotto il tabellone «ALE RALLY»; si spegne quando l'auto si allontana (v.27)
 - [x] Dal secondo giro il tempo dell'ultimo giro, sopra il record (v.26)
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
+- [x] Mappa del percorso sotto il contachilometri, con un puntino dove si trova la macchina (v.31)
+- [x] Quattordici difficoltà nuove sui sei percorsi: chicane, S, strettoie, dossi, buche e un tratto di ghiaccio (v.31). Bosco, Montagna e Olanda hanno curve nuove, quindi i record ripartono da zero
+- [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo
 
@@ -167,7 +170,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.30 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.31 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

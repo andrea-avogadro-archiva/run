@@ -10,7 +10,7 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano.
 - **Canyon**: roccia rossa a strati, quattro rampe, un ponte di legno sopra la strada già percorsa, una gola stretta, un cantiere, una chicane e la curva sopraelevata.
 - **Montagna**: quattro tornanti fino al passo, la strada di cresta e una discesa veloce con due dossi e una chicane.
-- **Islanda**: il monte Kirkjufell con la sua cascata, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; un po' asfalto e un po' sterrato.
+- **Islanda**: il monte Kirkjufell con la sua cascata, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
 - **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati e un viale di pioppi sterrato.
 
 I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:

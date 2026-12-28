@@ -23,6 +23,7 @@ Percorsi nuovi, che nella versione canvas non ci sono:
 - [x] Islanda (v.20)
 - [x] Provare l'Islanda sull'iPad: fotogrammi al secondo (54 a nitidezza piena)
 - [ ] Provare l'Islanda sull'iPad: difficoltà, durata dei giri
+- [x] Cavalli islandesi in branchi nei recinti, insieme alle pecore (v.29)
 - [x] Olanda (v.29)
 - [ ] Provare l'Olanda sull'iPad: fotogrammi al secondo (`?misura&pista=olanda`), difficoltà, durata dei giri
 

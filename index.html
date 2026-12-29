@@ -95,6 +95,8 @@ button.alt{font-family:inherit;cursor:pointer}
 .opt{font:inherit;font-size:16px;min-height:46px;min-width:46px;padding:8px 16px;border-radius:12px;border:3px solid rgba(255,255,255,.45);background:rgba(8,24,32,.5);color:#fff;cursor:pointer}.opt[aria-checked=true]{border-color:#ffcf4a;background:rgba(138,59,20,.75)}
 .names{--c:2;display:grid;grid-template-columns:repeat(var(--c),1fr);gap:10px;margin:12px auto 0;max-width:calc(var(--c)*200px)}@media (max-width:700px){.names{--c:2!important}}
 .names .name{margin:0;width:100%;font-size:18px;min-height:48px;padding:6px 10px;border-color:rgba(255,255,255,.45)}.names .name.err{border-color:#ff6a55;background:rgba(120,20,10,.6)}
+/* the description of the track stays on one line; only a phone held upright is too narrow for it */
+@media (min-width:600px){.card p.one{max-width:none;white-space:nowrap;font-size:min(17px,2.15vw)}}
 .card p.note{font-size:15px;margin:10px auto 0}.card p.hint{color:#ffb3a6;font-weight:600;margin:8px auto 0}
 .board{list-style:none;padding:0;margin:16px auto 20px;max-width:460px;text-align:left;font-size:clamp(17px,2.4vw,21px)}
 .board li{display:grid;grid-template-columns:2.2em 1fr auto;gap:10px;align-items:baseline;background:rgba(8,24,32,.62);border:3px solid transparent;border-radius:12px;padding:8px 14px;margin-top:8px}.board li.win{border-color:#ffcf4a;background:rgba(138,59,20,.75)}.board li.wait{opacity:.7}
@@ -138,13 +140,13 @@ button.alt{font-family:inherit;cursor:pointer}
   <h2 id="sub">Scegli percorso e veicolo</h2>
   <div class="trk" id="trk" role="radiogroup" aria-label="Percorso"></div>
   <div class="vehs seg" id="vehs" role="radiogroup" aria-label="Veicolo"></div>
-  <p id="msg"></p>
+  <p id="msg" class="one"></p>
   <div class="row gorow"><button class="go" id="go" disabled>Un momento…</button><button class="alt" id="garB" disabled>🔧 Garage</button></div>
   <button class="alt" id="menu" hidden>Cambia percorso</button>
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.31</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.32</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -180,7 +182,7 @@ button.alt{font-family:inherit;cursor:pointer}
 </div>
 <div class="card" id="recsP" hidden>
   <h1>RECORD</h1><div class="vehs seg" id="recV" role="radiogroup" aria-label="Veicolo"></div><div class="recs" id="recs"></div>
-  <div class="row" style="align-items:center"><button class="go" id="again" hidden>Corri ancora</button><button class="alt" id="recX">Schermata iniziale</button></div>
+  <div class="row" style="align-items:center"><button class="go" id="again" hidden>Corri ancora</button><button class="alt" id="recX">Indietro</button></div>
 </div></div>
 <div class="turn" id="turn" hidden></div>
 <div class="cd" id="cd" hidden></div>
@@ -700,7 +702,7 @@ const BFS=COMMON+`uniform sampler2D uH;uniform vec2 uPx;out vec4 o;void main(){f
 
 // ---------- WebGL ----------
 const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});
-if(!gl){$('msg').textContent='Questo browser non supporta WebGL 2, quindi la prova non può partire.';$('go').hidden=true;throw new Error('no WebGL 2')}
+if(!gl){$('msg').className='';$('msg').textContent='Questo browser non supporta WebGL 2, quindi la prova non può partire.';$('go').hidden=true;throw new Error('no WebGL 2')}
 cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>location.reload());
 const PROGS=[];
 function prog(v,f){const P=gl.createProgram();for(const[t,c]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(t);gl.shaderSource(s,c);gl.compileShader(s);gl.attachShader(P,s);
@@ -1284,9 +1286,10 @@ const KIT={
   tyre:{name:'Pneumatici',std:'gravel',o:{road:{name:'Asfalto',note:'In curva tengono di più sull’asfalto, di meno su sterrato e fango.',m:{tar:1.14,gra:.9,mud:.85,mudGrip:.75,offLim:.85,slide:1.25}},gravel:{name:'Sterrato',note:'Vanno bene un po’ dappertutto.',m:{}},mud:{name:'Fango',note:'Forti nel fango e fuori strada, ma sull’asfalto tengono di meno.',m:{tar:.9,gra:.97,mud:1.3,mudGrip:1.35,offLim:1.35,offDec:.8,slide:.6}}}},
   eng:{name:'Motore',std:'mid',o:{quick:{name:'Scatto',note:'Riparte più in fretta, ma la velocità massima è più bassa.',m:{acc:1.28,top:.93,tone:1.05}},mid:{name:'Equilibrato',note:'Una via di mezzo.',m:{}},fast:{name:'Velocità',note:'Più veloce sui rettilinei, ma ci mette di più ad arrivarci.',m:{acc:.86,top:1.07,tone:.96}}}},
   susp:{name:'Sospensioni',std:'mid',o:{soft:{name:'Morbide',note:'Meglio su sterrato e dossi, ma in curva l’auto si piega di più.',m:{tar:.95,gra:1.08,hop:1.7,roll:1.6,ride:.035}},mid:{name:'Normali',note:'Una via di mezzo.',m:{}},stiff:{name:'Rigide',note:'Meglio sull’asfalto, ma su sterrato e dossi l’auto salta di più.',m:{tar:1.08,gra:.93,hop:.75,roll:.5,ride:-.03}}}}};
-// One set for each player (alone: the first). Kept while racing, rematches included; back in the first screen after a race the vehicles are as they come. Never saved: only a change of track, which loads the page again, carries them over
-const SKEY='sterrato-webgl-garage',plain=()=>[{},{},{},{}];let SET=plain(),me=0;
-try{const s=JSON.parse(sessionStorage.getItem(SKEY));sessionStorage.removeItem(SKEY);if(Array.isArray(s)&&s.length===4)SET=s.map(q=>{const r={};if(Object.values(COLS).includes(q.col))r.col=q.col;if(q.num>=1&&q.num<=999)r.num=q.num|0;if(Object.hasOwn(RIMS,q.rim||''))r.rim=q.rim;for(const k in KIT)if(Object.hasOwn(KIT[k].o,q[k]||''))r[k]=q[k];return r})}catch(e){}
+// One set for each player (alone: the first). Who plays alone keeps it until the game is closed; with more players it lasts for the race, rematches included, and back in the first screen the vehicles are as they come. Never saved: only a change of track, which loads the page again, carries them over
+const SKEY='sterrato-webgl-garage',plain=()=>[{},{},{},{}];let SET=plain(),IDLE=plain(),me=0;// SET: the mode being played; IDLE: the other one, so who plays alone and the first of more players don't share a car
+try{const s=JSON.parse(sessionStorage.getItem(SKEY)),read=l=>l.map(q=>{const r={};if(Object.values(COLS).includes(q.col))r.col=q.col;if(q.num>=1&&q.num<=999)r.num=q.num|0;if(Object.hasOwn(RIMS,q.rim||''))r.rim=q.rim;for(const k in KIT)if(Object.hasOwn(KIT[k].o,q[k]||''))r[k]=q[k];return r});
+  sessionStorage.removeItem(SKEY);if(Array.isArray(s)&&s.length===2&&s.every(l=>Array.isArray(l)&&l.length===4))[SET,IDLE]=s.map(read)}catch(e){}
 const chose=k=>SET[me][k]||KIT[k].std;
 const hug=P=>D.steer*lerp(D.tar,D.gra,clamp(P.surf));// how well it turns on the road at P
 // the vehicle of player i: its driving, and its shape, built again only when something in it has changed
@@ -1729,11 +1732,14 @@ function touch(){const BW=V.w,BL=V.l,far=Math.hypot(BW,BL)+.09,P=road(c.s,c.d),a
     if(m>1e-4){ef/=m;er/=m;dep=q.r-m}else{const x=BW-Math.abs(r),y=BL-Math.abs(f);if(x<y){ef=0;er=r>0?-1:1;dep=x+q.r}else{er=0;ef=f>0?-1:1;dep=y+q.r}}
     if(best&&best.dep>=dep)continue;const nx=fx*ef-fz*er,nz=fz*ef+fx*er;best={q,dep,s:nx*P.tx+nz*P.tz,d:nz*P.tx-nx*P.tz,k:P.k}}return best}
 let blk=-9,blkD=0;// when the car last had something in front of it, and which way is out
+// Hitting a rail, a wall or what stands beside the road costs speed, more the harder the blow (hit: how fast the car goes into it, m/s) and less for a heavy vehicle;
+// leaning on it goes on costing, more than the engine gives. So nobody takes the bends by bouncing off the rail instead of braking
+const knockOff=hit=>{c.v*=1-Math.min(.25,.03+hit*.022)*(1-D.heft)},SCRAPE=VM*.28;
 function collide(p0,dt){if(!SOLIDS.length)return;let t=touch();if(!t)return;const first=t,s1=c.s,d1=c.d;let hard=0;
   for(let n=0;t&&n<6;n++){c.d+=t.d*(t.dep+.004);c.s=Math.max(0,c.s+t.s*(t.dep+.004)/Math.max(.5,1-t.k*c.d));const L=limit(t.k)+(limit(t.k)>4.5?.2:0);/* off the road there is a little slack, so that it can't jam between a tree and the edge */if(Math.abs(c.d)>L)c.d=side()*L;const vn=c.v*t.s+c.vd*t.d;if(vn<0){hard=Math.max(hard,-vn);c.v=Math.max(0,c.v-vn*t.s*1.08);c.vd-=vn*t.d*1.15}t=touch()}
   if(t){c.v=c.vd=0;c.yaw=p0.yaw;for(const[s,d]of[[s1,d1],[s1,p0.d],[p0.s,p0.d]]){c.s=s;c.d=d;if(!touch())break}}// wedged: as much of the move as there is room for; at worst back to where it was, which was free
   if(first.s<-.35||t||c.v<2){blk=clock;blkD=!t&&Math.abs(first.d)>.12?Math.sign(first.d):c.d>0?-1:1;const o=first.q.ob;/* round a boulder on the side where there is room */if(o){blkD=Math.sign(c.d-o.d)||1;if(o.d*blkD>0&&o.d*blkD+OBR[o.n]+V.w+.2>limit(first.k))blkD*=-1}}
-  if(hard>1.2&&clock-c.rub>.3){const h=Math.min(1,hard/18),m=first.q.m;thump(.35+h*.65);if(first.q.ob&&hard>4)crash('boulder');if(m!=='wood')thump(.3+h*.5);c.shake=Math.max(c.shake,.15+h*.4);const P=road(c.s,c.d),R=Math.random;
+  if(hard>1.2&&clock-c.rub>.3){knockOff(hard);const h=Math.min(1,hard/18),m=first.q.m;thump(.35+h*.65);if(first.q.ob&&hard>4)crash('boulder');if(m!=='wood')thump(.3+h*.5);c.shake=Math.max(c.shake,.15+h*.4);const P=road(c.s,c.d),R=Math.random;
     for(let i=0;i<10+h*16;i++)parts.push({x:(P.x+first.q.x)/2+(R()-.5),y:c.y+.4+R()*.9,z:(P.z+first.q.z)/2+(R()-.5),vx:(R()-.5)*7,vy:1+R()*4,vz:(R()-.5)*7,r:m==='wood'?.05:.04,gr:0,t:0,l:.5+R()*.4,a:1,c:m==='metal'?[2.2,1.4,.5]:m==='rock'?[.45,.34,.25]:i%2?[.10,.20,.05]:[.22,.14,.08],g:1})}
   if(hard>.4)c.rub=clock}
 // ---------- obstacles on the road ----------
@@ -1840,7 +1846,8 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   if(run)lapT+=dt;if(c.s>=TR.N){c.s-=TR.N;cam.s-=TR.N;if(run){if(!AUTO&&!moved&&(best==null||lapT<best)){const l=records(TID);undo={l:l.slice(),best};best=won=lapT;l.unshift({t:best,n:race?race.pl[race.cur].name:'',d:Date.now(),v:veh});if(race){won=0;race.rec=true}l.length=Math.min(l.length,TOP);saveRecords(TID);try{localStorage.setItem(BKEY(),best)}catch(e){}beep(1175,.4)}else beep(784,.3);lap++;/* with more players the turn ends after one lap */if(race){race.pl[race.cur++].t=lapT;state='end';endT=1.6}else{lastT=lapT;lapT=0;if(obsOn)placeObs(rollObs())}}}if(state==='end')endT-=dt;
   if(!c.air){if(run&&key.g)c.v+=ACC*D.acc*(1-.5*ice)*dt;else if(run&&key.b)c.v-=BRK*(1-.6*ice)*dt;else c.v-=DEC*(1-.5*ice)*dt;if(off&&c.v>VM/4*D.offLim)c.v-=OFFDEC*D.offDec*dt;if(inMud&&c.v>VM*D.mud)c.v-=OFFDEC*.7*dt;if(inWet&&c.v>VM*D.water)c.v-=OFFDEC*.9*dt}c.v=clamp(c.v,0,VM*D.top);
   // rails, walls and steep ground hold the car, scraping off some speed
-  const g=side(),L=limit(P.k);if(Math.abs(c.d)>L){const push=c.vd*g,hit=Math.abs(push);c.d=g*L;if(push>.25){c.vd*=-.12;if(c.v>VM*.25)c.v-=VM*.4*dt;if(clock-c.rub>.35&&c.v>4){thump(Math.min(1,.3+hit/9));c.shake=Math.max(c.shake,.12+hit*.03)}c.rub=clock;if(c.v>9&&!RM&&Math.random()<.5&&L<4.5)spark(P,g)}}
+  const g=side(),L=limit(P.k);if(Math.abs(c.d)>L){const push=c.vd*g,hit=Math.abs(push);c.d=g*L;if(push>.25){c.vd*=-.12;if(clock-c.rub>.35&&c.v>4){knockOff(hit);thump(Math.min(1,.3+hit/9));c.shake=Math.max(c.shake,.12+hit*.03)}c.rub=clock;if(c.v>9&&!RM&&Math.random()<.5&&L<4.5)spark(P,g)}}
+  if(clock-c.rub<.15&&c.v>VM*.25)c.v=Math.max(VM*.25,c.v-SCRAPE*dt);// between one touch and the next it is still leaning
   hitSigns(dt,P.k);
   // height: on the ground, or flying when the road falls away faster than gravity
   const Q=road(c.s,c.d),gy=surfY(c.s,c.d,Q);if(c.air){c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){c.air=false;if(Q.surf>.3||off)landing(Math.min(1,-c.vy/9),off);c.sqv-=Math.min(3,-c.vy*.35+c.v*Q.g*.1);if(c.vy<-4){thump(.6);c.shake=.25}c.y=gy}}
@@ -2100,14 +2107,14 @@ const count=n=>{$('cd').textContent=n>0?n:'VIA!';lit=n>0?4-n:4};// the number an
 function start(){if(!paused&&!mayPlay()){lock();return}/* a lap already begun can be finished */startAudio();card('home');won=0;if(!paused){suit(race?race.pl[race.cur].g:0);setName(race?race.pl[race.cur].name:'');$('lapRow').hidden=!!race;$('who').hidden=$('turn').hidden=!race;if(race){race.rec=false;$('who').textContent=race.pl[race.cur].name;$('turn').textContent='Tocca a '+race.pl[race.cur].name}}for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();obsOn=true;placeObs(race?race.obs:rollObs());lap=1;lapT=0;lastT=null;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});count(3);$('cd').hidden=false;state='count';beep(440,.12)}
 function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+(race?race.pl[race.cur].name+', ':'')+TK.name+', '+V.name;$('players').hidden=$('msg').hidden=$('trk').hidden=$('vehs').hidden=$('recB').hidden=$('garB').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
 // back to the first screen, where the track is chosen: the race is dropped, the world stays as it is and nothing is loaded again
-// after a race the vehicles are again as they come; keep: only passing by, what was chosen in the garage stays
-function toMenu(keep){if(still||state==='load')return;if(keep!==true)SET=plain();suit(0);card('home');won=0;race=null;setName('');$('turn').hidden=true;$('players').hidden=false;$('pen').hidden=BK.hidden=true;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
+// after a race with more players the vehicles are again as they come, while who plays alone keeps the choices of the garage; keep: only passing by, they stay in any case
+function toMenu(keep){if(still||state==='load')return;if(keep!==true&&multi)SET=plain();suit(0);card('home');won=0;race=null;setName('');$('turn').hidden=true;$('players').hidden=false;$('pen').hidden=BK.hidden=true;for(const k in key)key[k]=false;paused=false;AUTO=QS.has('auto');state='menu';reset();lap=1;lapT=0;$('rst').blur();$('cd').hidden=$('hud').hidden=$('ctl').hidden=true;
   $('sub').textContent='Scegli percorso e veicolo';$('msg').textContent=TK.msg;$('go').textContent='Partenza';$('go').hidden=$('msg').hidden=$('trk').hidden=$('vehs').hidden=$('recB').hidden=$('garB').hidden=false;menuB.hidden=true;showBest();showPlayers();$('ov').hidden=false}
 $('go').addEventListener('click',()=>{if(!paused){race=null;if(multi&&!(race=newRace()))return;/* a name is missing */const a=document.activeElement;a&&a.blur&&a.blur();scrollTo(0,0)}start()});$('pz').addEventListener('click',pause);$('rst').addEventListener('click',toMenu);
 $('snd').addEventListener('click',()=>{muted=!muted;$('snd').classList.toggle('off',muted)});
 // The tracks: choosing another one saves the choice and loads the page again with that world
 const menuB=$('menu');$('msg').textContent=TK.msg;document.title='Ale Rally 3D: '+TK.name;
-const go=t=>{try{localStorage.setItem(TKEY,t);if(SET.some(q=>Object.keys(q).length))sessionStorage.setItem(SKEY,JSON.stringify(SET))}catch(e){}const u=new URL(location.href);if(u.searchParams.has('pista')){u.searchParams.set('pista',t);location.replace(u)}else location.reload()};
+const go=t=>{try{localStorage.setItem(TKEY,t);if([...SET,...IDLE].some(q=>Object.keys(q).length))sessionStorage.setItem(SKEY,JSON.stringify([SET,IDLE]))}catch(e){}const u=new URL(location.href);if(u.searchParams.has('pista')){u.searchParams.set('pista',t);location.replace(u)}else location.reload()};
 for(const id in TRACKS){const b=document.createElement('button'),r=document.createElement('small');b.setAttribute('role','radio');b.setAttribute('aria-checked',id===TID);b.dataset.t=id;b.textContent=TRACKS[id].name;b.append(r);
   b.addEventListener('click',()=>{if(id===TID||$('go').disabled)return;$('go').disabled=$('garB').disabled=true;$('go').textContent='Un momento…';for(const x of $('trk').children)x.setAttribute('aria-checked',x===b);$('msg').textContent=TRACKS[id].msg;setTimeout(()=>go(id),60)});$('trk').append(b)}
 // under each track, the record with the chosen vehicle
@@ -2139,7 +2146,7 @@ const savePl=()=>{try{localStorage.setItem(MKEY,JSON.stringify({multi,n:nPl,name
 const nameIns=names.map((_,i)=>{const e=$('nrN').cloneNode();e.id='';e.placeholder='Giocatore '+(i+1);e.setAttribute('aria-label','Nome del giocatore '+(i+1));$('names').append(e);return e});
 function showPlayers(){for(const b of document.querySelectorAll('[data-pm]'))b.setAttribute('aria-checked',(b.dataset.pm==='multi')===multi);for(const b of document.querySelectorAll('[data-n]'))b.setAttribute('aria-checked',+b.dataset.n===nPl);
   $('multi').hidden=$('cnt').hidden=!multi;$('msg').hidden=multi;$('nhint').hidden=true;$('names').style.setProperty('--c',nPl);nameIns.forEach((e,i)=>{e.hidden=i>=nPl;e.value=names[i];e.classList.remove('err')})}
-for(const b of document.querySelectorAll('[data-pm]'))b.addEventListener('click',()=>{multi=b.dataset.pm==='multi';savePl();showPlayers()});
+for(const b of document.querySelectorAll('[data-pm]'))b.addEventListener('click',()=>{const m=b.dataset.pm==='multi';if(m!==multi){multi=m;[SET,IDLE]=[IDLE,SET];suit(0)}savePl();showPlayers()});
 for(const b of document.querySelectorAll('[data-n]'))b.addEventListener('click',()=>{nPl=+b.dataset.n;savePl();showPlayers()});
 // Names must be filled in and all different: "Anna", "anna" and " Anna " count as the same name
 const clean=s=>s.trim().replace(/\s+/g,' '),nameKey=i=>clean(names[i]).toLocaleLowerCase('it');
@@ -2257,7 +2264,7 @@ async function misura(){const wait=ms=>new Promise(r=>setTimeout(r,ms)),out=[];$
 let HOLD=false;
 requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();build();resize();reset();
   // draw a few places once, dust included, so nothing has to be prepared while driving
-  for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
+  for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').className='';$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
 // for tests: move the car, look from anywhere, read the numbers
 window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,horses:()=>horses,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=c.held=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
 // Offline support: only over https or localhost

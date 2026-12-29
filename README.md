@@ -21,6 +21,8 @@ I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
 Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni partenza è di nuovo pulito.
 
+Chi urta un guard rail, un muro o qualcos'altro a bordo strada perde velocità: poca se lo sfiora, fino a un quarto se ci va contro forte, e continua a perderne finché ci resta appoggiato. In curva conviene frenare, non appoggiarsi alla barriera.
+
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
 A ogni giro ci sono da uno a quattro **ostacoli a sorpresa**, sempre in posti diversi, dove si vedono in tempo e c'è spazio per girarci attorno; in una gara con più giocatori sono gli stessi per tutti.
@@ -57,7 +59,7 @@ Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attre
 | | Normali (di serie) | Una via di mezzo |
 | | Rigide | Meglio sull'asfalto, su sterrato e dossi si salta di più |
 
-Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita» e «Corri ancora»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. I record sono gli stessi, qualunque sia la preparazione.
+Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. Chi gioca da solo invece ritrova il suo veicolo come l'ha preparato anche dopo la gara e sugli altri percorsi, finché non preme «Auto di serie» o chiude il gioco. I record sono gli stessi, qualunque sia la preparazione.
 
 ### Tempo di gioco
 

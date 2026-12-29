@@ -87,7 +87,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 - [x] Mappa del percorso sotto il contachilometri, con un puntino dove si trova la macchina (v.31)
 - [x] Quattordici difficoltà nuove sui sei percorsi: chicane, S, strettoie, dossi, buche e un tratto di ghiaccio (v.31). Bosco, Montagna e Olanda hanno curve nuove, quindi i record ripartono da zero
-- [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (`knockOff` e `SCRAPE`, in `index.html`)
+- [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (v.32; `knockOff` e `SCRAPE`, in `index.html`)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo
@@ -165,13 +165,14 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 - [x] Pneumatici, motore e sospensioni, che la cambiano (v.24)
 - [x] Con più giocatori ognuno prepara il suo veicolo, prima che parta il primo (v.24)
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
+- [x] Chi gioca da solo ritrova il veicolo come l'ha preparato, anche sugli altri percorsi (v.32)
 - [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
 
 Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Con più giocatori le scelte valgono per la gara, rivincite comprese; chi gioca da solo le ritrova anche cambiando percorso, finché non chiude il gioco. Non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
 
 ## Ordine consigliato
 
-1. Provare la v.31 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.32 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

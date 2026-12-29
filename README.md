@@ -57,7 +57,7 @@ Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attre
 | | Normali (di serie) | Una via di mezzo |
 | | Rigide | Meglio sull'asfalto, su sterrato e dossi si salta di più |
 
-Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita» e «Corri ancora»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. I record sono gli stessi, qualunque sia la preparazione.
+Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. Chi gioca da solo invece ritrova il suo veicolo come l'ha preparato anche dopo la gara e sugli altri percorsi, finché non preme «Auto di serie» o chiude il gioco. I record sono gli stessi, qualunque sia la preparazione.
 
 ### Tempo di gioco
 

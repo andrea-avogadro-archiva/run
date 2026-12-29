@@ -166,7 +166,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
 - [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
 
-Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Le scelte valgono per la gara, rivincite comprese, e non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
+Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Con più giocatori le scelte valgono per la gara, rivincite comprese; chi gioca da solo le ritrova anche cambiando percorso, finché non chiude il gioco. Non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
 
 ## Ordine consigliato
 

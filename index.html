@@ -146,7 +146,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.32</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.33</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -581,9 +581,11 @@ ${ICE?`  if(part>15&&part<20){float g=smoothstep(-.55,-.05,sin(uT*.19+ph*7.)),k=
   :`p=(uM*vec4(p,1.)).xyz;n=mat3(uM)*n;${REG?`int part=int(aE.y*255.+.5);
   if(part==13){float d=length(p-uCam);p.y+=(aE.z*2.-1.)*max(.006,d*.00032)*(1.-smoothstep(45.,130.,d));}// a wire: never much thinner than a point of the screen, and gone before it becomes a smudge
   if(part==14)p.y-=1.4*smoothstep(260.,420.,length(p-uCam));/* its posts */`:''}`}vP=p;vN=n;gl_Position=uVP*vec4(p,1.);}`;
-const SFS=COMMON+PIX+`in vec3 vP,vN;in vec4 vC,vE;uniform float uBrake,uOwn,uDirt,uMudH;uniform mat4 uCarI;out vec4 o;// uDirt: how muddy the car is, up to the height uMudH; uCarI: from the world to the car, so that the mud stays where it is
-void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5);if(dot(n,v)>0.&&!gl_FrontFacing)n=-n;vec3 a=vC.rgb;
-  if(part==5){float q=texture(uN,vec2((vP.x-vP.z)*.06,vP.y*.035+uT*.35)).b;a=mix(vec3(.34,.40,.38),vec3(.95),smoothstep(.3,.6,q));}// a waterfall
+const SFS=CLOSE=>COMMON+PIX+(CLOSE?LIVERY:'')+`in vec3 vP,vN;in vec4 vC,vE;uniform float uBrake,uOwn,uDirt,uMudH;uniform mat4 uCarI;out vec4 o;// CLOSE: for the vehicle seen close up in the first screen (see showCar), with its paint and its glass
+// uDirt: how muddy the car is, up to the height uMudH; uCarI: from the world to the car, so that the mud stays where it is
+void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5);if(dot(n,v)>0.&&!gl_FrontFacing)n=-n;vec3 a=vC.rgb,em=vec3(0.);float gl=vC.a;
+${CLOSE?`  if(part==25){a*=uPaint*uPaint;if(uLiv>.5)livery((uCarI*vec4(vP,1.)).xyz,mat3(uCarI)*n,a,gl,em);}else if(part==26)a=uStr*uStr;
+`:''}  if(part==5){float q=texture(uN,vec2((vP.x-vP.z)*.06,vP.y*.035+uT*.35)).b;a=mix(vec3(.34,.40,.38),vec3(.95),smoothstep(.3,.6,q));}// a waterfall
   if(part==11){float x=vP.x-vP.z*.25,q=texture(uN,vec2(x*.19,vP.y*.014+uT*.36)).b*.55+texture(uN,vec2(x*.47+.4,vP.y*.030+uT*.62)).b*.45;a=mix(vec3(.25,.35,.40),vec3(.97),smoothstep(.30,.52,q));}// a great waterfall: long threads of water
   if(part==12){float q=texture(uN,vec2(vP.x+vP.z,vP.y*2.)*.045).b;a*=.70+.55*q;}// ice
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
@@ -599,12 +601,13 @@ ${NL?`  if(part==16){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);vec2 b=brick(vec2(d
     a=mix(a,vec3(.080,.048,.024)*(.6+.8*s),mud);}
   // uOwn: 1 the car, 0 what is built (it can't take its own shadow from uB, only that of the trees), -1 small things on the ground
   vec2 b=wideSh(vP);float d=length(vP-uCam),s=mix(wld(vP).z,1.,step(.5,uOwn))*clouds(vP.xz)*sunAt(vP+n*(uOwn>.5?.05:.07),uOwn>.5?1.:uOwn<0.?b.r:b.g,d);
-  float in_=max(vE.w,uOwn>.5?uIn:0.);vec3 c=lit(a,n,s);float gl=vC.a*(1.-mud);vec3 r=reflect(v,n);
-  if(in_>0.)c=mix(c,a*(TARM*(.35+.5*max(n.y,0.))*uLamp+vec3(.05)),in_);
+  float in_=max(vE.w,uOwn>.5?uIn:0.);vec3 c=lit(a,n,s);gl*=1.-mud;vec3 r=reflect(v,n);
+${CLOSE?`  if(part==24){float f=.05+.95*pow(1.-abs(dot(v,n)),5.);vec3 e=r.y>0.?sky(r):mix(sky(vec3(r.x,0.,r.z)),vec3(.09,.12,.05),smoothstep(0.,-.12,r.y)),h=normalize(uSun-v);o=vec4(tone(e*f+s*SUNC*pow(max(dot(n,h),0.),220.)*1.7+vec3(.004,.007,.009)),.42+.5*f);return;}// glass: what it reflects over what is behind it
+`:''}  if(in_>0.)c=mix(c,a*(TARM*(.35+.5*max(n.y,0.))*uLamp+vec3(.05)),in_);
   if(gl>.02){float f=.04+.96*pow(1.-max(dot(-v,n),0.),5.);vec3 e=r.y>0.?sky(r):mix(sky(vec3(r.x,0.,r.z)),vec3(.09,.12,.05),smoothstep(0.,-.12,r.y));e=mix(e,TARM*.25*uLamp*smoothstep(.5,1.,r.y),in_);
     vec3 h=normalize(uSun-v);c+=gl*(f*e*1.1+(1.-in_)*s*SUNC*(pow(max(dot(n,h),0.),220.)*1.7*gl+pow(max(dot(n,h),0.),28.)*.05));}
   if(part==8)c+=vC.rgb*uIn*7./(1.+d*d*.0016);// a reflector: it sends the headlights back
-  c+=vC.rgb*vE.x*4.;if(part==1)c+=vec3(1.,.05,.02)*(uBrake*2.4+uIn*.45);
+  c+=vC.rgb*vE.x*4.${CLOSE?'+em':''};if(part==1)c+=vec3(1.,.05,.02)*(uBrake*2.4+uIn*.45);
   o=vec4(tone(haze(c,vP)),1.);}`;
 // The veil of a waterfall that can be seen through, from behind too: threads that fall faster and faster. vE.w: how far down, 0..1; vE.x: how thick
 const FFS=COMMON+`in vec3 vP,vN;in vec4 vC,vE;out vec4 o;void main(){float x=vP.x-vP.z*.25,t=2.9*sqrt(vE.w+.002),d=length(vP-uCam);
@@ -655,12 +658,19 @@ void main(){vU=aP;vB=aB;vec2 m=vec2(dot(aV.xyz,uR),dot(aV.xyz,uU));vF=aV.w;float
 const PFS=COMMON+`in vec2 vU;in vec4 vB;in vec3 vP;in float vF;out vec4 o;void main(){float r=length(vU);if(vB.w>2.){vec2 q=vP.xz*.0011+vec2(uT*.002,vP.y*.0016);float a=texture(uN,q).b*.6+texture(uN,q*2.9).b*.4;a=smoothstep(.36,.66,a)*smoothstep(1.,.25,length(vU*vec2(1.,1.15)))*(vB.w-2.);o=vec4(tone(haze(mix(vec3(.62,.70,.80),vec3(1.05),vU.y*.5+.5),vP)),a);return;}
   if(vB.w>1.){float k=vB.w-1.;vec3 c=vB.rgb*mix(vec3(1.9,1.75,1.5),TARM*(.12+.48*uLamp),uIn)*(.8+.3*vU.y);o=vec4(tone(haze(c,vP)),smoothstep(1.,.55,r)*k);return;}
   float a=smoothstep(1.,.0,r)*(.45+.9*texture(uN,vU*.16+vB.xy*3.+vP.xz*.02).b);vec3 c=vB.rgb*mix(vec3(1.9,1.75,1.5),TARM*(.12+.48*uLamp),uIn);o=vec4(tone(haze(c,vP)),clamp(a*vB.w,0.,1.)*smoothstep(0.,.45,vP.y-vF));}`;
+// The paint of the rally car seen close up, on the garage's floor and on the road of the first screen: stripes, grille and headlamps. p: the point and n: its normal, both as seen from the car; a: colour, gl: how shiny, em: its own light
+const LIVERY=`uniform vec3 uPaint,uStr;uniform float uLiv;// uPaint, uStr: the colour of the car and of its stripes, uLiv: 1 the rally car
+void livery(vec3 p,vec3 n,inout vec3 a,inout float gl,inout vec3 em){float f=-p.z,x=abs(p.x),y=p.y,w=fwidth(f)+fwidth(x)+fwidth(y)+.001,k=0.;
+      if(n.y>.3&&p.z<2.03&&y<1.47&&y>.6)k=1.-smoothstep(.065-w*.5,.065+w*.5,abs(x-.135));if(abs(n.x)>.6)k=1.-smoothstep(-w*.5,w*.5,max(abs(y-.40)-.04,abs(f)-.86));a=mix(a,uStr*uStr,k);
+      vec2 g=abs(vec2(x,y-.455))-vec2(.44,.045);float m=f>1.86?length(max(g,0.))+min(max(g.x,g.y),0.)-.05:1.;if(m<w){float b=smoothstep(.25,.4,abs(fract(y/.032)-.5));a=mix(mix(vec3(.004),vec3(.05),b),a,smoothstep(-w*.5,w*.5,m));a=mix(a,vec3(.35),smoothstep(.012+w,.012,abs(m+.006))*.8);gl=.4;}
+      g=abs(vec2(f-1.86,y-.64+(f-1.86)*.10))-vec2(.115,.045);m=x>.46&&n.y<.93&&f>1.6?length(max(g,0.))+min(max(g.x,g.y),0.)-.035:1.;if(m<w){vec2 q=vec2(f-1.90,y-.636);float d=length(q),e=smoothstep(w,-w,d-.044);vec3 c=mix(vec3(.42,.47,.50),vec3(.05),smoothstep(w,-w,d-.060));c=mix(c,vec3(1.,.97,.88),e);if(f<1.785)c=vec3(.85,.30,.02);c=mix(c,vec3(.006),smoothstep(-.012-w,-.012,m));em=vec3(1.,.95,.8)*e*.5*step(m,-.012);a=mix(c,a,smoothstep(-w*.5,w*.5,m));gl=1.;}}
+`;
 // The garage: a room of its own, with the car in the middle at 0,0,0. HX, HZ: half its sides, HY: its height; two rows of lamps at x = +-LAX, LAZ long each way
 const HX=4.7,HZ=5.3,HY=3.6,LAX=1.7,LAZ=3.2;
 const GAVS=HEAD+`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec4 aC;layout(location=3)in vec4 aE;uniform mat4 uVP,uM;out vec3 vP,vN;out vec4 vC,vE;
 void main(){vC=vec4(aC.rgb*aC.rgb,aC.a);vE=aE;vP=(uM*vec4(aP,1.)).xyz;vN=mat3(uM)*aN;gl_Position=uVP*vec4(vP,1.);}`;
-const GAFS=HEAD+`in vec3 vP,vN;in vec4 vC,vE;uniform mat4 uSM;uniform vec3 uCam;uniform vec2 uCarS;uniform float uOwn;uniform vec3 uPaint,uStr;uniform float uLiv;uniform sampler2D uN;uniform sampler2DShadow uS;out vec4 o;// uPaint, uStr: the colour of the car and of its stripes, uLiv: 1 the rally car; uCarS: half the width and length of the vehicle
-const vec3 H=vec3(${HX.toFixed(2)},${HY.toFixed(2)},${HZ.toFixed(2)}),LC=vec3(1.,.96,.88);const vec2 LA=vec2(${LAX.toFixed(2)},${LAZ.toFixed(2)});
+const GAFS=HEAD+`in vec3 vP,vN;in vec4 vC,vE;uniform mat4 uSM;uniform vec3 uCam;uniform vec2 uCarS;uniform float uOwn;uniform sampler2D uN;uniform sampler2DShadow uS;out vec4 o;// uCarS: half the width and length of the vehicle
+${LIVERY}const vec3 H=vec3(${HX.toFixed(2)},${HY.toFixed(2)},${HZ.toFixed(2)}),LC=vec3(1.,.96,.88);const vec2 LA=vec2(${LAX.toFixed(2)},${LAZ.toFixed(2)});
 // what is seen from p towards r: the lamps, the ceiling, the walls and the floor, all plain. It is what shines in the paint and in the floor; k: how blurred
 vec3 around(vec3 p,vec3 r,float k){vec3 t=vec3((r.x>0.?H.x-p.x:-H.x-p.x)/(abs(r.x)<1e-4?1e-4:r.x),(r.y>0.?H.y-p.y:-p.y)/(abs(r.y)<1e-4?1e-4:r.y),(r.z>0.?H.z-p.z:-H.z-p.z)/(abs(r.z)<1e-4?1e-4:r.z));t=abs(t);float m=min(t.x,min(t.y,t.z));vec3 q=p+r*m;
   vec3 w=mix(vec3(.035,.055,.075),vec3(.34,.33,.30),smoothstep(1.05-k,1.25+k,q.y));w*=.55+.45*smoothstep(0.,1.6,q.y);
@@ -677,11 +687,7 @@ void main(){vec3 n=normalize(vN),v=normalize(vP-uCam);int part=int(vE.y*255.+.5)
     float id=fract(sin(dot(vec2(floor(k),r),vec2(12.99,78.23)))*4375.5),g=max(m.x,m.y)*(1.-smoothstep(.25,.9,max(w.x,w.y)));a=vP.y<1.15?vec3(.030,.075,.110):vP.y<1.24?vec3(.55,.035,.02):vec3(.62,.60,.54);a*=(.90+.14*id)*(1.-.38*g)*(.86+.25*texture(uN,vec2(u,vP.y)*.13).b);
     gl=vP.y<1.24?.35:.08;ao*=(.45+.55*smoothstep(0.,.7,vP.y))*(.60+.40*smoothstep(0.,.8,H.y-vP.y))*(.55+.45*smoothstep(0.,.9,(abs(n.x)>.5?H.z:H.x)-abs(u)));}
   else if(part==22){float q=texture(uN,vec2(vP.x+vP.z,vP.y*6.+vP.z*4.)*.5).b;a*=.72+.55*q;}// wood
-  else if(part==25){a*=uPaint*uPaint;
-    if(uLiv>.5){float f=-vP.z,x=abs(vP.x),y=vP.y-.02,w=fwidth(f)+fwidth(x)+fwidth(y)+.001,k=0.;// the rally car: stripes, grille and headlamps
-      if(n.y>.3&&vP.z<2.03&&y<1.47&&y>.6)k=1.-smoothstep(.065-w*.5,.065+w*.5,abs(x-.135));if(abs(n.x)>.6)k=1.-smoothstep(-w*.5,w*.5,max(abs(y-.40)-.04,abs(f)-.86));a=mix(a,uStr*uStr,k);
-      vec2 g=abs(vec2(x,y-.455))-vec2(.44,.045);float m=f>1.86?length(max(g,0.))+min(max(g.x,g.y),0.)-.05:1.;if(m<w){float b=smoothstep(.25,.4,abs(fract(y/.032)-.5));a=mix(mix(vec3(.004),vec3(.05),b),a,smoothstep(-w*.5,w*.5,m));a=mix(a,vec3(.35),smoothstep(.012+w,.012,abs(m+.006))*.8);gl=.4;}
-      g=abs(vec2(f-1.86,y-.64+(f-1.86)*.10))-vec2(.115,.045);m=x>.46&&n.y<.93&&f>1.6?length(max(g,0.))+min(max(g.x,g.y),0.)-.035:1.;if(m<w){vec2 q=vec2(f-1.90,y-.636);float d=length(q),e=smoothstep(w,-w,d-.044);vec3 c=mix(vec3(.42,.47,.50),vec3(.05),smoothstep(w,-w,d-.060));c=mix(c,vec3(1.,.97,.88),e);if(f<1.785)c=vec3(.85,.30,.02);c=mix(c,vec3(.006),smoothstep(-.012-w,-.012,m));em=vec3(1.,.95,.8)*e*.5*step(m,-.012);a=mix(c,a,smoothstep(-w*.5,w*.5,m));gl=1.;}}}else if(part==26)a=uStr*uStr;
+  else if(part==25){a*=uPaint*uPaint;if(uLiv>.5)livery(vP-vec3(0.,.02,0.),n,a,gl,em);}else if(part==26)a=uStr*uStr;
   else if(part==24){vec3 r=reflect(v,n);float f=.05+.95*pow(1.-abs(dot(v,n)),5.);vec3 c=around(vP,r,.03)*f*1.3+vec3(.004,.007,.009);c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(.4545)),.34+.5*f);return;}// glass: what it reflects over what is behind it
   if(uOwn>.5)ao*=mix(1.,.45+.55*smoothstep(0.,.7,vP.y),step(n.y,.3));
   // the two rows of lamps: the nearest point of each lights the surface
@@ -778,7 +784,7 @@ function inv(m){const r=new Float32Array(16),a=Array.from(m),n=[];for(let i=0;i<
   for(let i=0;i<4;i++)for(let j=0;j<4;j++)r[j*4+i]=n[i][4+j];return r}
 const ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 // ---------- scene ----------
-let pGar,pFal,veil=null,pTree,TREES=null,pGra,pTer,pRoad,pSta,pIns,pWat,pSky,pPar,pDep,pDepI;
+let pGar,pCar,pFal,veil=null,pTree,TREES=null,pGra,pTer,pRoad,pSta,pIns,pWat,pSky,pPar,pDep,pDepI;
 let tN,tW,tH,tB,tG=null,shTex,shFb;const SHN=1024;
 let terr,roads=[],cells=[],tufts=[],sheep,cows,horses,gulls,rocks,far,boats=[],carM,wheelM,partV,partA,partB,quadV;
 const LIM=[new Float32Array(TR.N),new Float32Array(TR.N)];// how far from the middle the car can go, left and right
@@ -1203,7 +1209,7 @@ function hallMesh(){const ST='#aab2b8',DK='#24282b',RD='#b3201a',WD='#b98247',wa
   for(const s of[-1,1])for(let i=-1;i<=1;i++){const x=s*LAX,z=i*LAZ*.68;M.box(x-.16,HY-.27,z-.98,x+.16,HY-.21,z+.98,'#d5dadd',{g:.4});for(const q of[-.07,.07])M.box(x+q-.028,HY-.31,z-.94,x+q+.028,HY-.265,z+.94,'#fff8e8',{e:.9})}
   return{walls,m:M.done()}}
 // ---------- the vehicles seen close up ----------
-// Only the garage draws them: the same shapes as in the race, smoother and with the small parts that would be lost at speed. L.fine asks body and wheel for them.
+// Only the garage and the first screen draw them: the same shapes as in the race, smoother and with the small parts that would be lost at speed. L.fine asks body and wheel for them.
 // Paint and stripes are left white and marked (p: 25, 26), so a change of colour needs no new shape; glass (p: 24) goes to a mesh of its own, drawn last
 const FINE={p:25},GLZ={g:1,p:24};
 // a rim with depth: thick spokes, the barrel behind them, a drilled disc, the caliper and the nuts. q as in RIMS
@@ -1231,18 +1237,21 @@ function lampRound(M,x,y,z,r){M.tube([x,y,z],[x,y,z-.016],r*1.10,r*1.04,'#d7dcdf
 // a wiper lying on the windscreen; W(x,y): the point of the glass there
 function wiper(M,W,x0,x1,y0,y1){const a=W(x0,y0),b=W((x0+x1)/2,(y0+y1)/2),k='#0f1011',up=p=>[p[0],p[1]+.012,p[2]-.012];M.tube(up(a),up(b),.008,.006,k,{g:.3},6);M.tube(up(W(x0+(x1-x0)*.12,y0+(y1-y0)*.12-.03)),up(W(x1,y1)),.007,.007,k,{g:.1},6)}
 const drop=m=>{if(m){gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb)}};
-let SHOW=null;// the vehicle now in the garage, close up: thrown away when the garage is closed
+let SHOW=null;// the vehicle now in the garage or in the first screen, close up: thrown away when the race starts
 function showCar(on=true){const q=SET[me],L=on&&{fine:true,col:'#ffffff',num:q.num||16,rim:q.rim||null,tyre:chose('tyre'),own:ownRim()},b=on&&[veh,L.num,veh==='jeep'?L.rim:''].join(),w=on&&[veh,L.rim,L.tyre].join(),was=SHOW||{};
   if(was.b!==b){drop(was.m);drop(was.g)}if(was.w!==w)drop(was.wm);if(!on)return SHOW=null;const B=was.b===b?was:V.body(L);return SHOW={b,w,m:B.m,g:B.g,wm:was.w===w?was.wm:V.wheel(L)}}
 
+// its colour and that of its stripes, for the shaders that use LIVERY
+function paint(u){const col=SET[me].col||V.col,rgb=c=>hex(c).map(v=>v/255);gl.uniform3fv(u.uPaint,rgb(col));gl.uniform3fv(u.uStr,rgb(pale(col)?'#1b1d20':'#f4f2ec'));gl.uniform1f(u.uLiv,veh==='rally'?1:0)}
+
 let HALL=null;const LAMP=nz3([.20,1,.16]),REST={x:0,y:0,z:0,tx:0,tz:-1,yaw:0,pit:0,rol:0,st:0,spin:0,sq:0};// REST: the vehicle standing still on a level floor
 // the picture while the garage is open: only the room and the vehicle, so it is much lighter to draw than the road
-function drawHall(K,C){HALL=HALL||hallMesh();const e=K.e;const X=showCar(),col=SET[me].col||V.col,rgb=c=>hex(c).map(v=>v/255);shM=shadowMat([0,0,0],LAMP);
+function drawHall(K,C){HALL=HALL||hallMesh();const e=K.e,X=showCar();shM=shadowMat([0,0,0],LAMP);
   gl.bindFramebuffer(gl.FRAMEBUFFER,shFb);gl.viewport(0,0,SHN,SHN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);
   let u=pDep.u;gl.useProgram(pDep.P);gl.uniformMatrix4fv(u.uSM,false,shM);const obj=(m,M)=>{gl.uniformMatrix4fv(u.uM,false,M);gl.bindVertexArray(m.vao);draw(m.n)};obj(carM,C.body);for(const w of C.wh)obj(wheelM,w);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);[[0,tN],[2,shTex]].forEach(([i,t])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
   u=pGar.u;gl.useProgram(pGar.P);gl.uniformMatrix4fv(u.uVP,false,mul(K.P,K.V));gl.uniformMatrix4fv(u.uSM,false,shM);gl.uniform3fv(u.uCam,e);gl.uniform2f(u.uCarS,V.w,V.l);
-  gl.uniform3fv(u.uPaint,rgb(col));gl.uniform3fv(u.uStr,rgb(pale(col)?'#1b1d20':'#f4f2ec'));gl.uniform1f(u.uLiv,veh==='rally'?1:0);gl.uniform1f(u.uOwn,1);obj(X.m,C.body);for(const w of C.wh)obj(X.wm,w);if(nameM)obj(nameM,C.body);
+  paint(u);gl.uniform1f(u.uOwn,1);obj(X.m,C.body);for(const w of C.wh)obj(X.wm,w);if(nameM)obj(nameM,C.body);
   gl.uniform1f(u.uOwn,0);for(const w of HALL.walls)if(e[0]*w.x<HX&&e[2]*w.z<HZ)obj(w.m,ID);obj(HALL.m,ID);// not the walls that the camera is behind
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.uniform1f(u.uOwn,1);obj(X.g,C.body);gl.depthMask(true);gl.disable(gl.BLEND);
   gl.bindVertexArray(null);gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH])}
@@ -1639,7 +1648,7 @@ const DRESS={
 
 // ---------- put it all together ----------
 function build(){
-  pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS);pGar=prog(GAVS,GAFS);pIns=prog(SVS(1),SFS);pWat=prog(WVS,WFS);if(ICE)pFal=prog(SVS(0),FFS);if(NL)pTul=prog(TUVS,GFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
+  pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS());pCar=prog(SVS(0),SFS(true));pGar=prog(GAVS,GAFS);pIns=prog(SVS(1),SFS());pWat=prog(WVS,WFS);if(ICE)pFal=prog(SVS(0),FFS);if(NL)pTul=prog(TUVS,GFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
   tN=noiseTex();tH=tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HG,{near:1});if(REG)tG=NL?regionTexN():regionTex();
   shTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SHN,SHN,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
@@ -1970,8 +1979,9 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   [[0,tN],[1,tW],[2,shTex],[3,tH],[4,tB],[5,tG]].forEach(([i,t])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
   const use=p=>{const u=p.u;gl.useProgram(p.P);u.uVP&&gl.uniformMatrix4fv(u.uVP,false,VP);u.uSM&&gl.uniformMatrix4fv(u.uSM,false,shM);u.uCam&&gl.uniform3fv(u.uCam,e);u.uSun&&gl.uniform3fv(u.uSun,SUN);u.uCar&&gl.uniform3fv(u.uCar,C.p);u.uCarF&&gl.uniform3fv(u.uCarF,C.F);u.uWB&&gl.uniform4f(u.uWB,X0-CELL/2,Z0-CELL/2,1/(NW*CELL),1/(NH*CELL));u.uT&&gl.uniform1f(u.uT,clock);u.uExp&&gl.uniform1f(u.uExp,cam.ex*.80);u.uIn&&gl.uniform1f(u.uIn,free?0:c.in);u.uLamp&&gl.uniform1f(u.uLamp,c.s>DARK[0]-9&&c.s<DARK[1]+9?0:1);return u};
-  let u=use(pSta);const obj=(m,M,own)=>{gl.uniformMatrix4fv(u.uM,false,M);gl.uniform1f(u.uOwn,own);gl.bindVertexArray(m.vao);draw(m.n)};
-  gl.uniform1f(u.uBrake,key.b&&state==='run'?1:0);const muddy=(m,M,h)=>{if(c.dirt>.01){gl.uniformMatrix4fv(u.uCarI,false,inv(M));gl.uniform1f(u.uMudH,h)}obj(m,M,1)};gl.uniform1f(u.uDirt,c.dirt);muddy(carM,C.body,1.35+V.cam[1]*.7);for(const w of C.wh)muddy(wheelM,w,1e4);gl.uniform1f(u.uDirt,0);if(nameM)obj(nameM,C.body,1);/* never muddy, so it can always be read */
+  const X=state==='menu'?showCar():null;// in the first screen the vehicle is the one of the garage
+  let u=use(X?pCar:pSta);const obj=(m,M,own)=>{gl.uniformMatrix4fv(u.uM,false,M);gl.uniform1f(u.uOwn,own);gl.bindVertexArray(m.vao);draw(m.n)};
+  gl.uniform1f(u.uBrake,key.b&&state==='run'?1:0);const muddy=(m,M,h)=>{if(X||c.dirt>.01){gl.uniformMatrix4fv(u.uCarI,false,inv(M));gl.uniform1f(u.uMudH,h)}obj(m,M,1)};gl.uniform1f(u.uDirt,c.dirt);if(X)paint(u);muddy(X?X.m:carM,C.body,1.35+V.cam[1]*.7);for(const w of C.wh)muddy(X?X.wm:wheelM,w,1e4);if(X){u=use(pSta);gl.uniform1f(u.uBrake,0)}gl.uniform1f(u.uDirt,0);if(nameM)obj(nameM,C.body,1);/* never muddy, so it can always be read */
   for(const q of cells)if(dist(q,e)<2600&&box(q.min,q.max))obj(q,ID,0);
   for(const q of flats)if(dist(q,e)<1500&&box(q.min,q.max))obj(q,ID,-1);for(const[m,M]of RL)obj(m,M,0);
   for(const b of boats){const a=b.y+Math.sin(clock*.2+b.x)*.12,r=Math.sin(clock*1.1+b.z)*.05;if(ball(b.x,0,b.z,6)&&Math.hypot(b.x-e[0],b.z-e[2])<1300)obj(b.m,mul(rotM([Math.cos(a),0,-Math.sin(a)],[0,1,0],[Math.sin(a),0,Math.cos(a)],b.x,.22+Math.sin(clock*.9+b.x)*.08,b.z),new Float32Array([Math.cos(r),Math.sin(r),0,0,-Math.sin(r),Math.cos(r),0,0,0,0,1,0,0,0,0,1])),0)}
@@ -1991,6 +2001,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   u=use(pSky);gl.uniformMatrix4fv(u.uIV,false,IV);draw(4,gl.TRIANGLE_STRIP);
   if(veil&&dist(veil,e)<1100&&box(veil.min,veil.max)){u=use(pFal);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);obj(veil,ID,0);gl.depthMask(true);gl.disable(gl.BLEND)}
   if(n){u=use(pPar);gl.uniform3f(u.uR,K.V[0],K.V[4],K.V[8]);gl.uniform3f(u.uU,K.V[1],K.V[5],K.V[9]);gl.bindVertexArray(partV);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.depthMask(true);gl.disable(gl.BLEND);stats.calls++}
+  if(X){u=use(pCar);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);obj(X.g,C.body,1);gl.depthMask(true);gl.disable(gl.BLEND)}// its glass, over all that is behind it
   gl.bindVertexArray(null);gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.DEPTH]);stats.cpu+=(performance.now()-t0-stats.cpu)*.05;hud()}
 const fmt=t=>t==null?'--':Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0'),shown={};
 function set(id,v){if(shown[id]!==v){shown[id]=v;$(id).textContent=v}}
@@ -2104,7 +2115,7 @@ function backOnTrack(){if(!lost())return;Object.assign(c,{s:past(),d:0,v:0,vd:0,
   const p=$('pen');p.hidden=true;void p.offsetWidth;p.hidden=false}// starts the "+2 s" again
 $('pen').addEventListener('animationend',()=>{$('pen').hidden=true});BK.addEventListener('pointerdown',e=>{e.preventDefault();backOnTrack()});
 const count=n=>{$('cd').textContent=n>0?n:'VIA!';lit=n>0?4-n:4};// the number and the lights on the gantry always change together
-function start(){if(!paused&&!mayPlay()){lock();return}/* a lap already begun can be finished */startAudio();card('home');won=0;if(!paused){suit(race?race.pl[race.cur].g:0);setName(race?race.pl[race.cur].name:'');$('lapRow').hidden=!!race;$('who').hidden=$('turn').hidden=!race;if(race){race.rec=false;$('who').textContent=race.pl[race.cur].name;$('turn').textContent='Tocca a '+race.pl[race.cur].name}}for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}reset();obsOn=true;placeObs(race?race.obs:rollObs());lap=1;lapT=0;lastT=null;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});count(3);$('cd').hidden=false;state='count';beep(440,.12)}
+function start(){if(!paused&&!mayPlay()){lock();return}/* a lap already begun can be finished */startAudio();card('home');won=0;if(!paused){suit(race?race.pl[race.cur].g:0);setName(race?race.pl[race.cur].name:'');$('lapRow').hidden=!!race;$('who').hidden=$('turn').hidden=!race;if(race){race.rec=false;$('who').textContent=race.pl[race.cur].name;$('turn').textContent='Tocca a '+race.pl[race.cur].name}}for(const k in key)key[k]=false;$('go').blur();$('ov').hidden=true;$('hud').hidden=$('ctl').hidden=false;if(paused){paused=false;return}showCar(false);reset();obsOn=true;placeObs(race?race.obs:rollObs());lap=1;lapT=0;lastT=null;cdT=3;Object.assign(E,{rpm:950,g:0,cut:0,thr:0,boost:0,lift:9,full:false});count(3);$('cd').hidden=false;state='count';beep(440,.12)}
 function pause(){if(state!=='run'&&!paused)return;if(paused)return start();paused=true;engine(0,0);$('sub').textContent='Pausa: '+(race?race.pl[race.cur].name+', ':'')+TK.name+', '+V.name;$('players').hidden=$('msg').hidden=$('trk').hidden=$('vehs').hidden=$('recB').hidden=$('garB').hidden=true;menuB.hidden=false;$('go').textContent='Continua';$('ov').hidden=false}
 // back to the first screen, where the track is chosen: the race is dropped, the world stays as it is and nothing is loaded again
 // after a race with more players the vehicles are again as they come, while who plays alone keeps the choices of the garage; keep: only passing by, they stay in any case
@@ -2127,7 +2138,7 @@ vehRow($('vehs'),veh,id=>{if(id===veh)return;setVeh(id);best=bestOf(TID);try{loc
 menuB.addEventListener('click',toMenu);
 // The records. A new one ends the race: the car goes back to the start and the driver writes a name. The time is already saved by then, so it can't be lost
 const NKEY='sterrato-webgl-name';
-function card(id){for(const k of['home','newrec','recsP','raceP','timeP','garP'])$(k).hidden=k!==id;if(gar!==(id==='garP')){gar=!gar;garA=2.5+clock*.09;$('ov').classList.toggle('gar',gar);if(!gar)showCar(false)}$('ov').scrollTop=0}
+function card(id){for(const k of['home','newrec','recsP','raceP','timeP','garP'])$(k).hidden=k!==id;if(gar!==(id==='garP')){gar=!gar;garA=2.5+clock*.09;$('ov').classList.toggle('gar',gar)}$('ov').scrollTop=0}
 function newRecord(){const t=won;toMenu(true);$('nrT').textContent=TK.name+', '+V.name;$('nrV').textContent=fmt(t);try{$('nrN').value=(localStorage.getItem(NKEY)||'').slice(0,12)}catch(e){}card('newrec')}
 // Cancel: the new time goes away and the records are again what they were before it
 $('nrX').addEventListener('click',()=>{RECS[RID(TID,veh)]=undo.l;best=undo.best;saveRecords(TID);try{if(best==null)localStorage.removeItem(BKEY());else localStorage.setItem(BKEY(),best)}catch(e){}$('nrN').blur();scrollTo(0,0);toMenu()});
@@ -2264,7 +2275,7 @@ async function misura(){const wait=ms=>new Promise(r=>setTimeout(r,ms)),out=[];$
 let HOLD=false;
 requestAnimationFrame(()=>setTimeout(()=>{try{const t0=performance.now();build();resize();reset();
   // draw a few places once, dust included, so nothing has to be prepared while driving
-  for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').className='';$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
+  for(const q of TK.warm){c.s=q;c.y=surfY(q,0,road(q));cam.init=false;parts.push({x:road(q+9).x,y:c.y+1,z:road(q+9).z,vx:0,vy:0,vz:0,r:.3,gr:0,t:.1,l:1,a:.1,c:[.4,.4,.3]});state='run';render(STEP)}reset();state='menu';showCar();stats.build=performance.now()-t0;$('go').disabled=$('garB').disabled=false;$('go').textContent='Partenza';last=performance.now();requestAnimationFrame(frame);if(QS.has('misura'))setTimeout(misura,1200)}catch(e){console.error(e);$('msg').className='';$('msg').textContent='La prova non è partita: '+String(e.message).slice(0,160);$('go').hidden=$('garB').hidden=true}},30));
 // for tests: move the car, look from anywhere, read the numbers
 window.GIOCO=window.FAROE={get lit(){return lit},get LIGHTS(){return LIGHTS},TID,MIST,TRACKS,SOLIDS,touch,OBL,SOFT,OBR,rollObs,placeObs,get obs(){return obs},get flung(){return flung},set dodge(v){dodge=v},get BW(){return V.w},get BL(){return V.l},VEHS,setVeh,setName,suit,KIT,RIMS,COLS,get SET(){return SET},get D(){return D},get gar(){return gar},get SHOW(){return SHOW},showCar,get garA(){return garA},set garA(v){garA=v},get veh(){return veh},get nameM(){return nameM},get name(){return nameT.slice(veh.length)},get TREES(){return TREES},get rocks(){return rocks},HOUSES,PADS,KINDS,limit,update,c,SIGNS,standUp,reach,TR,LIM,stats,road,ground,cam,key,sheep:()=>sheep,cows:()=>cows,horses:()=>horses,gulls:()=>gulls,get view(){return lastVP},get eye(){return lastE},backOnTrack,put(s,v=0,d=0){moved=true;c.s=s;c.d=d;c.v=v;c.vd=0;c.air=false;c.vy=0;c.yaw=0;c.st=0;blk=-9;c.back=c.wait=c.tries=c.held=0;c.y=surfY(s,d,road(s,d));cam.init=false},look(e,t,f){free=e&&{e,t,f}},auto(v){AUTO=v},step(n){for(let i=0;i<n;i++)update(STEP)},draw:()=>render(STEP),gl,get state(){return state},set state(v){state=v},unpause(){paused=false;$('ov').hidden=true},get lapT(){return lapT},get size(){return[W,H,size]},get best(){return best},E,get A(){return A},get pens(){return pens},DARK};
 // Offline support: only over https or localhost

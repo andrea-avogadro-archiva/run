@@ -87,6 +87,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Pulsante «In pista», con 2 secondi di penalità (v.9)
 - [x] Mappa del percorso sotto il contachilometri, con un puntino dove si trova la macchina (v.31)
 - [x] Quattordici difficoltà nuove sui sei percorsi: chicane, S, strettoie, dossi, buche e un tratto di ghiaccio (v.31). Bosco, Montagna e Olanda hanno curve nuove, quindi i record ripartono da zero
+- [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (`knockOff` e `SCRAPE`, in `index.html`)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo

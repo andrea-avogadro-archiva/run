@@ -21,6 +21,8 @@ I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
 Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni partenza è di nuovo pulito.
 
+Chi urta un guard rail, un muro o qualcos'altro a bordo strada perde velocità: poca se lo sfiora, fino a un quarto se ci va contro forte, e continua a perderne finché ci resta appoggiato. In curva conviene frenare, non appoggiarsi alla barriera.
+
 La strada è larga 8,8 m ovunque e l'auto 1,8 m; alberi, rocce e macchine hanno le misure di quelli veri. Tutto ciò che si può raggiungere uscendo di strada ferma l'auto: se resta bloccata, basta tenere premuto il gas (con una freccia per scegliere il lato) e si libera da sola.
 
 A ogni giro ci sono da uno a quattro **ostacoli a sorpresa**, sempre in posti diversi, dove si vedono in tempo e c'è spazio per girarci attorno; in una gara con più giocatori sono gli stessi per tutti.

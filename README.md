@@ -13,6 +13,17 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 - **Islanda**: il monte Kirkjufell con la sua cascata, una strettoia tra rocce di lava lungo il fiordo, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, una discesa ghiacciata dove si scivola e si frena in quasi il doppio dello spazio, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
 - **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, due curve strette intorno alle fattorie, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati, una chicane tra le barriere e un viale di pioppi sterrato con buche e fango.
 
+| Percorso | Lunghezza di un giro | In gara | Mappa |
+|---|---|---|---|
+| **Isole Faroe** | 4,76 km | <img src="percorsi/faroe.jpg" width="320" alt="Isole Faroe: il percorso visto in gara"> | <img src="percorsi/faroe-mappa.svg" width="320" alt="Isole Faroe: la mappa del percorso"> |
+| **Bosco** | 4,04 km | <img src="percorsi/bosco.jpg" width="320" alt="Bosco: il percorso visto in gara"> | <img src="percorsi/bosco-mappa.svg" width="320" alt="Bosco: la mappa del percorso"> |
+| **Canyon** | 5,12 km | <img src="percorsi/canyon.jpg" width="320" alt="Canyon: il percorso visto in gara"> | <img src="percorsi/canyon-mappa.svg" width="320" alt="Canyon: la mappa del percorso"> |
+| **Montagna** | 5,58 km | <img src="percorsi/montagna.jpg" width="320" alt="Montagna: il percorso visto in gara"> | <img src="percorsi/montagna-mappa.svg" width="320" alt="Montagna: la mappa del percorso"> |
+| **Islanda** | 4,41 km | <img src="percorsi/islanda.jpg" width="320" alt="Islanda: il percorso visto in gara"> | <img src="percorsi/islanda-mappa.svg" width="320" alt="Islanda: la mappa del percorso"> |
+| **Olanda** | 4,88 km | <img src="percorsi/olanda.jpg" width="320" alt="Olanda: il percorso visto in gara"> | <img src="percorsi/olanda-mappa.svg" width="320" alt="Olanda: la mappa del percorso"> |
+
+Le mappe sono tutte nella stessa scala; la lineetta gialla è la partenza.
+
 I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
 
 - **Rally**: la più veloce su strada (160 km/h), ma soffre erba, fango e guado.
@@ -96,6 +107,7 @@ La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
+| `percorsi/` | Immagini e mappe dei percorsi per questo README; il gioco non le usa |
 | `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |

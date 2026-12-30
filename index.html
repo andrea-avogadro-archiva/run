@@ -146,7 +146,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.37</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.38</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -571,7 +571,7 @@ const vec3 HB[8]=vec3[8](vec3(.26,.085,.028),vec3(.15,.050,.020),vec3(.020,.017,
 void main(){vec3 p=aP,n=aN;vC=vec4(aC.rgb*aC.rgb,aC.a);vE=aE;${I?`
   int part=int(aE.y*255.+.5);float ph=aJ.y;
   if(part==2){float g=smoothstep(-.2,.5,sin(uT*.35+ph*7.));p.y-=g*.33;p.y+=g*.02*sin(uT*7.+ph);p.z-=g*.06;}// a sheep's head, down to graze and up again
-  if(part==10){float g=smoothstep(-.35,.35,sin(uT*.22+ph*7.)),k=clamp((-p.z-.7)/.45,0.,1.);p.y-=g*k*.98;p.y+=g*k*.02*sin(uT*5.+ph);p.x+=k*(1.-g)*.10*sin(uT*.5+ph*3.);}// a cow's neck and head: the farther from the shoulders, the lower they go
+  if(part==10||part==29){float g=smoothstep(-.35,.35,sin(uT*.22+ph*7.)),k=clamp((-p.z-.7)/.45,0.,1.);p.y-=g*k*.98;p.y+=g*k*.02*sin(uT*5.+ph);p.x+=k*(1.-g)*.10*sin(uT*.5+ph*3.);}// a cow's neck and head: the farther from the shoulders, the lower they go
 ${ICE?`  if(part>15&&part<20){float g=smoothstep(-.55,-.05,sin(uT*.19+ph*7.)),k=smoothstep(0.,.36,dot(p.yz-vec2(1.08,-.42),vec2(.70,-.71))),a=-.80*g,q=cos(a),r=sin(a);// a horse: the head turns at the nape, then the whole neck goes down from the shoulders
     if(part==17||part==19){vec2 m=p.yz-vec2(1.63,-.95);k=1.;p.yz=vec2(1.63,-.95)+vec2(m.x*q+m.y*r,m.y*q-m.x*r);n.yz=vec2(n.y*q+n.z*r,n.z*q-n.y*r);}
     a=k*g*(1.50+.03*sin(uT*4.+ph));q=cos(a);r=sin(a);vec2 m=p.yz-vec2(1.08,-.46);p.yz=vec2(1.08,-.46)+vec2(m.x*q+m.y*r,m.y*q-m.x*r);n.yz=vec2(n.y*q+n.z*r,n.z*q-n.y*r);p.x+=k*(1.-g)*.05*sin(uT*.6+ph*3.);}
@@ -580,7 +580,7 @@ ${ICE?`  if(part>15&&part<20){float g=smoothstep(-.55,-.05,sin(uT*.19+ph*7.)),k=
 `:''}  if(part==9)p.y+=sin(uT*.8+ph*6.28+p.x*.12)*.07;// a salmon pen, riding the swell
   if(part==3){float f=sin(uT*(5.+ph)+ph*9.)*smoothstep(-.3,.5,sin(uT*.5+ph*5.));p.y+=abs(p.x)*f*.55;}// a gull's wing
   if(aJ.w!=0.&&p.y>0.){float q=cos(aJ.w),r=sin(aJ.w);p=vec3(p.x,p.y*q-p.z*r,p.y*r+p.z*q);n=vec3(n.x,n.y*q-n.z*r,n.y*r+n.z*q);}// a sign that has been knocked over
-  if(aE.z>.5)vC.rgb*=${ICE?'aJ.z>6.5?(part==18||part==19||part==27?HM[int(aJ.z-6.5)]:HB[int(aJ.z-6.5)]):':''}TN[int(aJ.z+.5)];
+  if(aE.z>.5||part==28||part==29)vC.rgb*=${ICE?'aJ.z>6.5?(part==18||part==19||part==27?HM[int(aJ.z-6.5)]:HB[int(aJ.z-6.5)]):':''}TN[int(aJ.z+.5)];
   float c=cos(aI.w),s=sin(aI.w);p*=aJ.x;p=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x)+aI.xyz;n=vec3(c*n.x+s*n.z,n.y,c*n.z-s*n.x);`
   :`p=(uM*vec4(p,1.)).xyz;n=mat3(uM)*n;${REG?`int part=int(aE.y*255.+.5);
   if(part==13){float d=length(p-uCam);p.y+=(aE.z*2.-1.)*max(.006,d*.00032)*(1.-smoothstep(45.,130.,d));}// a wire: never much thinner than a point of the screen, and gone before it becomes a smudge
@@ -593,6 +593,7 @@ ${CLOSE?`  if(part==25){a*=uPaint*uPaint;if(uLiv>.5)livery((uCarI*vec4(vP,1.)).x
   if(part==11){float x=vP.x-vP.z*.25,q=texture(uN,vec2(x*.19,vP.y*.014+uT*.36)).b*.55+texture(uN,vec2(x*.47+.4,vP.y*.030+uT*.62)).b*.45;a=mix(vec3(.25,.35,.40),vec3(.97),smoothstep(.30,.52,q));}// a great waterfall: long threads of water
   if(part==12){float q=texture(uN,vec2(vP.x+vP.z,vP.y*2.)*.045).b;a*=.70+.55*q;}// ice
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
+  if(part==28||part==29){float w=fwidth(vE.z)*.7+.01;a=mix(a,vec3(.80,.77,.70),smoothstep(.5-w,.5+w,vE.z))*gl;gl=.10;}// a cow's coat: vE.z draws the edge of the white patches, sharp at any distance; vC.a is how much light gets there
   if(part==7)a*=.68+.6*texture(uN,vec2(vP.x+vP.z,vP.y)*.22).a;// rough concrete and stone
 ${ICE?`if(part==23)a=mix(a,vec3(.60,.57,.52),smoothstep(.47,.53,vE.z));
   if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
@@ -730,7 +731,7 @@ class Mesh{
   constructor(){this.f=[];this.b=[];this.T=null;this.min=[1e9,1e9,1e9];this.max=[-1e9,-1e9,-1e9]}
   at(x,y,z,yaw=0,k=1){this.T=[x,y,z,Math.cos(yaw),Math.sin(yaw),k];return this}
   v(p,n,c,o){let[x,y,z]=p,[a,b,d]=n;const T=this.T;if(T){const X=(T[3]*x+T[4]*z)*T[5]+T[0],Z=(T[3]*z-T[4]*x)*T[5]+T[2];y=y*T[5]+T[1];x=X;z=Z;[a,d]=[T[3]*a+T[4]*d,T[3]*d-T[4]*a]}
-    this.f.push(x,y,z);const h=hex(c),q=v=>Math.round(clamp(v,-1,1)*127);this.b.push(q(a)&255,q(b)&255,q(d)&255,0,h[0],h[1],h[2],Math.round((o.g||0)*255),Math.round((o.e||0)*255),o.p||0,o.f?255:0,Math.round((o.t||0)*255));
+    this.f.push(x,y,z);const h=hex(c),q=v=>Math.round(clamp(v,-1,1)*127);this.b.push(q(a)&255,q(b)&255,q(d)&255,0,h[0],h[1],h[2],Math.round((o.g||0)*255),Math.round((o.e||0)*255),o.p||0,Math.round((o.f||0)*255),Math.round((o.t||0)*255));
     const m=this.min,M=this.max;if(x<m[0])m[0]=x;if(y<m[1])m[1]=y;if(z<m[2])m[2]=z;if(x>M[0])M[0]=x;if(y>M[1])M[1]=y;if(z>M[2])M[2]=z}
   tri(a,b,c,col,o={},N){const n=N||nrm(a,b,c);for(const[p,i]of[[a,0],[b,1],[c,2]])this.v(p,N&&N.length===3&&Array.isArray(N[0])?N[i]:n,col,o)}
   quad(a,b,c,d,col,o={},N){if(N){this.tri(a,b,c,col,o,[N[0],N[1],N[2]]);this.tri(a,c,d,col,o,[N[0],N[2],N[3]])}else{const n=nrm(a,b,c,d);for(const p of[a,b,c,a,c,d])this.v(p,n,col,o)}}
@@ -741,7 +742,7 @@ class Mesh{
   grid(nu,nv,fn,col,o={},flip=1){const P=[],N=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)P.push(fn(i/nu,j/nv));const at=(i,j)=>P[clamp(j,0,nv)*(nu+1)+clamp(i,0,nu)];
     for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const a=at(i-1,j),b=at(i+1,j),c=at(i,j-1),d=at(i,j+1);const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[d[0]-c[0],d[1]-c[1],d[2]-c[2]];
       let x=u[1]*w[2]-u[2]*w[1],y=u[2]*w[0]-u[0]*w[2],z=u[0]*w[1]-u[1]*w[0];const l=(Math.hypot(x,y,z)||1)*flip;N.push([x/l,y/l,z/l])}
-    if(o.vc){for(let j=0;j<nv;j++)for(let i=0;i<nu;i++)for(const[a,b]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const k=(j+b)*(nu+1)+i+a;this.v(P[k],N[k],col((i+a)/nu,(j+b)/nv),o)}return}
+    if(o.vc){for(let j=0;j<nv;j++)for(let i=0;i<nu;i++)for(const[a,b]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){const k=(j+b)*(nu+1)+i+a,c=col((i+a)/nu,(j+b)/nv);Array.isArray(c)?this.v(P[k],N[k],...c):this.v(P[k],N[k],c,o)}return}
     for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){let c=typeof col==='function'?col((i+.5)/nu,(j+.5)/nv):col,q=o;if(!c)continue;if(Array.isArray(c)){q=c[1];c=c[0]}
       const k=[j*(nu+1)+i,j*(nu+1)+i+1,(j+1)*(nu+1)+i+1,(j+1)*(nu+1)+i];this.quad(P[k[0]],P[k[1]],P[k[2]],P[k[3]],c,q,k.map(t=>N[t]))}}
   ball(x,y,z,rx,ry,rz,c,o={},nu=10,nv=7,bump){this.grid(nu,nv,(u,v)=>{const a=u*Math.PI*2,b=v*Math.PI,k=bump?bump(u%1,v):1;return[x+Math.cos(a)*Math.sin(b)*rx*k,y+Math.cos(b)*ry*k,z+Math.sin(a)*Math.sin(b)*rz*k]},c,o)}
@@ -984,24 +985,50 @@ function farIslands(){const M=new Mesh(),R=prng(9);for(const[x,z,rx,rz,h]of[[-23
 function sheepMesh(own){const M=new Mesh(),w=own||'#ffffff',F=own?{}:{f:1};// looking along -z
   M.ball(0,.56,.02,.31,.31,.47,w,F,12,8,(u,v)=>1+.07*Math.sin(u*37)*Math.sin(v*21)+.05*Math.sin(u*63+v*40));M.ball(0,.70,-.36,.17,.19,.2,w,{...F,p:2},8,6);M.ball(0,.62,.46,.06,.11,.06,w,F,6,4);
   M.ball(0,.80,-.58,.085,.095,.17,'#2c2622',{p:2},8,6);for(const s of[-1,1]){M.ball(s*.13,.86,-.50,.07,.028,.035,'#2c2622',{p:2},6,4);for(const z of[-.24,.27])M.tube([s*.14,.02,z],[s*.15,.42,z],.03,.045,'#2c2622',{},5)}return M.done(!own)}
-// a dairy cow, 1.4 m at the shoulders and 2.4 m long, with patches, horns and a bell; looking along -z like the sheep
-function cowMesh(own){const M=new Mesh(),X=own||'#ffffff',T=own?{}:{f:1},H=own?{p:10}:{f:1,p:10},h={p:10},W='#efe9dc',D='#2a2320',pow=(v,e)=>Math.sign(v)*Math.abs(v)**e;
-  M.grid(22,16,(u,v)=>{const a=u*6.2832,z=-.92+v*1.9,r=Math.min(1,Math.sin(Math.PI*clamp(v*.96+.02))**.42),b=.5+.5*Math.cos((v-.55)*5);return[pow(Math.cos(a),.72)*.35*r,.98+pow(Math.sin(a),.72)*(Math.sin(a)<0?.36+.09*b:.40)*r,z]},(u,v)=>gn(Math.cos(u*6.2832)*1.3+4,v*3.6+Math.sin(u*6.2832)*.9)>.02?[W,{}]:[X,T],{},-1);
-  M.tube([0,1.10,-.70],[0,1.38,-1.22],.235,.135,X,H,8);M.ball(0,1.43,-1.36,.135,.15,.22,X,H,9,7);M.ball(0,1.33,-1.56,.095,.095,.14,W,h,8,6);M.ball(0,1.31,-1.67,.075,.065,.05,'#b98d80',h,7,5);
-  for(const s of[-1,1]){M.ball(s*.21,1.47,-1.27,.11,.035,.055,X,H,6,4);M.tube([s*.08,1.55,-1.27],[s*.17,1.64,-1.29],.026,.018,'#d9cfb6',h,5);M.tube([s*.17,1.64,-1.29],[s*.17,1.74,-1.34],.018,.004,'#8d8270',h,5);M.ball(s*.115,1.46,-1.45,.022,.026,.026,'#0f0c0a',{p:10,g:.5},5,4);
-    for(const z of[-.62,.70]){M.tube([s*.19,.42,z+(z>0?.05:0)],[s*.20,.92,z],.062,.115,X,T,7);M.tube([s*.19,.09,z],[s*.19,.44,z+(z>0?.05:0)],.043,.060,W,{},6);M.tube([s*.19,0,z-.02],[s*.19,.10,z],.062,.050,D,{},6)}}
-  M.ball(0,.60,.50,.15,.13,.19,'#d3a193',{},8,6);M.tube([0,1.26,.95],[0,.62,1.05],.028,.018,X,T,5);M.ball(0,.54,1.05,.045,.12,.045,D,{},6,5);
-  M.tube([0,1.13,-1.0],[0,1.18,-1.06],.225,.205,'#8a2a1c',h,9);M.tube([0,.86,-1.06],[0,.98,-1.05],.075,.045,'#c79a35',{p:10,g:.5},8);return M.done(!own)}
+// a tube through rings [y, z, half width, half height, how far to the side], each square to the way it goes; lofted: the same for Mesh.grid
+const ringAt=(S,v)=>{const q=v*(S.length-1),i=Math.min(S.length-2,Math.floor(q)),t=q-i,p=[S[Math.max(0,i-1)],S[i],S[i+1],S[Math.min(S.length-1,i+2)]];return[0,1,2,3,4].map(k=>{const a=p[0][k]||0,b=p[1][k]||0,c=p[2][k]||0,d=p[3][k]||0,w=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));return k===2||k===3?Math.max(.004,w):w})};
+const hoop=(S,v,a,k=1)=>{const p=ringAt(S,v),q=ringAt(S,Math.min(1,v+.02)),o=ringAt(S,Math.max(0,v-.02)),dy=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dy,dz)||1,c=Math.sin(a)*p[3]*k;return[Math.cos(a)*p[2]*k+p[4],p[0]+c*dz/l,p[1]-c*dy/l]},lofted=(S,n,m,c,o)=>[n,m,(u,v)=>hoop(S,v,u*6.2832),c,o];
+// A dairy cow, 1.4 m at the shoulders and 2.4 m long, looking along -z like the sheep: hips, hollow flanks, shoulders, a deep belly, legs with their joints.
+// own: the colour of one on the road, seen from close by, with twice the detail; without it, those of the herds.
+// Parts: 28 the coat, 29 the coat of the neck and head, which go down to graze with part 10. Their f is over .5 where the coat is white, their g how much light gets there
+function cowMesh(own){const M=new Mesh(),X=own||'#ffffff',n=(a,b)=>own?a:b,h={p:10},D='#3a322d',up=a=>-Math.sin(a),hill=(x,m,w)=>Math.exp(-(((x-m)/w)**2));
+  const coat=(p,f,g)=>[X,{p,f:clamp(.5+f),g:clamp(g)}],skin=(S,nu,nv,p,white,light,bump)=>M.grid(nu,nv,(u,v)=>{const a=(u+.25)*6.2832;return hoop(S,v,a,bump?bump(a,v):1)},(u,v)=>{const a=(u+.25)*6.2832,q=hoop(S,v,a);return coat(p,white(q,a,v),light(a,v,q))},{vc:1});
+  const spots=(x,y,z)=>1.5*gn(z*1.75+x*1.3+7.3,y*1.7-x*1.9+3.1)+.10;
+  // (u+.25): the seam, where the light doesn't match, is under the belly
+  // a ring that goes towards the head has its first half, a from 0 to pi, below: up(a) is 1 along the back and -1 under the belly
+  // the body, from the rump to the chest. Bumps: hip bones, thighs, shoulder blades, the hollow in front of the hips
+  skin([[1.17,1.00,.03,.04],[1.13,.97,.15,.17],[1.05,.86,.235,.30],[1.00,.62,.285,.375],[.955,.28,.335,.425],[.945,-.08,.345,.435],[.975,-.42,.300,.405],[1.01,-.68,.235,.345],[1.03,-.86,.150,.235],[1.04,-.95,.02,.03]],n(26,15),n(26,13),28,(q,a,v)=>spots(...q),
+    (a,v)=>.50+.50*sst(-1,.35,up(a))-.16*hill(v,.40,.07)*hill(up(a),.35,.35),
+    (a,v)=>{const c=Math.abs(Math.cos(a)),t=up(a);return 1-.10*c*Math.max(0,t)+.13*hill(v,.31,.045)*hill(t,.72,.22)-.12*hill(v,.40,.06)*hill(t,.45,.35)+.10*hill(v,.21,.09)*hill(t,-.05,.5)*c+.10*hill(v,.70,.07)*hill(t,.15,.5)*c+.035*hill(c,0,.22)*(t>0)});
+  // the neck, deeper below where the skin hangs, and the head with its white blaze
+  const NK=[[1.10,-.56,.17,.27],[1.14,-.78,.155,.265],[1.23,-.97,.120,.215],[1.33,-1.13,.095,.160],[1.41,-1.25,.075,.115]],HD=[[1.515,-1.215,.03,.035],[1.505,-1.26,.095,.085],[1.455,-1.355,.112,.120],[1.38,-1.46,.090,.112],[1.30,-1.565,.070,.086],[1.245,-1.635,.074,.076],[1.205,-1.69,.066,.062],[1.19,-1.71,.01,.01]];
+  skin(NK,n(14,9),n(8,4),29,(q,a,v)=>.9*(.28-v)+.5*gn(q[1]*4,q[2]*4),(a,v)=>.55+.45*sst(-1,.2,up(a)),(a,v)=>1+.22*Math.max(0,-up(a))**6*Math.sin(v*3.14));
+  M.grid(n(14,9),n(14,8),(u,v)=>hoop(HD,v,(u+.25)*6.2832),(u,v)=>{const a=(u+.25)*6.2832,q=hoop(HD,v,a),t=up(a);return v>.80?['#b58a7e',h]:coat(29,t>0?(.034+.030*v-Math.abs(q[0]))*9:-.4,.62+.38*sst(-1,.3,t)-.18*hill(v,.36,.09)*hill(t,.35,.3))},{vc:1});
+  for(const s of[-1,1]){
+    // ears, each a hollow leaf with a yellow tag, horns, eyes and nostrils
+    M.grid(n(8,5),n(5,3),(u,v)=>{const a=u*6.2832,w=Math.sin(Math.PI*(.12+.88*v))**.7;return[s*(.085+.19*v),1.475-.035*v+Math.cos(a)*.055*w,-1.265+Math.sin(a)*.018*w+.02*v]},(u,v)=>coat(29,-.4,.6+.4*v),{vc:1},s);
+    M.box(s*.215-.022,1.375,-1.29,s*.215+.022,1.425,-1.28,'#f0c21c',h);
+    M.tube([s*.07,1.55,-1.25],[s*.135,1.60,-1.27],.024,.018,'#d9cfb6',h,n(7,4));M.tube([s*.135,1.60,-1.27],[s*.150,1.68,-1.31],.018,.004,'#8d8270',h,n(7,4));
+    M.ball(s*.100,1.445,-1.405,.018,.024,.026,'#0c0a08',{p:10,g:.6},n(8,4),n(6,3));if(own)M.ball(s*.036,1.222,-1.692,.014,.013,.012,'#3a2622',h,6,4);
+    // the legs: front ones straight, back ones with a wide thigh and the hock bent backwards; white from the knee down, not all at the same height, and higher up with the patches of the body
+    const x=s*.165,leg=(S,k)=>{skin(S.map(q=>[q[0],q[1],q[2],q[3],x+s*(q[4]||0)]),n(11,6),n(16,8),28,q=>lerp((.50+k-q[1])*3+.35*gn(q[2]*6+s*3,q[1]*5+k*40),spots(...q),sst(.62,.80,q[1])),(a,v,q)=>(.62+.38*sst(-1,.5,Math.cos(a)*s))*(1-.22*sst(.62,.85,q[1])));
+      const[y,z]=S[S.length-1];for(const e of n([-1,1],[0]))M.tube([x+e*.027,0,z-.022],[x+e*.022,y+.035,z],n(.040,.062),n(.032,.048),D,{g:.12},n(8,6))};
+    leg([[1.06,-.56,.07,.15,.02],[.86,-.58,.088,.135,.01],[.68,-.60,.068,.092],[.52,-.61,.053,.064],[.42,-.615,.053,.060],[.34,-.605,.037,.043],[.18,-.60,.034,.040],[.12,-.61,.046,.050],[.06,-.63,.040,.044]],s*.05);
+    leg([[1.10,.68,.08,.20,.03],[.92,.68,.105,.215,.02],[.74,.71,.082,.150,.01],[.60,.78,.055,.090],[.49,.85,.043,.068],[.42,.855,.040,.054],[.30,.825,.034,.041],[.17,.80,.035,.041],[.12,.79,.046,.050],[.06,.77,.040,.044]],-s*.04);
+    if(own)for(const z of[.44,.58])M.tube([s*.065,.53,z],[s*.07,.455,z],.017,.012,'#c08c7e',{},6)}
+  M.ball(0,.61,.52,.135,.115,.17,'#cf9f90',{},n(12,7),n(8,5));
+  // the tail, with a white tuft
+  skin([[1.22,.93,.03,.03],[1.19,1.00,.028,.030],[1.12,1.045,.021,.023],[.80,1.04,.015,.017],[.62,1.035,.018,.020],[.52,1.04,.040,.042],[.40,1.05,.034,.036],[.30,1.05,.004,.004]],n(8,4),n(14,7),28,q=>(.62-q[1])*4,()=>.9);
+  // the collar goes round the neck, its bell hangs below
+  const K=.47,B=hoop(NK,K,Math.PI/2,1.24);M.grid(n(18,10),1,(u,v)=>hoop(NK,K-.035+v*.07,u*6.2832,1.05+.20*Math.max(0,Math.sin(u*6.2832))**6),'#a3321f',h);M.tube([0,B[1]-.105,B[2]],[0,B[1]+.005,B[2]],.052,.034,'#c79a35',{p:10,g:.5},n(12,6));return M.done(!own)}
 // An Icelandic horse, 1.35 m at the shoulders: sturdy, with short legs, a thick mane on both sides of the neck and a long tail; looking along -z like the others.
 // Parts: 16 the neck and 17 the head, which go down to graze; 18, 19 and 27 the mane, the forelock and the tail, in their own colour; 23 the patches, white on the piebald ones
 function horseMesh(){const M=new Mesh(),T={f:1},W='#ffffff',D='#1c1815',N={f:1,p:16},H={f:1,p:17},h={p:17};
-  // a tube through rings [y, z, half width, half height], each square to the way it goes
-  const at=(S,v)=>{const q=v*(S.length-1),i=Math.min(S.length-2,Math.floor(q)),t=q-i,p=[S[Math.max(0,i-1)],S[i],S[i+1],S[Math.min(S.length-1,i+2)]];return[0,1,2,3].map(k=>{const a=p[0][k],b=p[1][k],c=p[2][k],d=p[3][k],w=b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));return k>1?Math.max(.004,w):w})};
-  const ring=(S,v,a,k=1)=>{const p=at(S,v),q=at(S,Math.min(1,v+.02)),o=at(S,Math.max(0,v-.02)),dy=q[0]-o[0],dz=q[1]-o[1],l=Math.hypot(dy,dz)||1,c=Math.sin(a)*p[3]*k;return[Math.cos(a)*p[2]*k,p[0]+c*dz/l,p[1]-c*dy/l]},loft=(S,n,m,c,o)=>M.grid(n,m,(u,v)=>ring(S,v,u*6.2832),c,o);
+  const loft=(...a)=>M.grid(...lofted(...a));
   loft([[1.03,-.72,.03,.05],[1.01,-.66,.17,.22],[.98,-.48,.255,.340],[.94,-.15,.300,.350],[.93,.15,.315,.350],[.98,.42,.295,.325],[1.02,.62,.23,.27],[1.05,.75,.11,.16],[1.05,.79,.01,.02]],14,14,W,{f:1,p:23});
   const NK=[[1.03,-.34,.18,.28],[1.19,-.53,.17,.265],[1.39,-.71,.13,.205],[1.54,-.86,.10,.155],[1.63,-.95,.065,.095]],HD=[[1.68,-.90,.03,.04],[1.63,-.97,.088,.115],[1.52,-1.07,.092,.122],[1.40,-1.17,.070,.090],[1.29,-1.265,.060,.070],[1.23,-1.315,.045,.050],[1.215,-1.33,.005,.006]];
   loft(NK,10,6,W,N);loft(HD,10,10,(u,v)=>v>.70?['#4a3d38',h]:[W,H],{});
-  for(const s of[-1,1]){M.grid(9,3,(u,v)=>ring(NK,.10+u*.90,s>0?-1.5708+v*(1.45+.55*gn(u*9,s*3)):-1.5708-v*(1.45+.55*gn(u*9,s*3)),1.10+.07*v),W,{f:1,p:18},-s);
+  for(const s of[-1,1]){M.grid(9,3,(u,v)=>hoop(NK,.10+u*.90,s>0?-1.5708+v*(1.45+.55*gn(u*9,s*3)):-1.5708-v*(1.45+.55*gn(u*9,s*3)),1.10+.07*v),W,{f:1,p:18},-s);
     M.tube([s*.055,1.67,-.955],[s*.075,1.80,-.965],.034,.006,W,H,5);M.ball(s*.083,1.555,-1.085,.014,.022,.022,'#0b0908',{p:17,g:.6},5,4);M.ball(s*.036,1.262,-1.325,.012,.012,.012,'#0b0908',h,4,3);
     for(const z of[-.46,.56]){const b=z>0,k=b?.06:0;M.tube([s*.155,.44,z+k],[s*(b?.17:.15),.95,z-(b?.03:0)],.072,b?.165:.125,W,T,7);M.tube([s*.155,.13,z+(b?.03:0)],[s*.155,.46,z+k],.048,.070,W,T,6);M.tube([s*.155,.07,z-.02+(b?.03:0)],[s*.155,.15,z+(b?.03:0)],.070,.054,W,{f:1,p:27},6);M.tube([s*.155,0,z-.035+(b?.03:0)],[s*.155,.08,z-.015+(b?.03:0)],.074,.062,D,{},6)}}
   M.ball(0,1.665,-1.005,.066,.052,.125,W,{f:1,p:19},7,5);// the forelock
@@ -1776,7 +1803,7 @@ function obsMeshes(){const R=prng(77),mk=f=>{const M=new Mesh();f(M);return M.do
   const drum=(c,d)=>mk(M=>{const L=[[-.52,.35,d],[-.49,.37,d],[-.46,.35,c],[-.2,.35,c],[-.17,.372,d],[-.14,.35,'#f2f2f2'],[.14,.35,'#f2f2f2'],[.17,.372,d],[.2,.35,c],[.46,.35,c],[.49,.37,d],[.52,.35,d]];
     for(let i=0;i<L.length-1;i++)M.tube([0,L[i][0],0],[0,L[i+1][0],0],L[i][1],L[i+1][1],L[i+(i%2)][2]||c,{g:.35},16);M.tube([0,.44,0],[0,.5,0],.33,.33,c,{g:.2},14);M.tube([0,-.44,0],[0,-.5,0],.33,.33,c,{g:.2},14);M.tube([.18,.5,0],[.18,.53,0],.05,.05,'#33363a',{},8)});
   const rock=(M,x,y,z,k,q)=>M.ball(x,y,z,k,k*.82,k*.9,'#8b8883',{p:7},12,9,(u,v)=>.84+.3*gn(Math.cos(u*6.2832)*1.3+v*2.6+q,Math.sin(u*6.2832)*1.3+q*3));
-  const own=NL?{bike:['#17191b','#9a211a','#2a5a6a'].map(c=>bikeMesh(c,true)),cow:['#1c1816','#5a2c18'].map(c=>cowMesh(c))}:{};
+  const own=NL?{bike:['#17191b','#9a211a','#2a5a6a'].map(c=>bikeMesh(c,true)),cow:['#453b35','#87502f'].map(c=>cowMesh(c))}:{};
   return{...own,sheep:[0,1,2].map(i=>sheepMesh(['#e2dccf','#cfc4ae','#5a4a3e'][i])),
     // a bale: straw pressed together, two strings round it, a few blades sticking out
     hay:mk(M=>{const X=.76,Y=.46,Z=.44,q=['#cfa964','#d6b272','#c39a55','#dcbb80','#b68d49'];for(const[a,b,o]of[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,0,1],[0,1,0],[-1,0,0]],[[0,0,-1],[0,1,0],[1,0,0]],[[1,0,0],[0,0,-1],[0,1,0]],[[1,0,0],[0,0,1],[0,-1,0]]]){const S=[X,Y,Z],P=(u,v)=>[0,1,2].map(k=>(a[k]*u+b[k]*v+o[k])*S[k]);

@@ -44,6 +44,7 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 - [x] Verificare quali ostacoli si possono aggiungere senza appesantire il disegno (v.21)
 - [x] Mantenere l'effetto degli ostacoli che si rompono (v.21)
 - [x] Misurare gli ostacoli sull'iPad: da 46 a 53 fotogrammi al secondo a nitidezza piena (tabella al punto 13)
+- [x] Mucche con più volume, sulla strada in Olanda e nei prati di Olanda e Montagna, senza più triangoli nelle mandrie (v.38)
 
 Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni, in Olanda biciclette in città e mucche in campagna.
 
@@ -88,6 +89,9 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Mappa del percorso sotto il contachilometri, con un puntino dove si trova la macchina (v.31)
 - [x] Quattordici difficoltà nuove sui sei percorsi: chicane, S, strettoie, dossi, buche e un tratto di ghiaccio (v.31). Bosco, Montagna e Olanda hanno curve nuove, quindi i record ripartono da zero
 - [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (v.32; `knockOff` e `SCRAPE`, in `index.html`)
+- [x] Islanda: la strettoia lungo il fiordo non è più tra i massi, è la strada che si restringe tra due guard rail; niente gabbiani dalla salita fino alla fine del ghiaccio (v.37)
+- [x] Islanda: ghiaccio più scivoloso e più spruzzi nel guado; Olanda: gabbiani solo lungo la diga, dove c'è il mare (v.37)
+- [x] Montagna: le case sono baite di tronchi, negli stessi posti di prima; la chiesetta resta in muratura (v.39; `hut`, in `index.html`)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo
@@ -133,7 +137,9 @@ Gli ostacoli (punto 3) ci sono: si può fare.
   | Montagna | 47,8 | 55,0 | 56,6 | 49,0 |
 
 - [x] Alleggerire i punti dove sull'iPad i fotogrammi scendono a 40 (v.36): montagne colorate, ghiaccio e laguna in Islanda, tulipani e città lontana in Olanda, polvere ovunque
-- [ ] Riprovare quei punti sull'iPad con la v.36 (`?auto&pista=islanda`, `?auto&pista=olanda`, `?auto&pista=montagna`): almeno 50 fotogrammi al secondo
+- [x] Riprovare quei punti sull'iPad con la v.36 (`?auto&pista=islanda`, `?auto&pista=olanda`, `?auto&pista=montagna`): almeno 50 fotogrammi al secondo
+- [x] Barconi tipici nei canali di Amsterdam: tjalk e luxe motor, fermi agli ormeggi (v.40)
+- [ ] Riprovare sull'iPad le vie di Amsterdam con i barconi (`?auto&pista=olanda`): fotogrammi al secondo nel primo chilometro
 - [ ] Provare sull'iPad la nitidezza fissa: niente interruzioni, almeno 50 fotogrammi al secondo anche con il gioco installato
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
@@ -175,7 +181,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.36 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.40 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

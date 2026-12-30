@@ -134,7 +134,7 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 
 - [x] Alleggerire i punti dove sull'iPad i fotogrammi scendono a 40 (v.36): montagne colorate, ghiaccio e laguna in Islanda, tulipani e città lontana in Olanda, polvere ovunque
 - [ ] Riprovare quei punti sull'iPad con la v.36 (`?auto&pista=islanda`, `?auto&pista=olanda`, `?auto&pista=montagna`): almeno 50 fotogrammi al secondo
-- [x] Barconi tipici nei canali di Amsterdam: tjalk e luxe motor, fermi agli ormeggi (v.39)
+- [x] Barconi tipici nei canali di Amsterdam: tjalk e luxe motor, fermi agli ormeggi (v.40)
 - [ ] Riprovare sull'iPad le vie di Amsterdam con i barconi (`?auto&pista=olanda`): fotogrammi al secondo nel primo chilometro
 - [ ] Provare sull'iPad la nitidezza fissa: niente interruzioni, almeno 50 fotogrammi al secondo anche con il gioco installato
 

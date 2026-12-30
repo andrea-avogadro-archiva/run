@@ -44,6 +44,7 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 - [x] Verificare quali ostacoli si possono aggiungere senza appesantire il disegno (v.21)
 - [x] Mantenere l'effetto degli ostacoli che si rompono (v.21)
 - [x] Misurare gli ostacoli sull'iPad: da 46 a 53 fotogrammi al secondo a nitidezza piena (tabella al punto 13)
+- [x] Mucche con più volume, sulla strada in Olanda e nei prati di Olanda e Montagna, senza più triangoli nelle mandrie (v.38)
 
 Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni, in Olanda biciclette in città e mucche in campagna.
 

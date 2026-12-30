@@ -132,6 +132,8 @@ Gli ostacoli (punto 3) ci sono: si può fare.
   | Bosco | 49,3 | 54,5 | 55,5 | 46,5 |
   | Montagna | 47,8 | 55,0 | 56,6 | 49,0 |
 
+- [x] Alleggerire i punti dove sull'iPad i fotogrammi scendono a 40 (v.36): montagne colorate, ghiaccio e laguna in Islanda, tulipani e città lontana in Olanda, polvere ovunque
+- [ ] Riprovare quei punti sull'iPad con la v.36 (`?auto&pista=islanda`, `?auto&pista=olanda`, `?auto&pista=montagna`): almeno 50 fotogrammi al secondo
 - [ ] Provare sull'iPad la nitidezza fissa: niente interruzioni, almeno 50 fotogrammi al secondo anche con il gioco installato
 
 Misurato prima della modifica, sugli stessi 500 metri (la strada larga 8,8 m fa da metro in tutte e due):
@@ -173,7 +175,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.33 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.36 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

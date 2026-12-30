@@ -91,6 +91,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (v.32; `knockOff` e `SCRAPE`, in `index.html`)
 - [x] Islanda: la strettoia lungo il fiordo non è più tra i massi, è la strada che si restringe tra due guard rail; niente gabbiani dalla salita fino alla fine del ghiaccio (v.37)
 - [x] Islanda: ghiaccio più scivoloso e più spruzzi nel guado; Olanda: gabbiani solo lungo la diga, dove c'è il mare (v.37)
+- [x] Montagna: le case sono baite di tronchi, negli stessi posti di prima; la chiesetta resta in muratura (v.39; `hut`, in `index.html`)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo
@@ -178,7 +179,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.37 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.39 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

@@ -146,7 +146,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.38</div><!-- keep the version in step with CACHE in sw.js -->
+  <div class="ver">v.39</div><!-- keep the version in step with CACHE in sw.js -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -595,6 +595,9 @@ ${CLOSE?`  if(part==25){a*=uPaint*uPaint;if(uLiv>.5)livery((uCarI*vec4(vP,1.)).x
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
   if(part==28||part==29){float w=fwidth(vE.z)*.7+.01;a=mix(a,vec3(.80,.77,.70),smoothstep(.5-w,.5+w,vE.z))*gl;gl=.10;}// a cow's coat: vE.z draws the edge of the white patches, sharp at any distance; vC.a is how much light gets there
   if(part==7)a*=.68+.6*texture(uN,vec2(vP.x+vP.z,vP.y)*.22).a;// rough concrete and stone
+${TID==='montagna'?`if(part==30||part==31){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);float u=dot(vP.xz,h),k=smoothstep(90.,25.,length(vP-uCam));
+    if(part==30){float y=vP.y/.27,f=fract(y);a*=.62+.75*texture(uN,vec2(u*.10,vP.y*1.3)).a;a*=mix(.90,(.80+.40*textureLod(uN,vec2(floor(y)*.37,.5),0.).a)*mix(.30,1.,smoothstep(0.,.20,min(f,1.-f))),k);n=normalize(n+vec3(0.,(f-.5)*1.3*k,0.));}// logs, one on the other: round, dark where they meet
+    else{float y=vP.y/.12,r=floor(y),f=y-r,c=u/.24+r*.5;a*=mix(1.,(.62+.76*textureLod(uN,vec2(floor(c)*.137,r*.211),0.).a)*mix(.45,1.,smoothstep(0.,.22,f)),k)*(.75+.5*texture(uN,vP.xz*.05).b);}}`:''}// wooden shingles, row over row
 ${ICE?`if(part==23)a=mix(a,vec3(.60,.57,.52),smoothstep(.47,.53,vE.z));
   if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
     a=vC.r*(mix(${LK.r1},${LK.r2},q.b)*(.55+.9*q.a)*1.5);a=mix(a,turf(vP.xz+vP.y*.4)*vC.r*1.5,k*smoothstep(-.25,.35,n.y)*vC.g);n=normalize(n-vec3(q.x-.5,(q.y-.5)*.8,q.x-.5)*.9);}`:''}// the rock over the road behind the waterfall, the same as in the cliffs
@@ -901,8 +904,29 @@ function house(x,z,yaw,w,l,h,wall,roof,o={}){let lo=1e9,hi=-1e9;for(const a of[-
   if(o.church){M.box(-1.1,h+rh-1.2,L-2.6,1.1,h+rh+1.7,L-.4,'#f1efe8',{g:.1});for(const[a,b]of[[[-1.25,L-2.75],[1.25,L-2.75]],[[1.25,L-2.75],[1.25,L-.25]],[[1.25,L-.25],[-1.25,L-.25]],[[-1.25,L-.25],[-1.25,L-2.75]]])M.tri([a[0],h+rh+1.7,a[1]],[b[0],h+rh+1.7,b[1]],[0,h+rh+4.9,L-1.5],'#33383b',{g:.2});M.box(-.7,0,L,.7,2.3,L+.08,'#f1efe8')}
   M.T=null}
 const WALLS=['#b5281f','#b5281f','#f0ede4','#f0ede4','#1c1d1e','#1f4f86','#dca62a','#2f6b4a','#8a2a22','#3d7fa8','#c9582b','#23262a'],ROOFS=['turf','turf','turf','#33373a','#8f2a20','#4a5054','#2f5140'];
-function settle(R,s0,s1,n,near,farD,walls=WALLS,roofs=ROOFS){for(let k=0,t=0;k<n&&t<n*60;t++){const s=lerp(s0,s1,R()),sd=R()<.5?-1:1,d=sd*lerp(near,farD,R()**1.3),P=road(s,d);if(ground(P.x,P.z)<3||slope(P.x,P.z,5)>.42||PADS.some(q=>inside(q,P.x,P.z)>-9))continue;const l=6.5+R()*4,w=5+R()*1.6;if(nearRoad(P.x,P.z)[0]<near-1||HOUSES.some(h=>Math.hypot(h[0]-P.x,h[1]-P.z)<h[2]+l/2+4))continue;
-    house(P.x,P.z,Math.atan2(P.tx,P.tz)+(sd>0?Math.PI:0)+(R()-.5)*.5+(R()<.25?Math.PI/2:0),w,l,R()<.45?5.2:2.8,walls[R()*walls.length|0],roofs[R()*roofs.length|0],{door:R()<.5?'#a3231b':'#e9e4d8'});k++}}
+// A mountain hut of logs: the broad front with the gable looks at the road, under a low roof of shingles that hangs far out; stone only at the foot and in the chimney.
+// The tall ones have a balcony along the front, and all have shutters and geraniums. Same place and size as a house()
+function hut(x,z,yaw,w,l,h,wall,roof,o={}){let lo=1e9,hi=-1e9;for(const a of[-1,1])for(const b of[-1,1]){const g=ground(x+(Math.cos(yaw)*a*w+Math.sin(yaw)*b*l)/2,z+(Math.cos(yaw)*b*l-Math.sin(yaw)*a*w)/2);lo=Math.min(lo,g);hi=Math.max(hi,g)}
+  const M=cell(x,z).at(x,hi+.35,z,yaw-Math.PI/2),W=l/2,L=w/2,k=.45,rh=W*k,lg={p:30},st={p:7},dk='#4a2f1c',sh=o.door||'#2f5a34',tall=h>4;HOUSES.push([x,z,Math.hypot(w,l)/2]);
+  M.box(-W-.07,lo-hi-1.2,-L-.07,W+.07,.4,L+.07,'#827d74',st,'b');M.box(-W,.4,-L,W,h,L,wall,lg,'tb');for(const s of[-1,1])M.tri([-W,h,s*L],[W,h,s*L],[0,h+rh,s*L],wall,lg,[0,0,s]);
+  // where two walls cross, the logs of both go on a little
+  for(const a of[-1,1])for(const b of[-1,1]){const X=[a*W,a*(W+.3)].sort((p,q)=>p-q),Z=[b*L,b*(L-.26)].sort((p,q)=>p-q);M.box(X[0],.4,Z[0],X[1],h-.12,Z[1],wall,lg,'t');const U=[a*W,a*(W-.26)].sort((p,q)=>p-q),V=[b*L,b*(L+.3)].sort((p,q)=>p-q);M.box(U[0],.4,V[0],U[1],h-.05,V[1],wall,lg,'t')}
+  // the roof: e, how far it hangs over the sides; f, r: over the front and the back
+  const e=.95,f=1.5,r=.75,y0=h-e*k+.04,th=.2,up=p=>[p[0],p[1]+th,p[2]];for(const s of[-1,1]){const a=[s*(W+e),y0,-L-r],b=[s*(W+e),y0,L+f],c=[0,h+rh+.04,L+f],d=[0,h+rh+.04,-L-r];M.quad(up(a),up(b),up(c),up(d),roof,{p:31});M.quad(a,b,c,d,'#5a3d26');for(const[p,q]of[[a,b],[a,d],[b,c]])M.quad(p,q,up(q),up(p),dk)}
+  for(const q of[-.94,0,.94])M.box(q*W-.1,h+rh*(1-Math.abs(q))-.24,L,q*W+.1,h+rh*(1-Math.abs(q))-.02,L+f-.12,dk,{},'t');
+  M.box(W*.38,h+rh*.5,-L*.35,W*.38+.75,h+rh+.75,-L*.35+.75,'#8b857a',st,'b');M.box(W*.38-.1,h+rh+.75,-L*.35-.1,W*.38+.85,h+rh+.87,-L*.35+.85,'#5d5850',st);
+  // on the wall t (0 front, 1 back, 2 and 3 the sides): a panel from (u0,v0) to (u1,v1), d in front of it
+  const on=(t,u0,v0,u1,v1,d,c,o)=>{const P=(u,v)=>t<2?[u,v,(t?-1:1)*(L+d)]:[(t>2?-1:1)*(W+d),v,u];M.quad(P(u0,v0),P(u1,v0),P(u1,v1),P(u0,v1),c,o)};
+  const flowers=(x0,x1,y,z)=>{M.box(x0,y,z,x1,y+.2,z+.24,dk,{},'b');M.box(x0+.03,y+.2,z+.02,x1-.03,y+.32,z+.27,'#3d6b2a',{},'b');const n=Math.max(2,Math.round((x1-x0)/.55));for(let i=0;i<n;i++){const u=lerp(x0+.2,x1-.2,i/(n-1));M.box(u-.13,y+.27,z+.03,u+.13,y+.44,z+.31,i%3===1?'#e8567a':'#d4202a',{},'b')}};
+  const win=(t,u,y,b=0)=>{on(t,u-.55,y-.62,u+.55,y+.62,.03,'#e9dcc0');on(t,u-.45,y-.52,u+.45,y+.52,.05,'#26333c',{g:.9});on(t,u-.035,y-.52,u+.035,y+.52,.07,'#e9dcc0');on(t,u-.45,y+.08,u+.45,y+.14,.07,'#e9dcc0');for(const s of[-1,1])on(t,u+s*.58-(s<0?.46:0),y-.62,u+s*.58+(s>0?.46:0),y+.62,.09,sh);if(b)flowers(u-.6,u+.6,y-.86,L+.04)};
+  const n=l>8.6?3:2,at=i=>(i-(n-1)/2)*l/(n+.3);
+  for(let f=0;f<(tall?2:1);f++){const y=1.6+f*2.6;for(let i=0;i<n;i++){if(!f&&(n===3?i===1:i===1))continue;win(0,at(i),y,!f)}for(const t of[2,3])win(t,0,y);for(const q of[-1,1])win(1,q*l*.24,y)}
+  const D=n===3?0:at(1);on(0,D-.62,0,D+.62,2.2,.1,dk);on(0,D-.5,0,D+.5,2.1,.12,'#8a5a30',{p:30});M.box(D-.9,-1,L,D+.9,0,L+.9,'#8b867d',st,'b');
+  if(tall){const y=2.62,a=W+.1,z=L+1.15;M.box(-a,y-.14,L,a,y,z,'#6b452a');for(const q of[-.9,0,.9])M.box(q*W-.08,y-.34,L,q*W+.08,y-.14,z-.1,dk,{},'t');M.box(-a,y+.86,z-.1,a,y+.96,z,dk);M.box(-a,y+.14,z-.07,a,y+.72,z-.03,'#7d5231',{});for(const g of[-1,1]){M.box(g*a-.05,y,z-.12,g*a+.05,y+.95,z,dk);M.box(g*a-.03,y+.14,L,g*a+.03,y+.72,z-.1,'#7d5231');M.box(g*a-.05,y+.86,L,g*a+.05,y+.96,z-.1,dk)}flowers(-a+.15,a-.15,y+.62,z)}
+  else if(rh>1.5){on(0,-.5,h+rh*.12-.1,.5,h+rh*.5+.1,.03,'#e9dcc0');on(0,-.4,h+rh*.12,.4,h+rh*.5,.05,'#26333c',{g:.9})}
+  M.T=null}
+function settle(R,s0,s1,n,near,farD,walls=WALLS,roofs=ROOFS,build=house,doors=['#a3231b','#e9e4d8']){for(let k=0,t=0;k<n&&t<n*60;t++){const s=lerp(s0,s1,R()),sd=R()<.5?-1:1,d=sd*lerp(near,farD,R()**1.3),P=road(s,d);if(ground(P.x,P.z)<3||slope(P.x,P.z,5)>.42||PADS.some(q=>inside(q,P.x,P.z)>-9))continue;const l=6.5+R()*4,w=5+R()*1.6;if(nearRoad(P.x,P.z)[0]<near-1||HOUSES.some(h=>Math.hypot(h[0]-P.x,h[1]-P.z)<h[2]+l/2+4))continue;
+    build(P.x,P.z,Math.atan2(P.tx,P.tz)+(sd>0?Math.PI:0)+(R()-.5)*.5+(R()<.25?Math.PI/2:0),w,l,R()<.45?5.2:2.8,walls[R()*walls.length|0],roofs[R()*roofs.length|0],{door:doors[R()<.5?0:1]});k++}}
 
 // Pastures: large pieces of land closed by a light fence, wooden posts and three wires. Each: from s0 to s1 along the road, side, how deep it is at some points along it
 const PADS=[];
@@ -1677,8 +1701,8 @@ const DRESS={
   montagna:{build(R){const P=TR.pl;for(const k of TK.humps)warn(P[k]-70,1);squeeze();for(const[u,d,q]of[[2,-5.4,2.7],[8,-5.2,3],[14,-5.3,2.9],[20,-5.6,2.7],[5,-9.5,3.6],[12,-9.8,4.2],[18,-9.4,3.6],[9,-14.5,3.6],[14,-15,3.4],[11,-19.5,3]])heap(P.fall0+u,d,q,u%4?'#87765c':'#94836a');for(const g of[-1,1])warn(P.fall0-75,g);warn(P.esse0-55,1);warn(P.esse2-55,1);for(let s=1;s<TR.N;s++)if(Math.abs(TR.K[s])>1/28&&Math.abs(TR.K[s-1])<=1/28)warn(s-55,1);// in time to brake for a hairpin
 
       // the village along the straight before the finish, and a chapel at the pass
-      const S=TR.N,W=['#efe9dc','#e6dcc6','#8a5a34','#a06a3c','#f3efe6'],T=['#7a3322','#5a4638','#8f4a30','#4a4038'];{let best=null;for(let s=S-330;s<S-190;s+=6)for(const d of[-18,-22,-26,18,22]){const p=road(s,d),q=slope(p.x,p.z,6);if(ground(p.x,p.z)>2&&(!best||q<best[0]))best=[q,p.x,p.z,Math.atan2(p.tx,p.tz)]}house(best[1],best[2],best[3],6.4,13,4.4,'#f3efe6','#5a4638',{church:1,steep:.8})}
-      settle(R,S-560,S-60,19,13,52,W,T);settle(R,30,200,4,14,48,W,T);settle(R,P.pass0+60,P.pass0+190,1,14,24,['#a89f92'],['#5a4638'])},
+      const S=TR.N,W=['#99623c','#825231','#a46f45','#8e5b38','#734a32'],T=['#6e5c4b','#5f5348','#7a6552','#6b6259'],B=[hut,['#2f5a34','#9c2a20']];/* the colours of the wood, of the shingles and of the shutters */{let best=null;for(let s=S-330;s<S-190;s+=6)for(const d of[-18,-22,-26,18,22]){const p=road(s,d),q=slope(p.x,p.z,6);if(ground(p.x,p.z)>2&&(!best||q<best[0]))best=[q,p.x,p.z,Math.atan2(p.tx,p.tz)]}house(best[1],best[2],best[3],6.4,13,4.4,'#f3efe6','#5a4638',{church:1,steep:.8})}
+      settle(R,S-560,S-60,19,13,52,W,T,...B);settle(R,30,200,4,14,48,W,T,...B);settle(R,P.pass0+60,P.pass0+190,1,14,24,W,T,...B)},
     plant(RL){const R=prng(505),k=y=>1-.42*sst(40,115,y),wood=(x,z,y)=>gn(x/95+5,z/95)>-.12+.55*sst(60,118,y);
       along(R,300,6.8,12,1,2.2,(R,d,y)=>['boulder',.35+R()*.75],1.1);
       along(R,2100,7.2,24,1,1.7,(R,d,y,s,P)=>wood(P.x,P.z,y)&&['spruce',(.62+R()*.55)*k(y)],1);along(R,2600,20,75,1.1,1.8,(R,d,y,s,P)=>wood(P.x,P.z,y)&&['spruce',(.66+R()*.6)*k(y)],1);

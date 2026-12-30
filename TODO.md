@@ -121,6 +121,7 @@ Gli ostacoli (punto 3) ci sono: si può fare.
 - [x] Provare sull'iPad la sensazione di velocità: va bene
 - [x] La nitidezza risale da sola anche durante la guida, quando c'è margine (v.25; tolto nella v.26)
 - [x] Nitidezza fissa al 116%: i cambi durante la guida si vedevano come una brevissima interruzione (v.26)
+- [x] Nitidezza fissa abbassata al 100%: al 116%, guidando sull'iPad, i fotogrammi scendevano verso 40 al secondo o meno (v.34)
 - [x] In gara fotogrammi e nitidezza sono sempre visibili, anche se si tocca l'indicatore (v.26)
 - [x] Misurare i fotogrammi al secondo sull'iPad A16 (v.24, rally, dentro il browser, con `?misura`):
 
@@ -173,7 +174,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.33 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.34 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

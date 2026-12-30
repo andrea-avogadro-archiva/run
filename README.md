@@ -83,7 +83,7 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda è ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
+La nitidezza è fissa al 100% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, nella misura breve ha dato almeno 55 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda è ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
 
 ## Contenuto del repository
 

@@ -89,6 +89,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Quattordici difficoltà nuove sui sei percorsi: chicane, S, strettoie, dossi, buche e un tratto di ghiaccio (v.31). Bosco, Montagna e Olanda hanno curve nuove, quindi i record ripartono da zero
 - [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (v.32; `knockOff` e `SCRAPE`, in `index.html`)
 - [x] Islanda: la strettoia lungo il fiordo non è più tra i massi, è la strada che si restringe tra due guard rail; niente gabbiani dalla salita fino alla fine del ghiaccio (v.37)
+- [x] Islanda: ghiaccio più scivoloso e più spruzzi nel guado; Olanda: gabbiani solo lungo la diga, dove c'è il mare (v.37)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo

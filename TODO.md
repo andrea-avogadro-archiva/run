@@ -166,13 +166,14 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 - [x] Con più giocatori ognuno prepara il suo veicolo, prima che parta il primo (v.24)
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
 - [x] Chi gioca da solo ritrova il veicolo come l'ha preparato, anche sugli altri percorsi (v.32)
+- [x] I veicoli dettagliati del garage anche nella schermata iniziale, sulla strada del percorso scelto (v.33)
 - [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
 
 Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Con più giocatori le scelte valgono per la gara, rivincite comprese; chi gioca da solo le ritrova anche cambiando percorso, finché non chiude il gioco. Non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
 
 ## Ordine consigliato
 
-1. Provare la v.32 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.33 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

@@ -102,9 +102,10 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 
 ## 10. Danni visibili
 
-- [ ] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro
+- [x] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro (v.41)
+- [ ] Provarli sull'iPad: se si rompe troppo o troppo poco, e se gli urti fanno scattare il gioco
 
-Gli ostacoli (punto 3) ci sono: si può fare.
+Non cambiano la guida. Quanto danneggia ogni urto è in `hurt` e `BUMP`, da quando si incrina il lunotto e esce il vapore in `CRACK` e `STEAM`, i punti dove la carrozzeria cede in `dents` di `VEHS`, in `index.html`. La carrozzeria ammaccata si calcola solo al momento dell'urto.
 
 ## 11. Tipi di strada
 
@@ -183,9 +184,8 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.4.0.0 sull'iPad (1, 2, 3, 12, 13 e 15).
-2. Danni (10).
-3. Monster truck (2).
-4. Notte e neve (5).
+1. Provare la v.41 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
+2. Monster truck (2).
+3. Notte e neve (5).
 
 Musica e festa al traguardo (9) è separato: si può fare in qualsiasi momento.

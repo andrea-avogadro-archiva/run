@@ -36,7 +36,7 @@ Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e
 - [x] SUV, ispirato alla Dacia Duster (v.4.1.0): non c'era nella versione canvas
 - [ ] Monster truck
 
-Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html` del ramo `canvas`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `index.html`.
+Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html` del ramo `canvas`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `veicoli/`, un file ciascuno.
 
 - [ ] Provare jeep, pickup e SUV sull'iPad: guida, rumore del motore, fotogrammi al secondo
 
@@ -69,6 +69,7 @@ Per ogni percorso e ogni veicolo si salvano gli ultimi cinque record (`sterrato-
 - [x] Pubblicare la v.2
 - [x] Mettere nel progetto i programmi di prova (`prove/`); `index.html` si modifica direttamente
 - [x] Preparare il codice per avere più percorsi (`TRACKS` e `DRESS` in `index.html`)
+- [x] Un file per ogni percorso (`percorsi/`) e per ogni veicolo (`veicoli/`) (v.4.1.1)
 - [x] Menù per scegliere il percorso
 - [x] Menù per scegliere il veicolo (v.15)
 
@@ -92,7 +93,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Urtare o strisciare contro il bordo della strada fa perdere velocità (v.32; `knockOff` e `SCRAPE`, in `index.html`)
 - [x] Islanda: la strettoia lungo il fiordo non è più tra i massi, è la strada che si restringe tra due guard rail; niente gabbiani dalla salita fino alla fine del ghiaccio (v.37)
 - [x] Islanda: ghiaccio più scivoloso e più spruzzi nel guado; Olanda: gabbiani solo lungo la diga, dove c'è il mare (v.37)
-- [x] Montagna: le case sono baite di tronchi, negli stessi posti di prima; la chiesetta resta in muratura (v.39; `hut`, in `index.html`)
+- [x] Montagna: le case sono baite di tronchi, negli stessi posti di prima; la chiesetta resta in muratura (v.39; `hut`, in `percorsi/montagna.js`)
 - [ ] Provarle sull'iPad: se sono troppo facili o troppo difficili, e i fotogrammi al secondo (`?misura`)
 
 ## 9. Musica e festa al traguardo
@@ -105,7 +106,7 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 - [x] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro (v.4.1.0)
 - [ ] Provarli sull'iPad: se si rompe troppo o troppo poco, e se gli urti fanno scattare il gioco
 
-Non cambiano la guida. Quanto danneggia ogni urto è in `hurt` e `BUMP`, da quando si incrina il lunotto e esce il vapore in `CRACK` e `STEAM`, i punti dove la carrozzeria cede in `dents` di `VEHS`, in `index.html`. La carrozzeria ammaccata si calcola solo al momento dell'urto.
+Non cambiano la guida. Quanto danneggia ogni urto è in `hurt` e `BUMP`, da quando si incrina il lunotto e esce il vapore in `CRACK` e `STEAM`, i punti dove la carrozzeria cede in `dents`, nel file di ogni veicolo in `veicoli/`. La carrozzeria ammaccata si calcola solo al momento dell'urto.
 
 ## 11. Tipi di strada
 
@@ -186,7 +187,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.4.1.0 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
+1. Provare la v.4.1.1 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
 2. Monster truck (2).
 3. Notte e neve (5).
 

@@ -114,15 +114,17 @@ La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad
 
 | File | A cosa serve |
 |---|---|
-| `index.html` | Il gioco |
+| `index.html` | Il gioco: disegno, guida, menù, suoni e tutto ciò che percorsi e veicoli hanno in comune |
+| `percorsi/*.js` | I percorsi, un file ciascuno: `faroe`, `bosco`, `canyon`, `montagna`, `islanda`, `olanda` |
+| `veicoli/*.js` | I veicoli, un file ciascuno: `rally`, `jeep`, `pickup`, `suv` |
 | `tempo.json` | Quanto si può giocare, ogni ora e ogni giorno, e il codice del menù segreto |
 | `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
 | `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
-| `percorsi/` | Immagini e mappe dei percorsi per questo README; il gioco non le usa |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco e il menù segreto, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `danni.js` i danni ai veicoli, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
+| `percorsi/*.jpg`, `percorsi/*.svg` | Immagini e mappe dei percorsi per questo README; il gioco non le usa |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco e il menù segreto, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `danni.js` i danni ai veicoli, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro, `offline.js` il gioco senza connessione e il passaggio a una versione nuova |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -153,7 +155,7 @@ L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza conn
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. Aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v4.0.0` a `v4.1.0`, e metti lo stesso numero nella scritta **v.** in `index.html`; quale numero aumentare è spiegato [qui sotto](#numeri-di-versione). Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. Aumenta il numero di versione in `sw.js` (la riga `const VERSION`), per esempio da `4.0.0` a `4.1.0`, e metti lo stesso numero nella scritta **v.** in `index.html`; quale numero aumentare è spiegato [qui sotto](#numeri-di-versione). Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
 4. Controlla la scritta **v.** in fondo al menù: dice quale versione stai giocando.
 
@@ -170,6 +172,16 @@ La versione è scritta `x.y.z`, per esempio `4.1.2`:
 Quando un numero aumenta, quelli alla sua destra tornano a zero: dopo `4.1.2` viene `4.1.3`, `4.2.0` oppure `5.0.0`. Se una pubblicazione contiene più modifiche conta la più importante.
 
 La `v.40` corrisponde alla `4.0.0`: cambia solo il modo di numerare. La prima versione pubblicata con i numeri nuovi è la `4.1.0`. Le versioni fino alla 40, citate anche in `TODO.md`, avevano un numero solo.
+
+### Aggiungere un percorso o un veicolo
+
+Ogni percorso ha il suo file in `percorsi/`, con la strada, il terreno, i colori e tutto ciò che c'è solo lì; ogni veicolo ha il suo in `veicoli/`, con la forma, le ruote e la guida. Per aggiungerne uno:
+
+1. Scrivi il file nuovo, partendo da uno di quelli che ci sono. Che cosa deve contenere è spiegato nei commenti di `index.html`, sotto «tracks» e «the vehicles».
+2. Aggiungi il suo nome in due elenchi: `RALLY` in `index.html`, nell'ordine del menù, e `TRACKS` o `VEHICLES` in `sw.js`. Senza il secondo il gioco non parte offline: `node prove/offline.js` lo controlla.
+3. Aumenta la versione, come sopra.
+
+In `index.html` restano gli effetti che la scheda grafica fa solo per alcuni percorsi (l'acqua e la neve dell'Islanda, i mattoni e i tulipani dell'Olanda), perché fanno parte di programmi unici per tutto il disegno.
 
 ## Provare in locale
 
@@ -195,6 +207,7 @@ node prove/giri.js         # il tempo dell'ultimo giro sopra il record
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida
 node prove/danni.js        # danni ai veicoli, che spariscono a ogni giro
+node prove/offline.js      # il gioco senza connessione e il passaggio a una versione nuova
 ```
 
 ## Comandi

@@ -28,6 +28,7 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potr�
 
 ## Note per quando li faremo
 
+- Nel gioco 3D ogni percorso ha il suo file in `percorsi/`: come aggiungerne uno è spiegato nel README. Le note qui sotto valgono per la versione canvas.
 - I percorsi sono nell'oggetto `TRACKS` in `index.html`. Ogni percorso è un elenco di pezzi `[entrata, tenuta, uscita, curva, salita]`, con:
   - `shape()`, che segna la strada (guado, fango, rampe, ponte, sopraelevata);
   - `dress()`, che aggiunge gli oggetti a bordo strada;
@@ -36,4 +37,4 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potr�
 - Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), fianco della montagna e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
 - Per mostrare il nuovo percorso nel menù serve un pulsante con la sua icona (`drawTrackIcons`).
 - I record si salvano da soli, separati per ogni percorso.
-- Ricordarsi di aumentare la versione (un percorso nuovo aumenta il secondo numero, per esempio da `4.0.0` a `4.1.0`; scritta **v.** in `index.html` e `CACHE` in `sw.js`) e di aggiornare il README.
+- Ricordarsi di aumentare la versione (un percorso nuovo aumenta il secondo numero, per esempio da `4.0.0` a `4.1.0`; scritta **v.** in `index.html` e `VERSION` in `sw.js`) e di aggiornare il README.

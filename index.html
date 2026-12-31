@@ -111,7 +111,10 @@ button.alt{font-family:inherit;cursor:pointer}
 .recs ul{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid rgba(255,255,255,.3);font:14px/1.3 system-ui,sans-serif;color:#dfe8e6}.recs li{margin-top:5px;overflow-wrap:anywhere}
 .bigt{font-size:clamp(44px,8vw,72px);color:#ffcf4a;line-height:1.1;margin-top:8px;text-shadow:0 3px 10px #0009}
 .name{display:block;margin:16px auto 0;font:inherit;font-size:24px;text-align:center;width:min(100%,320px);min-height:56px;border-radius:14px;border:3px solid #ffcf4a;background:rgba(8,24,32,.75);color:#fff;padding:8px 14px;-webkit-user-select:text;user-select:text;touch-action:manipulation}.name::placeholder{color:#b9c6c6}
-.ver{margin-top:14px;font-size:14px;opacity:.75;text-shadow:0 1px 4px #000a}
+.ver{width:max-content;margin:2px auto -12px;padding:12px 30px;touch-action:none;font-size:14px;opacity:.75;text-shadow:0 1px 4px #000a}
+.dots{display:flex;justify-content:center;gap:18px;margin:22px 0 0}.dots i{width:20px;height:20px;border-radius:50%;border:3px solid #ffcf4a}.dots i.on{background:#ffcf4a}
+.keyp{display:grid;grid-template-columns:repeat(3,84px);justify-content:center;gap:10px;margin-top:14px}.keyp .opt{font-size:26px;min-height:60px;touch-action:manipulation}#secP .hint{min-height:1.45em}
+.sets{display:grid;gap:12px;max-width:640px;margin:20px auto 0;text-align:left}.sets section{display:flex;align-items:center;justify-content:space-between;gap:18px;border-radius:14px;border:3px solid rgba(255,255,255,.45);background:rgba(8,24,32,.62);padding:14px 18px}.sets h3{font-size:18px;font-weight:400;margin:0}.sets p{font-size:15px;margin:4px 0 0}.sets .opt{flex:none}.sets .opt:disabled{opacity:.45}
 .cd{position:fixed;inset:0;display:grid;place-items:center;font-size:clamp(90px,18vw,200px);color:#ffcf4a;text-shadow:0 6px 0 #8a3b14,0 10px 30px #0009;pointer-events:none}
 @media (max-width:600px){.hud{flex-wrap:wrap}.tools{order:3;width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -183,6 +186,13 @@ button.alt{font-family:inherit;cursor:pointer}
 <div class="card" id="recsP" hidden>
   <h1>RECORD</h1><div class="vehs seg" id="recV" role="radiogroup" aria-label="Veicolo"></div><div class="recs" id="recs"></div>
   <div class="row" style="align-items:center"><button class="go" id="again" hidden>Corri ancora</button><button class="alt" id="recX">Indietro</button></div>
+</div>
+<div class="card" id="secP" hidden>
+  <div id="secC"><h2>Codice</h2><div class="dots" id="secD"><i></i><i></i><i></i><i></i></div><p class="hint" id="secE" role="alert"></p><div class="keyp" id="secK"></div></div>
+  <div id="secS" hidden><h1>IMPOSTAZIONI</h1><div class="sets">
+    <section><div><h3 id="secH"></h3><p id="secT" role="status"></p></div><button class="opt" id="secR">Azzera</button></section>
+  </div></div>
+  <button class="alt" id="secX">Indietro</button>
 </div></div>
 <div class="turn" id="turn" hidden></div>
 <div class="cd" id="cd" hidden></div>
@@ -2370,7 +2380,7 @@ vehRow($('vehs'),veh,id=>{if(id===veh)return;setVeh(id);best=bestOf(TID);try{loc
 menuB.addEventListener('click',toMenu);
 // The records. A new one ends the race: the car goes back to the start and the driver writes a name. The time is already saved by then, so it can't be lost
 const NKEY='sterrato-webgl-name';
-function card(id){for(const k of['home','newrec','recsP','raceP','timeP','garP'])$(k).hidden=k!==id;if(gar!==(id==='garP')){gar=!gar;garA=2.5+clock*.09;$('ov').classList.toggle('gar',gar)}$('ov').scrollTop=0}
+function card(id){for(const k of['home','newrec','recsP','raceP','timeP','garP','secP'])$(k).hidden=k!==id;if(gar!==(id==='garP')){gar=!gar;garA=2.5+clock*.09;$('ov').classList.toggle('gar',gar)}$('ov').scrollTop=0}
 function newRecord(){const t=won;toMenu(true);$('nrT').textContent=TK.name+', '+V.name;$('nrV').textContent=fmt(t);try{$('nrN').value=(localStorage.getItem(NKEY)||'').slice(0,12)}catch(e){}card('newrec')}
 // Cancel: the new time goes away and the records are again what they were before it
 $('nrX').addEventListener('click',()=>{RECS[RID(TID,veh)]=undo.l;best=undo.best;saveRecords(TID);try{if(best==null)localStorage.removeItem(BKEY());else localStorage.setItem(BKEY(),best)}catch(e){}$('nrN').blur();scrollTo(0,0);toMenu()});
@@ -2449,8 +2459,8 @@ for(const b of document.querySelectorAll('[data-g]'))b.addEventListener('click',
 // How long the game can be played: at most TIME.hour minutes in any 60, then an hour of rest, and TIME.day minutes a day (from midnight). The numbers are in tempo.json, next to this page:
 // change them there and publish, nothing else is needed. The last ones read are kept on the tablet for when there is no connection; these are used until then.
 // Only driving counts, countdown included: not the menus, the pause or the ranking. The seconds driven are kept for each minute of the clock, {minute: seconds}
-const TIME={on:true,hour:20,day:60},MINP=55,CKEY='sterrato-webgl-tempo',UKEY='sterrato-webgl-giocato',HKEY='sterrato-webgl-pausa',nowM=()=>Math.floor(Date.now()/6e4),midnight=(m,d=0)=>{const t=new Date(m*6e4);t.setHours(0,0,0,0);t.setDate(t.getDate()+d);return t/6e4};
-function setTime(j){const n=(v,d)=>typeof v==='number'&&v>=0?v:d;if(!j||typeof j!=='object')return false;TIME.on=j.attivo!==false;TIME.hour=n(j.minutiOgniOra,20);TIME.day=n(j.minutiAlGiorno,60);return true}
+const TIME={on:true,hour:20,day:60,code:''},MINP=55,CKEY='sterrato-webgl-tempo',UKEY='sterrato-webgl-giocato',HKEY='sterrato-webgl-pausa',ZKEY='sterrato-webgl-azzerato',nowM=()=>Math.floor(Date.now()/6e4),midnight=(m,d=0)=>{const t=new Date(m*6e4);t.setHours(0,0,0,0);t.setDate(t.getDate()+d);return t/6e4};
+function setTime(j){const n=(v,d)=>typeof v==='number'&&v>=0?v:d;if(!j||typeof j!=='object')return false;TIME.on=j.attivo!==false;TIME.hour=n(j.minutiOgniOra,20);TIME.day=n(j.minutiAlGiorno,60);TIME.code=/^\d{4}$/.test(j.codiceMenu)?String(j.codiceMenu):'';return true}
 try{setTime(JSON.parse(localStorage.getItem(CKEY)))}catch(e){}
 async function readTime(){try{const r=await fetch('tempo.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json();if(setTime(j)){rest();localStorage.setItem(CKEY,JSON.stringify(j))}}catch(e){}}
 // read again now and then, so a change also reaches a game that stays open
@@ -2459,15 +2469,18 @@ let used={},fresh={},unsaved=0;
 // adds the new seconds to those saved, which another open page may have changed, and forgets what no longer counts
 function saveUse(){const t=nowM(),old=Math.min(t-60,midnight(t)),all={};let s=null;try{s=JSON.parse(localStorage.getItem(UKEY)||'{}')}catch(e){}
   if(s)for(const m in fresh)s[m]=(+s[m]||0)+fresh[m];else s=used;for(const m in s)if(+m>=old&&+m<=t&&+s[m]>0)all[m]=+s[m];used=all;fresh={};unsaved=0;try{localStorage.setItem(UKEY,JSON.stringify(all))}catch(e){}rest()}
-const spent=(a,b)=>{let n=0;for(const m in used)if(+m>=a&&+m<=b)n+=used[m];return n},dayLeft=t=>TIME.on?Math.max(0,TIME.day*60-spent(midnight(t),t)):Infinity;
+// The timer of the hour started again from the hidden menu: what was driven before minute m, and the first s seconds of it, no longer counts for the hour. It still does for the day
+let zero={m:0,s:0};try{const z=JSON.parse(localStorage.getItem(ZKEY));if(z&&z.m>0&&z.s>=0)zero={m:+z.m,s:+z.s}}catch(e){}
+const spent=(a,b)=>{let n=0;for(const m in used)if(+m>=a&&+m<=b)n+=used[m];return n},spentH=(a,b)=>{const z=zero.m<=nowM()&&zero.m>=a;return Math.max(0,spent(z?zero.m:a,b)-(z?zero.s:0))},dayLeft=t=>TIME.on?Math.max(0,TIME.day*60-spent(midnight(t),t)):Infinity;
 // The rest: once the minutes of the hour are used up, a whole hour from the last one driven. till: the minute it ends, h: the limit it was given for, as a higher one in tempo.json ends it at once
 let pauseR={till:0,h:0};try{const r=JSON.parse(localStorage.getItem(HKEY));if(r&&r.till>0&&r.h>=0)pauseR={till:+r.till,h:+r.h}}catch(e){}
-function rest(){const t=nowM();if(!TIME.on||TIME.hour>=60||TIME.hour*60-spent(t-60,t)>=MINP)return;const last=Math.max(...Object.keys(used).map(Number).filter(m=>m<=t));if(!(last>0)||pauseR.till===last+61&&pauseR.h===TIME.hour)return;
+function rest(){const t=nowM();if(!TIME.on||TIME.hour>=60||TIME.hour*60-spentH(t-60,t)>=MINP)return;const last=Math.max(...Object.keys(used).map(Number).filter(m=>m<=t));if(!(last>0)||pauseR.till===last+61&&pauseR.h===TIME.hour)return;
   pauseR={till:last+61,h:TIME.hour};try{localStorage.setItem(HKEY,JSON.stringify(pauseR))}catch(e){}}
 const resting=t=>t<pauseR.till&&TIME.hour<=pauseR.h&&pauseR.till-nowM()<=61;// (a rest farther away than that comes from a clock that was wrong)
+function zeroHour(){saveUse();const m=nowM();zero={m,s:used[m]||0};pauseR={till:0,h:0};try{localStorage.setItem(ZKEY,JSON.stringify(zero));localStorage.removeItem(HKEY)}catch(e){}}
 saveUse();
 // Seconds that can still be driven without stopping, starting at minute t: while driving, what was driven an hour before stops counting
-function timeLeft(t=nowM()){if(!TIME.on)return Infinity;if(resting(t))return 0;let p=0;if(TIME.hour>=60)p=Infinity;else for(let k=0;k<=60;k++){const room=TIME.hour*60-spent(t+k-60,t)-p;if(room<MINP){p+=Math.max(0,room);break}p+=Math.min(60,room)}return Math.min(p,dayLeft(t))}
+function timeLeft(t=nowM()){if(!TIME.on)return Infinity;if(resting(t))return 0;let p=0;if(TIME.hour>=60)p=Infinity;else for(let k=0;k<=60;k++){const room=TIME.hour*60-spentH(t+k-60,t)-p;if(room<MINP){p+=Math.max(0,room);break}p+=Math.min(60,room)}return Math.min(p,dayLeft(t))}
 const mayPlay=()=>AUTO||timeLeft()>=MINP;// with less than a minute left it isn't worth starting (a little under 60 seconds, as the time up is noticed a moment late)
 // the first minute when it can be played again, null if never (a limit set to 0)
 function nextPlay(){const t=nowM(),a=dayLeft(t)<MINP?midnight(t,1):t;for(let i=0;i<=61;i++)if(timeLeft(a+i)>=MINP)return a+i;return null}
@@ -2488,6 +2501,23 @@ function playTime(dt){const on=(state==='count'||state==='run'||state==='end')&&
     const done=state==='run'&&lap>lapWas;lapWas=lap;if(done&&!mayPlay()){saveUse();toMenu();lock()}return}
   if(unsaved)saveUse();if((tick+=dt)<.25)return;tick=0;
   if(!$('ov').hidden){if(!$('timeP').hidden){if(mayPlay())card(lockFrom);else showLock()}else if(!$('home').hidden)showLeft()}}
+
+// ---------- hidden menu ----------
+// Some settings of the game, for grown-ups: it opens by holding the version number on the first screen for HOLDV milliseconds, then with the four digits of codiceMenu in tempo.json (without them it never opens).
+// A new setting is one more <section> in #secS, filled in by showSet
+const HOLDV=3000;let typed='';
+{const e=document.querySelector('.ver');let h=0,x=0,y=0;const off=()=>{clearTimeout(h);h=0};
+  e.addEventListener('pointerdown',k=>{off();x=k.clientX;y=k.clientY;h=setTimeout(()=>{if(state==='menu'&&!paused&&TIME.code&&!$('go').disabled&&!$('home').hidden)openSec()},HOLDV)});
+  e.addEventListener('pointermove',k=>{if(Math.hypot(k.clientX-x,k.clientY-y)>30)off()});for(const t of['pointerup','pointercancel','pointerleave'])e.addEventListener(t,off)}
+const showDots=()=>[...$('secD').children].forEach((d,i)=>d.classList.toggle('on',i<typed.length));
+function openSec(){typed='';showDots();$('secE').textContent='';$('secC').hidden=false;$('secS').hidden=true;card('secP')}
+function digit(d){if($('secP').hidden||$('secC').hidden)return;typed=d==='⌫'?typed.slice(0,-1):typed+d;$('secE').textContent='';
+  if(typed.length===4){if(typed===TIME.code){$('secC').hidden=true;$('secS').hidden=false;showSet()}else $('secE').textContent='Codice sbagliato';typed=''}showDots()}
+for(const d of['1','2','3','4','5','6','7','8','9','','0','⌫']){const b=document.createElement(d?'button':'span');if(d){b.className='opt';b.textContent=d;if(d==='⌫')b.setAttribute('aria-label','Cancella');b.addEventListener('click',()=>digit(d))}$('secK').append(b)}
+addEventListener('keydown',e=>{if(/^\d$/.test(e.key))digit(e.key);else if(e.key==='Backspace')digit('⌫')});
+function showSet(done){const on=TIME.on&&TIME.hour<60,d=dayLeft(nowM());$('secH').textContent=on?'Timer dei '+mins(TIME.hour*60):'Timer di gioco';$('secR').disabled=!on;
+  $('secT').textContent=!on?'Adesso non c’è un limite ogni ora.':(done?'Azzerato. ':'')+(d<MINP?'Ma i minuti di oggi sono finiti: si gioca di nuovo domani.':timeLeft()<MINP?'Tempo di pausa.':'Si può giocare ancora '+mins(timeLeft())+'. Oggi ne restano '+mins(d).split(' ')[0]+'.')}
+$('secR').addEventListener('click',()=>{zeroHour();showSet(true)});$('secX').addEventListener('click',()=>{showLeft();card('home')});
 
 // ---------- loop ----------
 let last=0,acc=0,fT=0,fN=0,still=false;

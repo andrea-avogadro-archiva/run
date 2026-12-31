@@ -167,6 +167,8 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 ## 14. Tempo di gioco
 
 - [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
+- [x] Menù segreto con codice, aperto tenendo premuto il numero di versione, per azzerare il timer dei 20 minuti (v.4.2.0)
+- [ ] Provare il menù segreto sull'iPad: la pressione di 3 secondi e la tastiera dei numeri
 
 ## 15. Garage
 

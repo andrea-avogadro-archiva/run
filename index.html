@@ -149,7 +149,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.4.2.0</div><!-- keep the version in step with VERSION in sw.js; the files of tracks and vehicles are asked for with this number -->
+  <div class="ver">v.4.2.1</div><!-- keep the version in step with VERSION in sw.js; the files of tracks and vehicles are asked for with this number -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -1873,8 +1873,9 @@ const HOLDV=3000;let typed='';
   e.addEventListener('pointerdown',k=>{off();x=k.clientX;y=k.clientY;h=setTimeout(()=>{if(state==='menu'&&!paused&&TIME.code&&!$('go').disabled&&!$('home').hidden)openSec()},HOLDV)});
   e.addEventListener('pointermove',k=>{if(Math.hypot(k.clientX-x,k.clientY-y)>30)off()});for(const t of['pointerup','pointercancel','pointerleave'])e.addEventListener(t,off)}
 const showDots=()=>[...$('secD').children].forEach((d,i)=>d.classList.toggle('on',i<typed.length));
-function openSec(){typed='';showDots();$('secE').textContent='';$('secC').hidden=false;$('secS').hidden=true;card('secP')}
-function digit(d){if($('secP').hidden||$('secC').hidden)return;typed=d==='⌫'?typed.slice(0,-1):typed+d;$('secE').textContent='';
+function openSec(){startAudio();typed='';showDots();$('secE').textContent='';$('secC').hidden=false;$('secS').hidden=true;card('secP')}
+// every key makes the same sound, so that listening doesn't give the code away
+function digit(d){if($('secP').hidden||$('secC').hidden)return;startAudio();beep(990,.09);typed=d==='⌫'?typed.slice(0,-1):typed+d;$('secE').textContent='';
   if(typed.length===4){if(typed===TIME.code){$('secC').hidden=true;$('secS').hidden=false;showSet()}else $('secE').textContent='Codice sbagliato';typed=''}showDots()}
 for(const d of['1','2','3','4','5','6','7','8','9','','0','⌫']){const b=document.createElement(d?'button':'span');if(d){b.className='opt';b.textContent=d;if(d==='⌫')b.setAttribute('aria-label','Cancella');b.addEventListener('click',()=>digit(d))}$('secK').append(b)}
 addEventListener('keydown',e=>{if(/^\d$/.test(e.key))digit(e.key);else if(e.key==='Backspace')digit('⌫')});

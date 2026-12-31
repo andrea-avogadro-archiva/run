@@ -170,6 +170,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 - [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
 - [x] Menù segreto con codice, aperto tenendo premuto il numero di versione, per azzerare il timer dei 20 minuti (v.4.1.0)
+- [x] Un suono a ogni tasto del tastierino (v.4.2.1)
 - [ ] Provare il menù segreto sull'iPad: la pressione di 3 secondi e la tastiera dei numeri
 
 ## 15. Garage
@@ -188,7 +189,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.4.2.0 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
+1. Provare la v.4.2.1 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
 2. Monster truck (2).
 3. Notte e neve (5).
 

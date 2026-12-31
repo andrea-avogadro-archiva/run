@@ -94,7 +94,7 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 
 ### Menù segreto
 
-Per cambiare qualche impostazione dal tablet: nella schermata iniziale si tiene premuto per 3 secondi il numero di versione, in fondo, poi si scrive il codice di quattro cifre. Con un codice sbagliato non si va avanti, e viene chiesto di nuovo ogni volta che si apre.
+Per cambiare qualche impostazione dal tablet: nella schermata iniziale si tiene premuto per 3 secondi il numero di versione, in fondo, poi si scrive il codice di quattro cifre. I tasti fanno tutti lo stesso suono, così ascoltando non si capisce il codice; con i suoni spenti (**🔊** in gara) tacciono. Con un codice sbagliato non si va avanti, e viene chiesto di nuovo ogni volta che si apre.
 
 - **Timer dei 20 minuti → Azzera**: i minuti dell'ora ripartono da capo e l'eventuale pausa finisce subito. Il conto del giorno non cambia: se sono finiti anche i minuti di oggi si rigioca domani.
 

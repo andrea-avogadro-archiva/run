@@ -36,7 +36,7 @@ function check(v) {
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let wrong = false;
   const p = await browser.newPage({ viewport: { width: 320, height: 200 } }); p.on('pageerror', (e) => { wrong = true; console.log('BAD', e.message); });
-  await p.goto(page + '?dpr=1&pista=montagna'); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 90000 });
+  await p.goto(page + '?dpr=1&pista=olanda'); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 90000 });
   for (const v of only.length ? only : ['rally', 'jeep', 'pickup', 'suv']) { const { out, bad } = await p.evaluate(check, v); console.log(v, JSON.stringify(out)); for (const q of bad) { wrong = true; console.log('BAD', v, q); } }
   await browser.close(); console.log(wrong ? 'something is wrong' : 'all right'); process.exit(wrong ? 1 : 0);
 })();

@@ -1,6 +1,6 @@
 // Checks that the car never goes through what stands beside the road, that it always gets back on the road by itself, and that hitting or leaning on the edge costs speed.
 // Usage: node prove/urti.js [track ...]     (needs Playwright; every track is checked if none is given, with every vehicle or only the one in V)
-// N=60 V=jeep node prove/urti.js bosco      (N: how many runs for each)
+// N=60 V=jeep node prove/urti.js olanda      (N: how many runs for each)
 const { chromium } = require('playwright'), path = require('path');
 const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -44,7 +44,7 @@ function price() {
 }
 (async () => {
   const only = process.argv.slice(2), browser = await chromium.launch({ args }); let bad = false;
-  await Promise.all((only.length ? only : ['faroe', 'bosco', 'canyon', 'montagna', 'islanda', 'olanda']).map(async (t) => {
+  await Promise.all((only.length ? only : ['faroe', 'islanda', 'olanda']).map(async (t) => {
     const p = await browser.newPage({ viewport: { width: 320, height: 200 } }); await p.goto(page + '?dpr=1&pista=' + t); await p.waitForFunction(() => window.GIOCO && GIOCO.state === 'menu', null, { timeout: 60000 });
     await p.evaluate(() => { GIOCO.unpause(); GIOCO.state = 'run'; });
     for (const v of process.env.V ? [process.env.V] : await p.evaluate(() => Object.keys(GIOCO.VEHS))) { await p.evaluate((v) => GIOCO.setVeh(v), v); const r = await p.evaluate(check, +process.env.N || 500); r.price = await p.evaluate(price); if (r.deepestCm > 2 || r.stuck.length || r.price && !(r.price.touch > .02 && r.price.touch < r.price.blow && r.price.blow > .12 && r.price.blow < .3 && r.price.lean > .3)) bad = true; console.log(t, v, JSON.stringify(r)); }

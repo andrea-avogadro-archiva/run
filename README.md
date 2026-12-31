@@ -140,9 +140,23 @@ L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza conn
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. Aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v16` a `v17`, e metti lo stesso numero nella scritta **v.** in `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. Aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v4.0.0` a `v4.1.0`, e metti lo stesso numero nella scritta **v.** in `index.html`; quale numero aumentare è spiegato [qui sotto](#numeri-di-versione). Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
 4. Controlla la scritta **v.** in fondo al menù: dice quale versione stai giocando.
+
+### Numeri di versione
+
+La versione è scritta `x.y.z`, per esempio `4.1.2`:
+
+| Numero | Quando aumenta | Esempi |
+|---|---|---|
+| **x** | Il gioco cambia in grande | Una nuova grafica, un modo di giocare diverso |
+| **y** | C'è qualcosa di nuovo | Un percorso, un veicolo, un ostacolo, una modifica alla guida o a un percorso |
+| **z** | Si sistema quello che c'è già | Un errore corretto, un ritocco all'aspetto, un disegno più leggero |
+
+Quando un numero aumenta, quelli alla sua destra tornano a zero: dopo `4.1.2` viene `4.1.3`, `4.2.0` oppure `5.0.0`. Se una pubblicazione contiene più modifiche conta la più importante.
+
+La `4.0.0` viene subito dopo la `v.40`: è lo stesso gioco, cambia solo il modo di numerare. Le versioni fino alla 40, citate anche in `TODO.md`, avevano un numero solo.
 
 ## Provare in locale
 

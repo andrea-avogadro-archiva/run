@@ -182,7 +182,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.40 sull'iPad (1, 2, 3, 12, 13 e 15).
+1. Provare la v.4.0.0 sull'iPad (1, 2, 3, 12, 13 e 15).
 2. Danni (10).
 3. Monster truck (2).
 4. Notte e neve (5).

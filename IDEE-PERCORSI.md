@@ -36,4 +36,4 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potr�
 - Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), fianco della montagna e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
 - Per mostrare il nuovo percorso nel menù serve un pulsante con la sua icona (`drawTrackIcons`).
 - I record si salvano da soli, separati per ogni percorso.
-- Ricordarsi di aumentare la versione (titolo in `index.html` e `CACHE` in `sw.js`) e di aggiornare il README.
+- Ricordarsi di aumentare la versione (un percorso nuovo aumenta il secondo numero, per esempio da `4.0.0` a `4.1.0`; scritta **v.** in `index.html` e `CACHE` in `sw.js`) e di aggiornare il README.

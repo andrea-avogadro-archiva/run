@@ -1,8 +1,9 @@
 // Service worker for Ale Rally 3D: makes the game playable offline.
-// Bump the number in CACHE when you change any file, and the "v." in index.html with it.
+// Bump the number in CACHE (x.y.z, the rule is in README.md) when you change any file, and the "v." in index.html with it.
+// Any different number counts as a new version: the numbers are never compared.
 // PREFIX tells these copies from those of other pages of the same site.
 const PREFIX = 'ale-rally-webgl-';
-const CACHE = PREFIX + 'v4.3.0';
+const CACHE = PREFIX + 'v4.1.0';
 const ASSETS = [
   './',
   './manifest.webmanifest',

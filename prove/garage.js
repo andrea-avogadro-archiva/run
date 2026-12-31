@@ -27,10 +27,13 @@ const CASES = {
     await Promise.all([['faroe', 'tar'], ['canyon', 'gra']].map(async ([track, road]) => {
       const p = await open(b, track), r = await p.evaluate(() => { const G = GIOCO, { c, key, TR, KIT } = G, out = {}, only = (k) => { key.g = key.b = key.l = key.r = false; if (k) key[k] = true; }; G.unpause(); G.state = 'run'; const F = G.road;
         const hold = (d, k, n, each) => { for (let i = 0; i < n; i++) { only(k); const s = c.s; G.step(1); c.s = s; if (d !== null) { c.d = d; c.vd = 0; } c.y = F(s, c.d).y; c.air = false; if (each && each(i)) return i; } return n; };
+        // from 25 m/s: the time to stop; how much the body leans from one side to the other (the slope of the road doesn't count)
+        const stop = () => { G.put(60, 25); return +(hold(0, 'b', 600, () => c.v <= 0) / 60).toFixed(2); };
+        const lean = () => { const [r, l] = ['r', 'l'].map((k) => { G.put(60, 25); hold(0, k, 60, () => { c.v = 25; }); return c.rol; }); return Math.abs(r - l); };
         const turn = () => { G.put(60, 25, -2); c.st = 1; let n = 0; hold(null, 'r', 40, () => { c.v = 25; }); return +(c.vd).toFixed(3); };
         for (const v in G.VEHS) { G.setVeh(v); const V = out[v] = {}; for (const k in KIT) for (const o in KIT[k].o) { G.SET[0] = { [k]: o }; G.suit(0); const q = V[k + ' ' + o] = {};
-          G.put(60, 30); hold(0, 'g', 1300); q.top = Math.round(c.v * 3.6); G.put(60, 0); q.to80 = +(hold(0, 'g', 1500, () => c.v > 80 / 3.6) / 60).toFixed(2); G.put(60, 30); hold(5.3, 'g', 1300); q.grass = Math.round(c.v * 3.6); q.turn = turn(); }
-          G.SET[0] = {}; G.suit(0); V.same = Object.keys(G.VEHS[v].drive).every((k) => G.D[k] === G.VEHS[v].drive[k]);
+          G.put(60, 30); hold(0, 'g', 1300); q.top = Math.round(c.v * 3.6); G.put(60, 0); q.to80 = +(hold(0, 'g', 1500, () => c.v > 80 / 3.6) / 60).toFixed(2); G.put(60, 30); hold(5.3, 'g', 1300); q.grass = Math.round(c.v * 3.6); q.turn = turn(); q.stop = stop(); q.lean = lean(); }
+          G.SET[0] = {}; G.suit(0); V.same = Object.keys(G.D).every((k) => G.D[k] === (k in G.VEHS[v].drive ? G.VEHS[v].drive[k] : k === 'ride' ? 0 : 1));
           G.SET[0] = { col: '#1c3f9e', num: 7, rim: 'mesh' }; const D0 = JSON.stringify(G.D); G.suit(0); V.looks = JSON.stringify(G.D) === D0; }
         // whole laps with the automatic driver and every mix of parts
         const laps = {}; G.setVeh('rally'); G.auto(true); G.placeObs([]);
@@ -39,7 +42,9 @@ const CASES = {
       console.log('     ', track, JSON.stringify(r.laps), JSON.stringify(r.rally));
       for (const [n, [t]] of Object.entries(r.laps)) ok(`${track}: a whole lap, ${n}`, t > 30 && t < 390);
       for (const v of ['rally', 'jeep', 'pickup', 'suv']) { const q = r[v], say = (t, w) => ok(`${track}, ${v}: ${t}`, w), std = q['eng mid']; ok(`${track}, ${v}: untouched, it drives as before the garage`, q.same); say('the looks change nothing', q.looks);
-        say('the quick engine starts faster and goes less far', q['eng quick'].to80 < std.to80 && q['eng quick'].top < std.top); say('the fast one the other way round', q['eng fast'].to80 > std.to80 && q['eng fast'].top > std.top);
+        say('the quick engine starts faster and goes less far', q['eng quick'].to80 < std.to80 && q['eng quick'].top < std.top); say('the engines are far apart: at least 40% in the time to 80 km/h', q['eng fast'].to80 > q['eng quick'].to80 * 1.4); say('soft springs lean more than twice as much as stiff ones', q['susp soft'].lean > q['susp stiff'].lean * 2);
+        { const [good, poor] = road === 'tar' ? ['road', 'mud'] : ['mud', 'road'], a = q['tyre ' + good], z = q['tyre ' + poor]; say('the right tyres turn and brake at least 15% better than the wrong ones', a.turn > z.turn * 1.15 && z.stop > a.stop * 1.15); }
+        say('the fast one the other way round', q['eng fast'].to80 > std.to80 && q['eng fast'].top > std.top);
         say('mud tyres are faster on the grass, asphalt tyres slower', q['tyre mud'].grass > std.grass && q['tyre road'].grass < std.grass);
         if (road === 'tar') { say('asphalt tyres turn best, mud tyres worst', q['tyre road'].turn > std.turn && std.turn > q['tyre mud'].turn); say('stiff turns better than soft', q['susp stiff'].turn > std.turn && std.turn > q['susp soft'].turn); }
         else { say('asphalt tyres turn worst', q['tyre road'].turn < std.turn); say('soft turns better than stiff', q['susp soft'].turn > std.turn && std.turn > q['susp stiff'].turn); } }

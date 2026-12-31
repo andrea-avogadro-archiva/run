@@ -61,15 +61,15 @@ Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attre
 
 | | | |
 |---|---|---|
-| Pneumatici | Asfalto | In curva tengono di più sull'asfalto, di meno su sterrato e fango |
+| Pneumatici | Asfalto | Sull'asfalto il veicolo è pronto, gira stretto e frena forte; su sterrato e fango scivola, allarga la coda e riparte piano |
 | | Sterrato (di serie) | Vanno bene un po' dappertutto |
-| | Fango | Forti nel fango e fuori strada, tengono di meno sull'asfalto |
-| Motore | Scatto | Riparte più in fretta, velocità massima più bassa |
+| | Fango | Forti nel fango e fuori strada; sull'asfalto il veicolo scivola e risponde in ritardo |
+| Motore | Scatto | Riparte molto più in fretta, velocità massima più bassa, suono più acuto |
 | | Equilibrato (di serie) | Una via di mezzo |
-| | Velocità | Più veloce sui rettilinei, ci mette di più ad arrivarci |
-| Sospensioni | Morbide | Meglio su sterrato e dossi, in curva il veicolo si piega di più |
+| | Velocità | Più veloce sui rettilinei, ci mette molto di più ad arrivarci, suono più grave |
+| Sospensioni | Morbide | Restano incollate a sterrato e dossi; il veicolo dondola, si piega in curva e abbassa il muso in frenata |
 | | Normali (di serie) | Una via di mezzo |
-| | Rigide | Meglio sull'asfalto, su sterrato e dossi si salta di più |
+| | Rigide | Precise sull'asfalto, il veicolo resta piatto; su sterrato e dossi vibra e salta |
 
 Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. Chi gioca da solo invece ritrova il suo veicolo come l'ha preparato anche dopo la gara e sugli altri percorsi, finché non preme «Auto di serie» o chiude il gioco. I record sono gli stessi, qualunque sia la preparazione.
 

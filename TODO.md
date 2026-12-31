@@ -176,6 +176,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
 - [x] Chi gioca da solo ritrova il veicolo come l'ha preparato, anche sugli altri percorsi (v.32)
 - [x] I veicoli dettagliati del garage anche nella schermata iniziale, sulla strada del percorso scelto (v.33)
+- [x] Pneumatici, motore e sospensioni più evidenti: prontezza, frenata, coda che scivola, dondolio e vibrazioni, non solo la tenuta (v.4.1.0)
 - [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
 
 Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Con più giocatori le scelte valgono per la gara, rivincite comprese; chi gioca da solo le ritrova anche cambiando percorso, finché non chiude il gioco. Non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.

@@ -1409,20 +1409,22 @@ const RIMS={five:{name:'Cinque razze',col:'#ecebe4',hub:.24,p:ringOf(5,a=>[bar(.
 // puts a rim of radius R where at(x,y,out) says: x, y on its face, out towards the outside
 function rimOn(M,id,R,at){const q=RIMS[id],o={g:.65},disc=(r0,r1,z0,z1,c,n=28)=>{for(let i=0;i<n;i++){const a=i/n*6.28319,b=(i+1)/n*6.28319,P=(a,r,z)=>at(Math.cos(a)*r*R,Math.sin(a)*r*R,z);M.quad(P(a,r0,z0),P(b,r0,z0),P(b,r1,z1),P(a,r1,z1),c,o)}};
   disc(0,1.02,-.012,-.012,'#131517');for(const p of q.p)M.quad(...p.map(([x,y])=>at(x*R,y*R,lerp(.03,.014,Math.hypot(x,y)))),q.col,o);disc(.94,1.05,.016,.018,q.col);disc(0,q.hub*.9,.034,.034,darker(q.col,.8),12);disc(0,.11,.04,.04,'#1b1d1f',10)}
-// The set-up: what each choice multiplies in the driving of the vehicle. tar, gra: how well it turns on asphalt and on gravel; hop: how hard the road must fall away before it flies; roll: how much it leans; ride: how high it stands (added); tone: pitch of the engine.
+// The set-up: what each choice multiplies in the driving of the vehicle. tar, gra: how well it turns on asphalt and on gravel; hop: how hard the road must fall away before it flies; roll: how much it leans; ride: how high it stands (added); spring: how stiff the springs are; dive: how much the nose lifts and drops with accelerator and brake; jolt: how much of the road reaches who drives; tone: pitch of the engine.
+// tar and gra also decide how promptly the car answers, how well it brakes and pulls away, how far the tail swings out and how much the tyres squeal (see fit)
 // Every choice gives something and takes something else away; the middle one is the vehicle as it was before the garage
 const KIT={
-  tyre:{name:'Pneumatici',std:'gravel',o:{road:{name:'Asfalto',note:'In curva tengono di più sull’asfalto, di meno su sterrato e fango.',m:{tar:1.14,gra:.9,mud:.85,mudGrip:.75,offLim:.85,slide:1.25}},gravel:{name:'Sterrato',note:'Vanno bene un po’ dappertutto.',m:{}},mud:{name:'Fango',note:'Forti nel fango e fuori strada, ma sull’asfalto tengono di meno.',m:{tar:.9,gra:.97,mud:1.3,mudGrip:1.35,offLim:1.35,offDec:.8,slide:.6}}}},
-  eng:{name:'Motore',std:'mid',o:{quick:{name:'Scatto',note:'Riparte più in fretta, ma la velocità massima è più bassa.',m:{acc:1.28,top:.93,tone:1.05}},mid:{name:'Equilibrato',note:'Una via di mezzo.',m:{}},fast:{name:'Velocità',note:'Più veloce sui rettilinei, ma ci mette di più ad arrivarci.',m:{acc:.86,top:1.07,tone:.96}}}},
-  susp:{name:'Sospensioni',std:'mid',o:{soft:{name:'Morbide',note:'Meglio su sterrato e dossi, ma in curva l’auto si piega di più.',m:{tar:.95,gra:1.08,hop:1.7,roll:1.6,ride:.035}},mid:{name:'Normali',note:'Una via di mezzo.',m:{}},stiff:{name:'Rigide',note:'Meglio sull’asfalto, ma su sterrato e dossi l’auto salta di più.',m:{tar:1.08,gra:.93,hop:.75,roll:.5,ride:-.03}}}}};
+  tyre:{name:'Pneumatici',std:'gravel',o:{road:{name:'Asfalto',note:'Sull’asfalto l’auto è pronta e frena forte, su sterrato e fango scivola.',m:{tar:1.22,gra:.82,mud:.75,mudGrip:.6,offLim:.7,slide:1.5}},gravel:{name:'Sterrato',note:'Vanno bene un po’ dappertutto.',m:{}},mud:{name:'Fango',note:'Forti nel fango e fuori strada, ma sull’asfalto l’auto scivola.',m:{tar:.78,mud:1.6,mudGrip:1.6,offLim:1.8,offDec:.6,slide:.4}}}},
+  eng:{name:'Motore',std:'mid',o:{quick:{name:'Scatto',note:'Riparte più in fretta, ma la velocità massima è più bassa.',m:{acc:1.6,top:.93,tone:1.12}},mid:{name:'Equilibrato',note:'Una via di mezzo.',m:{}},fast:{name:'Velocità',note:'Più veloce sui rettilinei, ma ci mette di più ad arrivarci.',m:{acc:.7,top:1.07,tone:.9}}}},
+  susp:{name:'Sospensioni',std:'mid',o:{soft:{name:'Morbide',note:'Incollate a sterrato e dossi, ma l’auto dondola e in curva si piega.',m:{tar:.86,gra:1.16,hop:2.4,roll:2.3,ride:.05,spring:.4,dive:3.5,jolt:.4}},mid:{name:'Normali',note:'Una via di mezzo.',m:{}},stiff:{name:'Rigide',note:'Precise sull’asfalto, ma su sterrato e dossi l’auto vibra e salta.',m:{tar:1.12,gra:.88,hop:.6,roll:.3,ride:-.04,spring:2.4,dive:.3,jolt:1.6}}}}};
 // One set for each player (alone: the first). Who plays alone keeps it until the game is closed; with more players it lasts for the race, rematches included, and back in the first screen the vehicles are as they come. Never saved: only a change of track, which loads the page again, carries them over
 const SKEY='sterrato-webgl-garage',plain=()=>[{},{},{},{}];let SET=plain(),IDLE=plain(),me=0;// SET: the mode being played; IDLE: the other one, so who plays alone and the first of more players don't share a car
 try{const s=JSON.parse(sessionStorage.getItem(SKEY)),read=l=>l.map(q=>{const r={};if(Object.values(COLS).includes(q.col))r.col=q.col;if(q.num>=1&&q.num<=999)r.num=q.num|0;if(Object.hasOwn(RIMS,q.rim||''))r.rim=q.rim;for(const k in KIT)if(Object.hasOwn(KIT[k].o,q[k]||''))r[k]=q[k];return r});
   sessionStorage.removeItem(SKEY);if(Array.isArray(s)&&s.length===2&&s.every(l=>Array.isArray(l)&&l.length===4))[SET,IDLE]=s.map(read)}catch(e){}
 const chose=k=>SET[me][k]||KIT[k].std;
-const hug=P=>D.steer*lerp(D.tar,D.gra,clamp(P.surf));// how well it turns on the road at P
+const fit=(P,off)=>off?D.gra:lerp(D.tar,D.gra,clamp(P.surf));// how well the set-up suits the ground at P: 1 for the vehicle as it comes
+const hug=P=>D.steer*fit(P);// how well it turns on the road at P
 // the vehicle of player i: its driving, and its shape, built again only when something in it has changed
-function suit(i=me){me=i;const q=SET[i];D={...V.drive,tar:1,gra:1,hop:1,roll:1,ride:0,tone:1};for(const k in KIT){const m=KIT[k].o[chose(k)].m;for(const j in m)D[j]=j==='ride'?D[j]+m[j]:D[j]*m[j]}D.mudGrip=Math.min(1,D.mudGrip);
+function suit(i=me){me=i;const q=SET[i];D={...V.drive,tar:1,gra:1,hop:1,roll:1,ride:0,spring:1,dive:1,jolt:1,tone:1};for(const k in KIT){const m=KIT[k].o[chose(k)].m;for(const j in m)D[j]=j==='ride'?D[j]+m[j]:D[j]*m[j]}D.mudGrip=Math.min(1,D.mudGrip);
   const L={col:q.col||V.col,num:q.num||16,rim:q.rim||null,tyre:chose('tyre')},b=[L.col,L.num,L.rim].join(),w=[L.rim,L.tyre].join(),was=V.m||[],drop=m=>{if(m){gl.deleteVertexArray(m.vao);gl.deleteBuffer(m.vb)}};
   if(was.b!==b)drop(was[0]);if(was.w!==w)drop(was[1]);V.m=Object.assign([was.b===b?was[0]:V.body(L),was.w===w?was[1]:V.wheel(L)],{b,w});[carM,wheelM]=V.m}
 
@@ -1991,13 +1993,13 @@ function obsList(e,near){const l=[];for(const o of obs.length||flung.length?[...
 function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   if(state==='count'){const a=Math.ceil(cdT);cdT-=dt;const n=Math.ceil(cdT);if(n!==a)beep(n>0?440:880,n>0?.12:.35);count(n);$('cd').hidden=false;if(cdT<=0&&state==='count')state='run'}else if(cdT>-.7&&state==='run'){cdT-=dt;if(cdT<=-.7)$('cd').hidden=$('turn').hidden=true}
   const run=state==='run';if(run&&AUTO)auto();
-  const P=road(c.s,c.d),sp=c.v/VM,off=Math.abs(c.d)>4.9&&!P.kind,st=run?(key.r?1:0)-(key.l?1:0):0,inMud=!c.air&&!off&&P.mud>.15,inWet=!c.air&&P.wet>.5,loose=off?1:inMud?1.35:P.surf,ice=c.air||off?0:icy(c.s),grip=(inMud?D.mudGrip*D.steer:off?D.steer*D.gra:hug(P))*(1-.4*ice);
+  const P=road(c.s,c.d),sp=c.v/VM,off=Math.abs(c.d)>4.9&&!P.kind,st=run?(key.r?1:0)-(key.l?1:0):0,inMud=!c.air&&!off&&P.mud>.15,inWet=!c.air&&P.wet>.5,loose=off?1:inMud?1.35:P.surf,ice=c.air||off?0:icy(c.s),suits=fit(P,off),grip=(inMud?D.mudGrip*D.steer:D.steer*suits)*(1-.4*ice);
   if((inMud&&!c.mud||inWet&&!c.wet)&&c.v>6){thump(inWet?.8:.5);c.shake=Math.max(c.shake,.2*sp+.08)}if(inWet&&!c.wet&&c.v>4){drops(170,.75+sp*1.1);if(ICE)wings(110,.7+sp*1.05)}c.mud=inMud;c.wet=inWet;
   // mud sticks to the car, the ford washes it off, as in the original game
   if(inMud)c.dirt=Math.min(1,c.dirt+dt*sp*.55);if(inWet)c.dirt=Math.max(0,c.dirt-Math.max(dt*.8,c.v*dt/16));
   c.st+=(st-c.st)*(1-Math.exp(-dt*9));
   // sideways: what the wheels ask for, less the push of the curve; on gravel the car takes longer to follow
-  const want=c.st*9*sp*grip*(c.air?.35:1)-9*sp*sp*P.k*PUSH*hold(P)+(inMud?gn(clock*1.4,7)*sp*5*D.slide:0)+ice*gn(clock*.8,23)*sp*5.5*D.slide;/* on ice it goes on the way it was going, and answers late */c.vd+=(want-c.vd)*(1-Math.exp(-dt*lerp(11,6,Math.min(1,loose))*(1-.92*ice)));c.d+=c.vd*dt;
+  const want=c.st*9*sp*grip*(c.air?.35:1)-9*sp*sp*P.k*PUSH*hold(P)+(inMud?gn(clock*1.4,7)*sp*5*D.slide:0)+ice*gn(clock*.8,23)*sp*5.5*D.slide;/* on ice it goes on the way it was going, and answers late */c.vd+=(want-c.vd)*(1-Math.exp(-dt*lerp(11,6,Math.min(1,loose))*suits**1.5*(1-.92*ice)));c.d+=c.vd*dt;
   c.s+=c.v*dt/Math.max(.5,1-P.k*c.d);
   // stopped against something with the accelerator down: the car moves to one side, the one of the arrow if one is held;
   // if that is not enough it backs off for a moment, the way it came. A child is never left stuck behind a tree
@@ -2010,28 +2012,28 @@ function update(dt){clock+=dt;const p0={s:c.s,d:c.d,yaw:c.yaw},lap0=lap;
   if(c.back>0){c.back-=dt;if(run&&key.g){c.v=c.vd=0;c.s=Math.max(0,c.s-3.4*dt);if(c.back<.8)c.d+=way*1.9*dt}else c.back=0}
   if(lit===4&&c.s>150)lit=0;// the green goes out once the car is away
   if(run)lapT+=dt;if(c.s>=TR.N){c.s-=TR.N;cam.s-=TR.N;if(run){if(!AUTO&&!moved&&(best==null||lapT<best)){const l=records(TID);undo={l:l.slice(),best};best=won=lapT;l.unshift({t:best,n:race?race.pl[race.cur].name:'',d:Date.now(),v:veh});if(race){won=0;race.rec=true}l.length=Math.min(l.length,TOP);saveRecords(TID);try{localStorage.setItem(BKEY(),best)}catch(e){}beep(1175,.4)}else beep(784,.3);lap++;/* with more players the turn ends after one lap */if(race){race.pl[race.cur++].t=lapT;state='end';endT=1.6}else{lastT=lapT;lapT=0;if(obsOn)placeObs(rollObs())}}}if(state==='end')endT-=dt;
-  if(!c.air){if(run&&key.g)c.v+=ACC*D.acc*(1-.5*ice)*dt;else if(run&&key.b)c.v-=BRK*(1-.75*ice)*dt;else c.v-=DEC*(1-.5*ice)*dt;if(off&&c.v>VM/4*D.offLim)c.v-=OFFDEC*D.offDec*dt;if(inMud&&c.v>VM*D.mud)c.v-=OFFDEC*.7*dt;if(inWet&&c.v>VM*D.water)c.v-=OFFDEC*.9*dt}c.v=clamp(c.v,0,VM*D.top);
+  if(!c.air){if(run&&key.g)c.v+=ACC*D.acc*Math.min(1,suits)*(1-.5*ice)*dt;else if(run&&key.b)c.v-=BRK*suits*(1-.75*ice)*dt;else c.v-=DEC*(1-.5*ice)*dt;if(off&&c.v>VM/4*D.offLim)c.v-=OFFDEC*D.offDec*dt;if(inMud&&c.v>VM*D.mud)c.v-=OFFDEC*.7*dt;if(inWet&&c.v>VM*D.water)c.v-=OFFDEC*.9*dt}c.v=clamp(c.v,0,VM*D.top);
   // rails, walls and steep ground hold the car, scraping off some speed
   const g=side(),L=limit(P.k);if(Math.abs(c.d)>L){const push=c.vd*g,hit=Math.abs(push);c.d=g*L;if(push>.25){c.vd*=-.12;if(clock-c.rub>.35&&c.v>4){knockOff(hit);thump(Math.min(1,.3+hit/9));c.shake=Math.max(c.shake,.12+hit*.03)}c.rub=clock;if(c.v>9&&!RM&&Math.random()<.5&&L<4.5)spark(P,g)}}
   if(clock-c.rub<.15&&c.v>VM*.25)c.v=Math.max(VM*.25,c.v-SCRAPE*dt);// between one touch and the next it is still leaning
   hitSigns(dt,P.k);
   // height: on the ground, or flying when the road falls away faster than gravity
-  const Q=road(c.s,c.d),gy=surfY(c.s,c.d,Q);if(c.air){c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){c.air=false;if(Q.surf>.3||off)landing(Math.min(1,-c.vy/9),off);c.sqv-=Math.min(3,-c.vy*.35+c.v*Q.g*.1);if(c.vy<-4){thump(.6);c.shake=.25}c.y=gy}}
+  const Q=road(c.s,c.d),gy=surfY(c.s,c.d,Q);if(c.air){c.vy-=GRAV*dt;c.y+=c.vy*dt;if(c.y<=gy){c.air=false;if(Q.surf>.3||off)landing(Math.min(1,-c.vy/9),off);c.sqv-=Math.min(3,-c.vy*.35+c.v*Q.g*.1);if(c.vy<-4){thump(.6);c.shake=.25*D.jolt}c.y=gy}}
   else{const vy=(gy-c.y)/dt,nv=c.vy-GRAV*dt;if(vy<nv-(jumpy(c.s)?.3:1.2)*D.hop&&c.v>14&&!off){c.air=true;c.vy=nv;c.y+=nv*dt}else{c.vy=clamp(vy,-14,14);c.y=gy}}
   // how the body moves on its springs
   const acc=run&&key.g?1:run&&key.b?-1.7:-.25,F=road(c.s+1.4,c.d),B=road(c.s-1.4,c.d),fy=surfY(0,c.d,F),by=surfY(0,c.d,B),e=1-Math.exp(-dt*7);
-  c.pit+=((c.air?Math.atan(c.vy/Math.max(c.v,8))*.6:Math.atan((fy-by)/2.8))+acc*.018*Math.min(1,sp*4+.2)-c.pit)*(1-Math.exp(-dt*(c.air?3:12)));
+  c.pit+=((c.air?Math.atan(c.vy/Math.max(c.v,8))*.6:Math.atan((fy-by)/2.8))+acc*.018*D.dive*Math.min(1,sp*4+.2)-c.pit)*(1-Math.exp(-dt*(c.air?3:12)));
   const RS=road(c.s,c.d+.8),LS=road(c.s,c.d-.8),cross=c.air?0:Math.atan((surfY(0,c.d+.8,RS)-surfY(0,c.d-.8,LS))/1.6);c.rol+=(cross-(P.k*c.v*c.v*.0026+c.st*sp*.03)*D.roll-c.rol)*e;
-  c.yaw+=(Math.atan2(c.vd+P.k*PUSH*9*sp*sp*.55,Math.max(c.v,7))*.8+c.st*Math.min(1,sp*3)*.07*(1+loose)-c.yaw)*(1-Math.exp(-dt*8));{const L=limit(P.k);if(Math.abs(c.d)>L)c.d=side()*L}// the tail has just swung out: it stays on this side of the rail
+  c.yaw+=(Math.atan2(c.vd+P.k*PUSH*9*sp*sp*.55,Math.max(c.v,7))*.8*suits**-1.5+c.st*Math.min(1,sp*3)*.07*(1+loose)-c.yaw)*(1-Math.exp(-dt*8));{const L=limit(P.k);if(Math.abs(c.d)>L)c.d=side()*L}// the tail has just swung out: it stays on this side of the rail
   if(lap===lap0){collide(p0,dt);if(obs.length)hitObs()}if(flung.length)moveLoose(dt);
-  c.sqv+=(-c.sq*190-c.sqv*13)*dt;if(!c.air&&c.v>3)c.sqv+=(Math.random()-.5)*(off?3.4:P.surf*1.5+.25+bumpy(c.s)*1.7)*Math.min(1,sp*2);c.sq=clamp(c.sq+c.sqv*dt,-.09,.07);
-  c.spin-=c.v*dt/V.wr;c.shake=Math.max(0,c.shake-dt*.9);if(run&&!c.air&&!off&&TK.bumps)c.shake=Math.max(c.shake,bumpy(c.s)*sp*.13);
+  c.sqv+=(-c.sq*190*D.spring-c.sqv*13*Math.sqrt(D.spring))*dt;if(!c.air&&c.v>3)c.sqv+=(Math.random()-.5)*(off?3.4:P.surf*1.5+.25+bumpy(c.s)*1.7)*Math.min(1,sp*2);c.sq=clamp(c.sq+c.sqv*dt,-.09-D.ride,.07);
+  c.spin-=c.v*dt/V.wr;c.shake=Math.max(0,c.shake-dt*.9);if(run&&!c.air&&!off&&TK.bumps)c.shake=Math.max(c.shake,bumpy(c.s)*sp*.13*D.jolt);if(run&&!c.air&&D.jolt>1)c.shake=Math.max(c.shake,Math.min(1,loose)*sp*.25*(D.jolt-1));// stiff springs let the gravel through
   // what the wheels throw up
   if(SEL){const q=Math.abs(c.s-SEL.c)-SEL.w,k=sst(9,-3,q);c.fall=sst(150,0,q);if(k>0&&Math.random()<k*dt*70)fling(2+Math.random()*7,-6+Math.random()*7-c.d,road(c.s).y+3+Math.random()*3,1+Math.random()*2.5,-1-Math.random()*2,.15,{r:.018+Math.random()*.03,l:.7,a:.75,h:.5,g:1,c:[.50,.56,.60]})}
   if(!c.air&&c.v>2){if(inWet)spray(sp,dt);else if(inMud)clods(sp,dt);else if(P.surf>.3||off)dust(sp,dt,off)}
   const bridge=!c.air&&TR.wood&&P.kind===1;for(const e of[1.3,-1.3]){const k=Math.floor((c.s+e)/PLANK);if(bridge&&k!==c['p'+e]&&c.v>1)knock(sp,e>0);c['p'+e]=k}
   let j=0;for(const p of parts){p.t+=dt;if(p.t>=p.l)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.g)p.vy-=9*dt;else{const k=Math.exp(-dt*2.4);p.vx=p.vx*k+dt*.9;p.vy*=k;p.vz=p.vz*k+dt*.5}p.r+=p.gr*dt*(1-p.t/p.l*.5);parts[j++]=p}parts.length=j;if(j>MAXP)parts.splice(0,j-MAXP);
-  engine(sp,loose,run,P.k)}
+  engine(sp,loose,run,P.k/suits)}
 const rnd=Math.random;
 // one piece thrown up by a wheel: s along the car, d across it, a sideways speed, f the share of the car's speed that it keeps
 function fling(s,d,y,a,vy,f,o){const p=road(c.s+s,c.d+d);parts.push({x:p.x,y,z:p.z,vx:-p.tz*a+p.tx*c.v*f,vy,vz:p.tx*a+p.tz*c.v*f,gr:0,t:0,f:y-.14,...o})}
@@ -2369,7 +2371,7 @@ function garage(i=garI){garI=i;suit(i);setName(multi?clean(names[i]):'');const q
   if(document.activeElement!==$('garN'))$('garN').value=q.num||16;
   picks($('garR'),[['','Di serie',PIC.rim()],...Object.keys(RIMS).map(k=>[k,RIMS[k].name,PIC.rim(k)])],q.rim||'',k=>set('rim',k||null));
   for(const k in KIT){const K=KIT[k];picks($('gar_'+k),Object.keys(K.o).map(o=>[o,K.o[o].name,PIC[k][o]]),chose(k),o=>set(k,o));$('gar_'+k+'N').textContent=K.o[chose(k)].note}
-  for(const[id,v,a,b]of[['Top',D.top,.72,1.07],['Acc',D.acc,.6,1.28],['Tar',D.steer*D.tar,.66,1.23],['Gra',D.steer*D.gra,.7,1.08],['Mud',D.mud,.3,.98]])$('bar'+id).style.width=Math.round(100*clamp((v-a)/(b-a),.05,1))+'%';
+  for(const[id,v,a,b]of[['Top',D.top,.72,1.07],['Acc',D.acc,.45,1.6],['Tar',D.steer*D.tar,.5,1.37],['Gra',D.steer*D.gra,.55,1.16],['Mud',D.mud,.3,1.2]])$('bar'+id).style.width=Math.round(100*clamp((v-a)/(b-a),.05,1))+'%';
   $('garD').disabled=!Object.values(q).some(Boolean);$('garG').textContent=i<garN()-1?'Avanti: '+clean(names[i+1]):'Partenza'}
 $('garB').addEventListener('click',()=>{if(multi&&!newRace())return;/* a name is missing */garTab='look';scrollTo(0,0);garage(0);card('garP')});
 function leaveGarage(){setName('');suit(0);card('home')}

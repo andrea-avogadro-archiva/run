@@ -6,7 +6,7 @@ const PREFIX = 'ale-rally-webgl-';
 const VERSION = '4.3.0';
 const CACHE = PREFIX + 'v' + VERSION;
 // The same names as RALLY.TRACKS and RALLY.VEHICLES in index.html: without them here the game would not start offline
-const TRACKS = ['faroe', 'bosco', 'canyon', 'montagna', 'islanda', 'olanda', 'parigi'];
+const TRACKS = ['faroe', 'islanda', 'olanda', 'parigi'];
 const VEHICLES = ['rally', 'jeep', 'pickup', 'suv'];
 const ASSETS = [
   './',

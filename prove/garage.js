@@ -24,21 +24,21 @@ const pick = async (p, ...l) => { for (const s of l) await click(p, s); };
 const CASES = {
   // the set-up on the road: each choice gives something and takes something else away
   async driving(b) {
-    await Promise.all([['faroe', 'tar'], ['canyon', 'gra']].map(async ([track, road]) => {
-      const p = await open(b, track), r = await p.evaluate(() => { const G = GIOCO, { c, key, TR, KIT } = G, out = {}, only = (k) => { key.g = key.b = key.l = key.r = false; if (k) key[k] = true; }; G.unpause(); G.state = 'run'; const F = G.road;
+    await Promise.all([['faroe', 'tar', 60], ['islanda', 'gra', 1590]].map(async ([track, road, at]) => {// at: where the car is held, on asphalt or on gravel
+      const p = await open(b, track), r = await p.evaluate((at) => { const G = GIOCO, { c, key, TR, KIT } = G, out = {}, only = (k) => { key.g = key.b = key.l = key.r = false; if (k) key[k] = true; }; G.unpause(); G.state = 'run'; const F = G.road;
         const hold = (d, k, n, each) => { for (let i = 0; i < n; i++) { only(k); const s = c.s; G.step(1); c.s = s; if (d !== null) { c.d = d; c.vd = 0; } c.y = F(s, c.d).y; c.air = false; if (each && each(i)) return i; } return n; };
         // from 25 m/s: the time to stop; how much the body leans from one side to the other (the slope of the road doesn't count)
-        const stop = () => { G.put(60, 25); return +(hold(0, 'b', 600, () => c.v <= 0) / 60).toFixed(2); };
-        const lean = () => { const [r, l] = ['r', 'l'].map((k) => { G.put(60, 25); hold(0, k, 60, () => { c.v = 25; }); return c.rol; }); return Math.abs(r - l); };
-        const turn = () => { G.put(60, 25, -2); c.st = 1; let n = 0; hold(null, 'r', 40, () => { c.v = 25; }); return +(c.vd).toFixed(3); };
+        const stop = () => { G.put(at, 25); return +(hold(0, 'b', 600, () => c.v <= 0) / 60).toFixed(2); };
+        const lean = () => { const [r, l] = ['r', 'l'].map((k) => { G.put(at, 25); hold(0, k, 60, () => { c.v = 25; }); return c.rol; }); return Math.abs(r - l); };
+        const turn = () => { G.put(at, 25, -2); c.st = 1; let n = 0; hold(null, 'r', 40, () => { c.v = 25; }); return +(c.vd).toFixed(3); };
         for (const v in G.VEHS) { G.setVeh(v); const V = out[v] = {}; for (const k in KIT) for (const o in KIT[k].o) { G.SET[0] = { [k]: o }; G.suit(0); const q = V[k + ' ' + o] = {};
-          G.put(60, 30); hold(0, 'g', 1300); q.top = Math.round(c.v * 3.6); G.put(60, 0); q.to80 = +(hold(0, 'g', 1500, () => c.v > 80 / 3.6) / 60).toFixed(2); G.put(60, 30); hold(5.3, 'g', 1300); q.grass = Math.round(c.v * 3.6); q.turn = turn(); q.stop = stop(); q.lean = lean(); }
+          G.put(at, 30); hold(0, 'g', 1300); q.top = Math.round(c.v * 3.6); G.put(at, 0); q.to80 = +(hold(0, 'g', 1500, () => c.v > 80 / 3.6) / 60).toFixed(2); G.put(at, 30); hold(5.3, 'g', 1300); q.grass = Math.round(c.v * 3.6); q.turn = turn(); q.stop = stop(); q.lean = lean(); }
           G.SET[0] = {}; G.suit(0); V.same = Object.keys(G.D).every((k) => G.D[k] === (k in G.VEHS[v].drive ? G.VEHS[v].drive[k] : k === 'ride' ? 0 : 1));
           G.SET[0] = { col: '#1c3f9e', num: 7, rim: 'mesh' }; const D0 = JSON.stringify(G.D); G.suit(0); V.looks = JSON.stringify(G.D) === D0; }
         // whole laps with the automatic driver and every mix of parts
         const laps = {}; G.setVeh('rally'); G.auto(true); G.placeObs([]);
         for (const [n, q] of [['as it comes', {}], ['road', { tyre: 'road', susp: 'stiff', eng: 'fast' }], ['rough', { tyre: 'mud', susp: 'soft', eng: 'quick' }]]) { G.SET[0] = q; G.suit(0); G.put(0, 0); G.placeObs([]); let i = 0, s = 0, far = 0; while (i < 60 * 400) { G.step(1); i++; far = Math.max(far, Math.abs(c.d)); if (c.s < s - 100) break; s = c.s; G.state = 'run'; } laps[n] = [Math.round(i / 6) / 10, +far.toFixed(1)]; }
-        G.auto(false); out.laps = laps; return out; });
+        G.auto(false); out.laps = laps; return out; }, at);
       console.log('     ', track, JSON.stringify(r.laps), JSON.stringify(r.rally));
       for (const [n, [t]] of Object.entries(r.laps)) ok(`${track}: a whole lap, ${n}`, t > 30 && t < 390);
       for (const v of ['rally', 'jeep', 'pickup', 'suv']) { const q = r[v], say = (t, w) => ok(`${track}, ${v}: ${t}`, w), std = q['eng mid']; ok(`${track}, ${v}: untouched, it drives as before the garage`, q.same); say('the looks change nothing', q.looks);
@@ -72,10 +72,10 @@ const CASES = {
     await click(p, '#garG'); ok('and gone when the race starts', await p.evaluate(() => GIOCO.SHOW), null); await run(p); const mine = await sel(p); ok('straight to the start with it', [(await mounted(p))[0], await p.evaluate(() => GIOCO.D.top > 1)], ['#1c3f9e,99,turbo', true]);
     await finish(p); await shown(p, 'newrec'); await p.fill('#nrN', 'Bea'); await click(p, '#newrec .go'); ok('one list of records, whatever the set-up', [JSON.parse(await store(p, T + '-top')).length, await text(p, '#recs .now span')], [2, 'Bea']);
     await click(p, '#again'); await run(p); ok('again, with the same car', [await sel(p), (await mounted(p))[0]], [mine, '#1c3f9e,99,turbo']); await click(p, '#pz'); await click(p, '#go'); ok('a pause changes nothing', await sel(p), mine); await click(p, '#rst'); ok('back at the first screen it is still the same', [await sel(p), (await mounted(p))[0], await p.evaluate(() => GIOCO.D.top > 1)], [mine, '#1c3f9e,99,turbo', true]);
-    await Promise.all([p.waitForNavigation(), click(p, '#trk [data-t=canyon]')]); await ready(p); ok('and on another track, after a race', [await sel(p), (await mounted(p))[0]], [mine, '#1c3f9e,99,turbo']); await click(p, '#go'); await run(p); ok('also on the road', [await sel(p), await p.evaluate(() => GIOCO.D.top > 1)], [mine, true]); await click(p, '#pz'); await click(p, '#menu'); ok('and through the pause', await sel(p), mine);
+    await Promise.all([p.waitForNavigation(), click(p, '#trk [data-t=islanda]')]); await ready(p); ok('and on another track, after a race', [await sel(p), (await mounted(p))[0]], [mine, '#1c3f9e,99,turbo']); await click(p, '#go'); await run(p); ok('also on the road', [await sel(p), await p.evaluate(() => GIOCO.D.top > 1)], [mine, true]); await click(p, '#pz'); await click(p, '#menu'); ok('and through the pause', await sel(p), mine);
     await click(p, '[data-pm=multi]'); ok('the first of more players does not get that car', [await sel(p), (await mounted(p))[0]], ['[]', RED + ',16,']); await Promise.all([p.waitForNavigation(), click(p, '#trk [data-t=faroe]')]); await ready(p); await click(p, '[data-pm=solo]'); ok('who plays alone finds it again', [await sel(p), (await mounted(p))[0]], [mine, '#1c3f9e,99,turbo']);
     await pick(p, '#garB', '[aria-label=viola]', '#garD'); ok('as it comes, with its button', [await sel(p), await p.evaluate(() => document.getElementById('garD').disabled)], ['[]', true]);
-    await pick(p, '[aria-label=viola]', '#garX', '#vehs [data-v=jeep]'); await p.waitForFunction(() => GIOCO.SHOW && GIOCO.SHOW.b.startsWith('jeep')); ok('another vehicle wears the same choices', (await mounted(p))[0], '#5f2a8c,16,'); await Promise.all([p.waitForNavigation(), click(p, '#trk [data-t=bosco]')]); await ready(p); ok('another track, the same choices', [await sel(p), (await mounted(p))[0]], ['[{"col":"#5f2a8c"}]', '#5f2a8c,16,']); await p.reload(); await ready(p); ok('opened again, as it comes', await sel(p), '[]'); await p.context().close();
+    await pick(p, '[aria-label=viola]', '#garX', '#vehs [data-v=jeep]'); await p.waitForFunction(() => GIOCO.SHOW && GIOCO.SHOW.b.startsWith('jeep')); ok('another vehicle wears the same choices', (await mounted(p))[0], '#5f2a8c,16,'); await Promise.all([p.waitForNavigation(), click(p, '#trk [data-t=olanda]')]); await ready(p); ok('another track, the same choices', [await sel(p), (await mounted(p))[0]], ['[{"col":"#5f2a8c"}]', '#5f2a8c,16,']); await p.reload(); await ready(p); ok('opened again, as it comes', await sel(p), '[]'); await p.context().close();
   },
   async race(b) {
     const save = (names) => ({ 'sterrato-webgl-players': JSON.stringify({ multi: true, n: 2, names }), 'sterrato-webgl-vehicle': 'pickup' }), q = await open(b, 'faroe', save(['Anna', ''])); await click(q, '#garB'); ok('no garage while a name is missing', [await text(q, '#garP h1'), await text(q, '#go')], ['', 'Partenza']); await q.context().close();

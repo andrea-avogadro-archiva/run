@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#16323d">
-<meta name="description" content="Ale Rally in vero 3D: sei percorsi di rally e quattro veicoli, con comandi touch per tablet.">
+<meta name="description" content="Ale Rally in vero 3D: quattro percorsi di rally e quattro veicoli, con comandi touch per tablet.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,8 +33,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <title>Ale Rally 3D</title>
 <style>
-/* Seven tracks drawn in real 3D with WebGL 2, no libraries, no downloads. Each track is in a file of percorsi/, each vehicle in one of veicoli/.
-   The look of the Faroe Islands comes from photos; forest, canyon and mountain are redrawn from the tracks of the original game, the one drawn with canvas, kept in the "canvas" branch.
+/* Four tracks drawn in real 3D with WebGL 2, no libraries, no downloads. Each track is in a file of percorsi/, each vehicle in one of veicoli/.
+   The look of the Faroe Islands comes from photos. Forest, canyon and mountain were removed in v.4.2.0: they are in the "old-paths" branch.
    Iceland is made up of real places brought close together: the shape of Kirkjufell comes from elevation data, the colours of Landmannalaugar from a satellite image.
    Made for tablets: it is not going to be used on phones, and the car is always steered with the arrows.
    The controls and the panels are those of the original game. */
@@ -199,7 +199,7 @@ button.alt{font-family:inherit;cursor:pointer}
 <script>
 // The tracks and the vehicles are in files of their own, loaded here in the order of the menu. Their address ends with the version written above, so that an old copy is never used with a new page.
 // They are ordinary scripts and not modules, so the game also opens as a file, without a server
-const RALLY={TRACKS:['faroe','bosco','canyon','montagna','islanda','olanda','parigi'],VEHICLES:['rally','jeep','pickup','suv'],tracks:{},vehicles:{}};
+const RALLY={TRACKS:['faroe','islanda','olanda','parigi'],VEHICLES:['rally','jeep','pickup','suv'],tracks:{},vehicles:{}};
 {const v=document.querySelector('.ver').textContent.slice(2);for(const[dir,l]of[['percorsi',RALLY.TRACKS],['veicoli',RALLY.VEHICLES]])for(const f of l)document.write('<script src="'+dir+'/'+f+'.js?v='+v+'"><\/script>')}
 </script>
 <script>
@@ -480,9 +480,6 @@ ${CLOSE?`  if(part==25){a*=uPaint*uPaint;if(uLiv>.5)livery((uCarI*vec4(vP,1.)).x
   if(part==6)a=turf(vP.xz*3.)*1.25;// a turf roof
   if(part==28||part==29){float w=fwidth(vE.z)*.7+.01;a=mix(a,vec3(.80,.77,.70),smoothstep(.5-w,.5+w,vE.z))*gl;gl=.10;}// a cow's coat: vE.z draws the edge of the white patches, sharp at any distance; vC.a is how much light gets there
   if(part==7)a*=.68+.6*texture(uN,vec2(vP.x+vP.z,vP.y)*.22).a;// rough concrete and stone
-${TID==='montagna'?`if(part==30||part==31){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);float u=dot(vP.xz,h),k=smoothstep(90.,25.,length(vP-uCam));
-    if(part==30){float y=vP.y/.27,f=fract(y);a*=.62+.75*texture(uN,vec2(u*.10,vP.y*1.3)).a;a*=mix(.90,(.80+.40*textureLod(uN,vec2(floor(y)*.37,.5),0.).a)*mix(.30,1.,smoothstep(0.,.20,min(f,1.-f))),k);n=normalize(n+vec3(0.,(f-.5)*1.3*k,0.));}// logs, one on the other: round, dark where they meet
-    else{float y=vP.y/.12,r=floor(y),f=y-r,c=u/.24+r*.5;a*=mix(1.,(.62+.76*textureLod(uN,vec2(floor(c)*.137,r*.211),0.).a)*mix(.45,1.,smoothstep(0.,.22,f)),k)*(.75+.5*texture(uN,vP.xz*.05).b);}}`:''}// wooden shingles, row over row
 ${ICE?`if(part==23)a=mix(a,vec3(.60,.57,.52),smoothstep(.47,.53,vE.z));
   if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
     a=vC.r*(mix(${LK.r1},${LK.r2},q.b)*(.55+.9*q.a)*1.5);a=mix(a,turf(vP.xz+vP.y*.4)*vC.r*1.5,k*smoothstep(-.25,.35,n.y)*vC.g);n=normalize(n-vec3(q.x-.5,(q.y-.5)*.8,q.x-.5)*.9);}`:''}// the rock over the road behind the waterfall, the same as in the cliffs
@@ -1267,7 +1264,7 @@ let ROPES=[];
 // the rest of what the tracks are lent, and what stands along the road of the chosen one
 Object.assign(K,{ARCH,BARGES,CAPS,DARK,FLATC,HOUSES,KINDS,LEAF,MIST,Mesh,PLANTS,ROPES,ROT,SEL,SIGNS,STRATA,SUN,TK,along,bikeMesh,boatMesh,boats,bridge,buf,cell,church,crown,everywhere,
   falls,farLand,forest,ground,heap,hollow,house,inst,leaves,letters,lighthouse,nearRoad,nz3,pasture,plant,prng,road,room,settle,slope,solid,squeeze,surfY,take,warn});
-const SCENE=TK.scene(),lent=()=>{SHADE=K.SHADE||null;veil=K.veil||null};// lent: takes back what only the canyon and Iceland make
+const SCENE=TK.scene(),lent=()=>{SHADE=K.SHADE||null;veil=K.veil||null};// lent: takes back what only some tracks make: shadows of their own, a waterfall in front of the road
 // ---------- put it all together ----------
 function build(){
   pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS());pCar=prog(SVS(0),SFS(true));pGar=prog(GAVS,GAFS);pIns=prog(SVS(1),SFS());pWat=prog(WVS,WFS);if(ICE)pFal=prog(SVS(0),FFS);if(NL)pTul=prog(TUVS,GFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
@@ -1288,13 +1285,13 @@ function build(){
   for(const M of CELLS.values()){const far=CITY?bigFirst(M):null;cells.push(Object.assign(M.done(),{far}))}for(const M of FLATC.values())flats.push(M.done());
   tW=worldTex();
   // sheep in small flocks, close enough to the road to be seen
-  const S=[];for(let t=0;t<(ICE?9000:900)&&S.length<(ICE?150:190)&&(SEA||TID==='montagna');t++){const s=R()*N,g=R()<.5?0:1,sd=g*2-1,d=LIM[g][s|0]+2+R()**1.6*(ICE?62:42),P=road(s,sd*d),n=2+R()*4|0;if(TR.kind[s|0]||ICE&&!PADS.some(q=>inside(q,P.x,P.z)>1))continue;for(let i=0;i<n;i++){const x=P.x+(R()-.5)*11,z=P.z+(R()-.5)*11,y=ground(x,z);if(y<2||NL&&Math.max(...regionN(x,z).slice(0,3))>0||ICE&&(Math.max(...region(x,z))>.2||!PADS.some(q=>inside(q,x,z)>1))||slope(x,z,1.5)>.7||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||!room(x,z,.9))continue;const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+(FAR?1.4:2.4))continue;const lamb=R()<.18;S.push([x,y-.03,z,R()*6.28,(lamb?.72:1.12)+R()*.2,R()*6.28,[0,0,0,1,1,2,3,3,4,5][R()*10|0],0])}}
+  const S=[];for(let t=0;t<(ICE?9000:900)&&S.length<(ICE?150:190)&&SEA;t++){const s=R()*N,g=R()<.5?0:1,sd=g*2-1,d=LIM[g][s|0]+2+R()**1.6*(ICE?62:42),P=road(s,sd*d),n=2+R()*4|0;if(TR.kind[s|0]||ICE&&!PADS.some(q=>inside(q,P.x,P.z)>1))continue;for(let i=0;i<n;i++){const x=P.x+(R()-.5)*11,z=P.z+(R()-.5)*11,y=ground(x,z);if(y<2||NL&&Math.max(...regionN(x,z).slice(0,3))>0||ICE&&(Math.max(...region(x,z))>.2||!PADS.some(q=>inside(q,x,z)>1))||slope(x,z,1.5)>.7||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||!room(x,z,.9))continue;const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+(FAR?1.4:2.4))continue;const lamb=R()<.18;S.push([x,y-.03,z,R()*6.28,(lamb?.72:1.12)+R()*.2,R()*6.28,[0,0,0,1,1,2,3,3,4,5][R()*10|0],0])}}
   signs=signMeshes().map((m,k)=>{const l=SIGNS.filter(q=>q.k===k).map(q=>q.q),o=inst(m,l,1);o.all=l;return o});
   sheep=inst(sheepMesh(),S,1);sheep.all=S;gulls=inst(gullMesh(),Array.from({length:18},()=>[0,0,0,0,1,0,0,0]),1);gulls.path=Array.from({length:18},(_,i)=>({r:14+R()*50,h:9+R()*22,a:R()*6.28,w:(.10+R()*.14)*(R()<.5?-1:1),s:.9+R()*.7}));
-  const K=[];for(let t=0;t<5000&&K.length<(FAR?900:TID==='canyon'||CITY?0:500);t++){const s=R()*N,sd=R()<.5?-1:1,P=road(s,sd*(LIM[sd>0?1:0][s|0]+1.5+R()**2*70)),y=ground(P.x,P.z);if(y<.4||TR.kind[s|0]&&R()<.8||ICE&&(region(P.x,P.z)[0]>.3||!room(P.x,P.z,1.6)))continue;const[nd,at]=nearRoad(P.x,P.z),k=.35+R()**3*2.4;if(nd<Math.max(LIM[0][at],LIM[1][at],4.6)+1+k*.7||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1)||!FAR&&nd<Math.max(LIM[0][at],LIM[1][at])+2.4+k)continue;K.push([P.x,y,P.z,R()*6.28,k,R(),0,0])}
-  // cows in small herds on the gentler meadows of the mountain, always beyond where the car can get
-  const Q=[],R2=prng(88);for(let t=0;t<3000&&Q.length<(NL?110:72)&&(NL||TID==='montagna');t++){const s=R2()*N,g=R2()<.5?0:1,P=road(s,(g*2-1)*(LIM[g][s|0]+6+R2()**(NL?2:1.5)*34)),n=3+R2()*4|0;if(TR.kind[s|0]||P.y>112||slope(P.x,P.z,5)>.34||NL&&(TOWN(s)||Math.max(...regionN(P.x,P.z))>0)||Q.some(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<(NL?55:70)))continue;
-    const herd=NL?R2()<.82?2:6:R2()<.45?6:R2()<.6?3:2;for(let i=0,k=0;i<24&&k<n;i++){const x=P.x+(R2()-.5)*22,z=P.z+(R2()-.5)*22,y=ground(x,z);if(y<1.2||slope(x,z,2)>.36||NL&&Math.max(...regionN(x,z))>0||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2.5)||Q.some(q=>Math.hypot(q[0]-x,q[2]-z)<3)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<2)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.8+q[4])||TREES.list.some(p=>Math.abs(p.q[0]-x)<7&&Math.hypot(p.q[0]-x,p.q[2]-z)<1.7+Math.max(.6,KINDS[p.kind][1]*p.q[4])))continue;
+  const K=[];for(let t=0;t<5000&&K.length<(FAR?900:CITY?0:500);t++){const s=R()*N,sd=R()<.5?-1:1,P=road(s,sd*(LIM[sd>0?1:0][s|0]+1.5+R()**2*70)),y=ground(P.x,P.z);if(y<.4||TR.kind[s|0]&&R()<.8||ICE&&(region(P.x,P.z)[0]>.3||!room(P.x,P.z,1.6)))continue;const[nd,at]=nearRoad(P.x,P.z),k=.35+R()**3*2.4;if(nd<Math.max(LIM[0][at],LIM[1][at],4.6)+1+k*.7||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1)||!FAR&&nd<Math.max(LIM[0][at],LIM[1][at])+2.4+k)continue;K.push([P.x,y,P.z,R()*6.28,k,R(),0,0])}
+  // cows in small herds on the meadows of Holland, always beyond where the car can get
+  const Q=[],R2=prng(88);for(let t=0;t<3000&&Q.length<110&&NL;t++){const s=R2()*N,g=R2()<.5?0:1,P=road(s,(g*2-1)*(LIM[g][s|0]+6+R2()**2*34)),n=3+R2()*4|0;if(TR.kind[s|0]||P.y>112||slope(P.x,P.z,5)>.34||TOWN(s)||Math.max(...regionN(P.x,P.z))>0||Q.some(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<55))continue;
+    const herd=R2()<.82?2:6;for(let i=0,k=0;i<24&&k<n;i++){const x=P.x+(R2()-.5)*22,z=P.z+(R2()-.5)*22,y=ground(x,z);if(y<1.2||slope(x,z,2)>.36||NL&&Math.max(...regionN(x,z))>0||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2.5)||Q.some(q=>Math.hypot(q[0]-x,q[2]-z)<3)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<2)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.8+q[4])||TREES.list.some(p=>Math.abs(p.q[0]-x)<7&&Math.hypot(p.q[0]-x,p.q[2]-z)<1.7+Math.max(.6,KINDS[p.kind][1]*p.q[4])))continue;
       const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+3.6)continue;const calf=k>1&&R2()<.2;Q.push([x,y-.04,z,R2()*6.28,(calf?.62:.96)+R2()*.09,R2()*6.28,R2()<.8?herd:R2()*2<1?2:3,0]);k++}}
   cows=inst(cowMesh(),Q,1);cows.all=Q;
   // horses on Iceland: two herds in each of the great pastures, among the sheep. A herd keeps together and looks more or less the same way, the foals close to the others
@@ -1494,12 +1491,12 @@ function fling(s,d,y,a,vy,f,o){const p=road(c.s+s,c.d+d);parts.push({x:p.x,y,z:p
 // dust: a thin trail on the straight, thick clouds and pebbles when the car turns and its tail slides, on the outside of the curve
 // the colour of what the wheels raise: in Iceland it changes with the ground
 const dirtC=()=>{if(!ICE)return LK.dust;const p=road(c.s,c.d),[a,b,d]=region(p.x,p.z);return a>.5||icy(c.s)>.3?[.36,.42,.52]:b>.5?[.36,.28,.19]:d>.5?[.10,.10,.105]:LK.dust};
-function dust(sp,dt,off){const base=dirtC(),slide=sst(.10,.42,Math.abs(c.yaw)+Math.abs(c.st)*.22*sp)*sst(.12,.45,sp),out=-(Math.abs(c.yaw)>.04?Math.sign(c.yaw):Math.sign(c.st)),grass=off&&TID!=='canyon'&&base===LK.dust,snow=!grass&&base[2]>.5,col=grass?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s-1.5,c.d))+.12;
+function dust(sp,dt,off){const base=dirtC(),slide=sst(.10,.42,Math.abs(c.yaw)+Math.abs(c.st)*.22*sp)*sst(.12,.45,sp),out=-(Math.abs(c.yaw)>.04?Math.sign(c.yaw):Math.sign(c.st)),grass=off&&base===LK.dust,snow=!grass&&base[2]>.5,col=grass?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s-1.5,c.d))+.12;
   /* few puffs, each a little thicker: they lie one over the other, and every layer has to be coloured again */pAcc+=dt*(18+sp*45+slide*60)*(snow?1.3:1);while(pAcc>1){pAcc--;const turn=rnd()<slide,sd=turn?(rnd()<.7?out:-out):rnd()<.5?-1:1,k=grass?.5:1,f=.62+rnd()*.3;
     fling(-1.5,sd*.85,y,turn?out*(1.5+rnd()*4.5):sd*(.4+rnd()*1.6),.5+rnd()*(turn?1.9:1)+(snow?.5+rnd()*1.7*sp:0),f,{r:(.22+rnd()*(turn?.3:.2))*(snow?1.2:1),gr:turn?2.2+rnd()*1.8:1.5+rnd()*1.4,l:.6+rnd()*(turn?.9:.7),a:(turn?.88:.62)*k*Math.min(1,sp*2.4),c:col.map(v=>v*(turn?1.22:1.12)*(.9+rnd()*.25))});
     if(rnd()<(snow?.68:.16)+slide*.66)fling(-1.4,sd*.85,y,turn?out*(1+rnd()*6):(rnd()-.5)*5,1+rnd()*3.4*(.4+sp),.7+rnd()*.25,{r:.018+rnd()*.03,l:.5+rnd()*.3,a:1,h:.3,g:1,c:col.map(v=>v*(snow?1.5:.42))})}}
 // back on the ground after a jump: a cloud bursts out from under the car to both sides, thicker the harder it lands (h: 0..1)
-function landing(h,off){if(h<.15||h<.3&&bumpy(c.s)>0)return;const base=dirtC(),col=off&&TID!=='canyon'&&base===LK.dust?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s,c.d))+.12,n=Math.round(22+h*48);
+function landing(h,off){if(h<.15||h<.3&&bumpy(c.s)>0)return;const base=dirtC(),col=off&&base===LK.dust?[.20,.21,.10]:base,y=surfY(0,c.d,road(c.s,c.d))+.12,n=Math.round(22+h*48);
   for(let i=0;i<n;i++){const sd=i%2?1:-1,s=(rnd()<.6?-1.4:1.3)+(rnd()-.5)*.8;
     if(i%3)fling(s,sd*(.6+rnd()*.5),y,sd*(1.5+rnd()*5.5)*(.5+h*.6),.6+rnd()*2*(.5+h),.6+rnd()*.35,{r:.3+rnd()*.35,gr:2.4+rnd()*2.2,l:.7+rnd()*.9,a:.55+.3*h,c:col.map(v=>v*1.22*(.9+rnd()*.25))});
     else fling(s,sd*.85,y,sd*(1+rnd()*6)*(.5+h*.6),1.4+rnd()*3.6*(.4+h),.65+rnd()*.3,{r:.02+rnd()*.035,l:.5+rnd()*.4,a:1,h:.3,g:1,c:col.map(v=>v*.42)})}}
@@ -1618,7 +1615,7 @@ function render(dt){const t0=performance.now();stats.tri=stats.calls=0;const K=c
   gl.enable(gl.CULL_FACE);use(pTer);
   for(const k of own){gl.bindVertexArray(k.own.vao);gl.drawElementsInstanced(gl.TRIANGLES,k.own.n,gl.UNSIGNED_SHORT,0,1);stats.tri+=k.own.n/3;stats.calls++}
   for(const l of terr.lods){const n=l.list.length/2;if(!n)continue;gl.bindVertexArray(l.vao);gl.drawElementsInstanced(gl.TRIANGLES,l.n,gl.UNSIGNED_SHORT,0,n);stats.tri+=l.n/3*n;stats.calls++}
-  gl.disable(gl.CULL_FACE);gl.bindVertexArray(quadV);if(TID!=='canyon'){use(pWat);draw(4,gl.TRIANGLE_STRIP)}
+  gl.disable(gl.CULL_FACE);gl.bindVertexArray(quadV);use(pWat);draw(4,gl.TRIANGLE_STRIP);
   u=use(pSky);gl.uniformMatrix4fv(u.uIV,false,IV);draw(4,gl.TRIANGLE_STRIP);
   if(veil&&dist(veil,e)<1100&&box(veil.min,veil.max)){u=use(pFal);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);obj(veil,ID,0);gl.depthMask(true);gl.disable(gl.BLEND)}
   if(n){u=use(pPar);gl.uniform3f(u.uR,K.V[0],K.V[4],K.V[8]);gl.uniform3f(u.uU,K.V[1],K.V[5],K.V[9]);gl.bindVertexArray(partV);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.depthMask(true);gl.disable(gl.BLEND);stats.calls++}
@@ -1893,8 +1890,9 @@ const HOLDV=3000;let typed='';
   e.addEventListener('pointerdown',k=>{off();x=k.clientX;y=k.clientY;h=setTimeout(()=>{if(state==='menu'&&!paused&&TIME.code&&!$('go').disabled&&!$('home').hidden)openSec()},HOLDV)});
   e.addEventListener('pointermove',k=>{if(Math.hypot(k.clientX-x,k.clientY-y)>30)off()});for(const t of['pointerup','pointercancel','pointerleave'])e.addEventListener(t,off)}
 const showDots=()=>[...$('secD').children].forEach((d,i)=>d.classList.toggle('on',i<typed.length));
-function openSec(){typed='';showDots();$('secE').textContent='';$('secC').hidden=false;$('secS').hidden=true;card('secP')}
-function digit(d){if($('secP').hidden||$('secC').hidden)return;typed=d==='⌫'?typed.slice(0,-1):typed+d;$('secE').textContent='';
+function openSec(){startAudio();typed='';showDots();$('secE').textContent='';$('secC').hidden=false;$('secS').hidden=true;card('secP')}
+// every key makes the same sound, so that listening doesn't give the code away
+function digit(d){if($('secP').hidden||$('secC').hidden)return;startAudio();beep(990,.09);typed=d==='⌫'?typed.slice(0,-1):typed+d;$('secE').textContent='';
   if(typed.length===4){if(typed===TIME.code){$('secC').hidden=true;$('secS').hidden=false;showSet()}else $('secE').textContent='Codice sbagliato';typed=''}showDots()}
 for(const d of['1','2','3','4','5','6','7','8','9','','0','⌫']){const b=document.createElement(d?'button':'span');if(d){b.className='opt';b.textContent=d;if(d==='⌫')b.setAttribute('aria-label','Cancella');b.addEventListener('click',()=>digit(d))}$('secK').append(b)}
 addEventListener('keydown',e=>{if(/^\d$/.test(e.key))digit(e.key);else if(e.key==='Backspace')digit('⌫')});

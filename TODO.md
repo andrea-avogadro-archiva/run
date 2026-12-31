@@ -17,6 +17,7 @@ Il gioco 3D è pensato per i tablet:
 - [x] Canyon (v.3)
 - [x] Montagna (v.3)
 - [x] Provarli sull'iPad: fotogrammi al secondo, difficoltà, durata dei giri
+- [x] Bosco, Canyon e Montagna tolti dal gioco (v.4.2.0): restano nel ramo `old-paths`. I record già salvati sui tablet non si cancellano
 
 Percorsi nuovi, che nella versione canvas non ci sono:
 
@@ -48,7 +49,7 @@ Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza
 - [x] Misurare gli ostacoli sull'iPad: da 46 a 53 fotogrammi al secondo a nitidezza piena (tabella al punto 13)
 - [x] Mucche con più volume, sulla strada in Olanda e nei prati di Olanda e Montagna, senza più triangoli nelle mandrie (v.38)
 
-Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), sulla Montagna massi e pietre, in Bosco e Canyon masso, balla, pneumatici e bidoni, in Olanda biciclette in città e mucche in campagna.
+Nelle Faroe e in Islanda ci sono solo balle di fieno e pecore (una pecora rotola via o rimbalza, poi si rialza e va a bordo strada), in Olanda biciclette in città e mucche in campagna.
 
 Nella versione canvas la balla di fieno e il pupazzo di neve vanno in pezzi, i bidoni rotolano via, gli pneumatici si sparpagliano; il masso e i sassi caduti fermano la macchina.
 
@@ -170,6 +171,7 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 
 - [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
 - [x] Menù segreto con codice, aperto tenendo premuto il numero di versione, per azzerare il timer dei 20 minuti (v.4.1.0)
+- [x] Un suono a ogni tasto del tastierino (v.4.2.1)
 - [ ] Provare il menù segreto sull'iPad: la pressione di 3 secondi e la tastiera dei numeri
 
 ## 15. Garage
@@ -188,7 +190,7 @@ Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo g
 
 ## Ordine consigliato
 
-1. Provare la v.4.1.1 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
+1. Provare la v.4.2.1 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
 2. Monster truck (2).
 3. Notte e neve (5).
 

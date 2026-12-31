@@ -1,8 +1,10 @@
 # Idee per nuovi percorsi
 
-Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
+Proposte da riprendere più avanti. Ogni percorso si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
 
 ## Percorsi già fatti
+
+Bosco, Canyon e Montagna sono stati tolti dal gioco nella v.4.2.0: si trovano nel ramo `old-paths`.
 
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
 - **Canyon** (nel codice `salti`): canyon di roccia rossa con un cantiere vicino al fango e una strettoia tra alte rocce sulla salita prima del ponte; tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.

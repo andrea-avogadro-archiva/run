@@ -33,11 +33,12 @@ Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e
 
 - [x] Jeep (v.15)
 - [x] Pickup (v.15)
+- [x] SUV, ispirato alla Dacia Duster (v.4.1.0): non c'era nella versione canvas
 - [ ] Monster truck
 
 Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html` del ramo `canvas`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `index.html`.
 
-- [ ] Provare jeep e pickup sull'iPad: guida, rumore del motore, fotogrammi al secondo
+- [ ] Provare jeep, pickup e SUV sull'iPad: guida, rumore del motore, fotogrammi al secondo
 
 ## 3. Ostacoli
 
@@ -101,9 +102,10 @@ In una gara gli ostacoli (punto 3) sono negli stessi punti per tutti i giocatori
 
 ## 10. Danni visibili
 
-- [ ] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro
+- [x] Ammaccature, fanale rotto, lunotto incrinato e vapore dal motore; spariscono a ogni giro (v.4.1.0)
+- [ ] Provarli sull'iPad: se si rompe troppo o troppo poco, e se gli urti fanno scattare il gioco
 
-Gli ostacoli (punto 3) ci sono: si può fare.
+Non cambiano la guida. Quanto danneggia ogni urto è in `hurt` e `BUMP`, da quando si incrina il lunotto e esce il vapore in `CRACK` e `STEAM`, i punti dove la carrozzeria cede in `dents` di `VEHS`, in `index.html`. La carrozzeria ammaccata si calcola solo al momento dell'urto.
 
 ## 11. Tipi di strada
 
@@ -165,6 +167,8 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 ## 14. Tempo di gioco
 
 - [x] Limite di 20 minuti ogni ora e 60 al giorno, da cambiare in `tempo.json` (v.13)
+- [x] Menù segreto con codice, aperto tenendo premuto il numero di versione, per azzerare il timer dei 20 minuti (v.4.1.0)
+- [ ] Provare il menù segreto sull'iPad: la pressione di 3 secondi e la tastiera dei numeri
 
 ## 15. Garage
 
@@ -175,15 +179,15 @@ Se non bastasse resta l'altra strada, un'auto più veloce, per esempio 200 km/h:
 - [x] Officina intorno al veicolo, e veicoli più dettagliati solo lì (v.24)
 - [x] Chi gioca da solo ritrova il veicolo come l'ha preparato, anche sugli altri percorsi (v.32)
 - [x] I veicoli dettagliati del garage anche nella schermata iniziale, sulla strada del percorso scelto (v.33)
+- [x] Pneumatici, motore e sospensioni più evidenti: prontezza, frenata, coda che scivola, dondolio e vibrazioni, non solo la tenuta (v.4.1.0)
 - [ ] Provare il garage sull'iPad: quanto si sentono le differenze di guida, fotogrammi al secondo
 
 Il garage è facoltativo e deve restarlo: chi preme «Partenza» senza aprirlo guida il veicolo di serie. Con più giocatori le scelte valgono per la gara, rivincite comprese; chi gioca da solo le ritrova anche cambiando percorso, finché non chiude il gioco. Non dividono i record. I valori dell'assetto sono in `KIT`, in `index.html`.
 
 ## Ordine consigliato
 
-1. Provare la v.40 sull'iPad (1, 2, 3, 12, 13 e 15).
-2. Danni (10).
-3. Monster truck (2).
-4. Notte e neve (5).
+1. Provare la v.4.1.0 sull'iPad (1, 2, 3, 10, 12, 13 e 15).
+2. Monster truck (2).
+3. Notte e neve (5).
 
 Musica e festa al traguardo (9) è separato: si può fare in qualsiasi momento.

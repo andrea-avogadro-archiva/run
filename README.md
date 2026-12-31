@@ -24,11 +24,12 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 
 Le mappe sono tutte nella stessa scala; la lineetta gialla è la partenza.
 
-I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
+I veicoli sono quattro, ognuno con la sua guida, il suo motore e i suoi record:
 
 - **Rally**: la più veloce su strada (160 km/h), ma soffre erba, fango e guado.
 - **Jeep**: più lenta (136 km/h), ma passa quasi senza rallentare sull'erba, nel fango e nell'acqua; motore profondo e borbottante.
 - **Pickup**: una via di mezzo (149 km/h).
+- **SUV**: tra la rally e il pickup (154 km/h): quasi veloce come la prima, ma su erba, fango e guado rallenta meno. È ispirato alla Dacia Duster, senza marchi.
 
 Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni partenza è di nuovo pulito.
 
@@ -60,27 +61,32 @@ Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attre
 
 | | | |
 |---|---|---|
-| Pneumatici | Asfalto | In curva tengono di più sull'asfalto, di meno su sterrato e fango |
+| Pneumatici | Asfalto | Sull'asfalto il veicolo è pronto, gira stretto e frena forte; su sterrato e fango scivola, allarga la coda e riparte piano |
 | | Sterrato (di serie) | Vanno bene un po' dappertutto |
-| | Fango | Forti nel fango e fuori strada, tengono di meno sull'asfalto |
-| Motore | Scatto | Riparte più in fretta, velocità massima più bassa |
+| | Fango | Forti nel fango e fuori strada; sull'asfalto il veicolo scivola e risponde in ritardo |
+| Motore | Scatto | Riparte molto più in fretta, velocità massima più bassa, suono più acuto |
 | | Equilibrato (di serie) | Una via di mezzo |
-| | Velocità | Più veloce sui rettilinei, ci mette di più ad arrivarci |
-| Sospensioni | Morbide | Meglio su sterrato e dossi, in curva il veicolo si piega di più |
+| | Velocità | Più veloce sui rettilinei, ci mette molto di più ad arrivarci, suono più grave |
+| Sospensioni | Morbide | Restano incollate a sterrato e dossi; il veicolo dondola, si piega in curva e abbassa il muso in frenata |
 | | Normali (di serie) | Una via di mezzo |
-| | Rigide | Meglio sull'asfalto, su sterrato e dossi si salta di più |
+| | Rigide | Precise sull'asfalto, il veicolo resta piatto; su sterrato e dossi vibra e salta |
 
 Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. Chi gioca da solo invece ritrova il suo veicolo come l'ha preparato anche dopo la gara e sugli altri percorsi, finché non preme «Auto di serie» o chiude il gioco. I record sono gli stessi, qualunque sia la preparazione.
 
+### Danni
+
+Chi urta un bordo, un albero o un ostacolo rovina il veicolo dalla parte del colpo: prima graffi e ammaccature, poi un fanale rotto, che non si accende più in frenata; dopo altri colpi si incrina il lunotto e dal motore esce vapore. Balle di fieno e pecore non fanno danni. È solo un effetto: la guida non cambia, e a ogni giro il veicolo torna nuovo.
+
 ### Tempo di gioco
 
-Si può giocare al massimo **20 minuti ogni ora** e **120 minuti al giorno**. I due numeri stanno in `tempo.json`:
+Si può giocare al massimo **20 minuti ogni ora** e **120 minuti al giorno**. I due numeri stanno in `tempo.json`, insieme al codice del [menù segreto](#menù-segreto):
 
 ```json
 {
   "attivo": true,
   "minutiOgniOra": 20,
-  "minutiAlGiorno": 120
+  "minutiAlGiorno": 120,
+  "codiceMenu": "quattro cifre"
 }
 ```
 
@@ -92,6 +98,14 @@ Per cambiarli basta modificare quel file su `main`: non serve aumentare la versi
 - Il cartello sparisce da solo appena si può giocare di nuovo; l'ora precisa è nel menù. Se intanto si alza `minutiOgniOra` in `tempo.json`, la pausa finisce subito.
 - Il tempo giocato è salvato sul tablet: ogni tablet ha il suo conto, unico per tutti i giocatori. Chi cancella i dati del sito o cambia l'ora del tablet lo aggira.
 
+### Menù segreto
+
+Per cambiare qualche impostazione dal tablet: nella schermata iniziale si tiene premuto per 3 secondi il numero di versione, in fondo, poi si scrive il codice di quattro cifre. Con un codice sbagliato non si va avanti, e viene chiesto di nuovo ogni volta che si apre.
+
+- **Timer dei 20 minuti → Azzera**: i minuti dell'ora ripartono da capo e l'eventuale pausa finisce subito. Il conto del giorno non cambia: se sono finiti anche i minuti di oggi si rigioca domani.
+
+Il codice è `codiceMenu` in `tempo.json`, tra virgolette; si cambia come gli altri numeri, e senza un codice di quattro cifre il menù non si apre. Il file è pubblico insieme al gioco: chi sa dove cercare può leggerlo.
+
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
 La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda è ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
@@ -101,14 +115,14 @@ La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad
 | File | A cosa serve |
 |---|---|
 | `index.html` | Il gioco |
-| `tempo.json` | Quanto si può giocare, ogni ora e ogni giorno |
+| `tempo.json` | Quanto si può giocare, ogni ora e ogni giorno, e il codice del menù segreto |
 | `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
 | `sw.js` | Service worker: salva il gioco sul tablet per giocare offline |
 | `404.html` | Apre il gioco anche dai vecchi indirizzi `webgl/` e `canvas/`, quelli delle icone installate prima della v.16 |
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
 | `percorsi/` | Immagini e mappe dei percorsi per questo README; il gioco non le usa |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco e il menù segreto, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `danni.js` i danni ai veicoli, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -139,9 +153,23 @@ L'app si apre a schermo intero. Dopo la prima apertura funziona anche senza conn
 ## Aggiornare il gioco
 
 1. Modifica i file e fai commit e push su `main`.
-2. Aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v16` a `v17`, e metti lo stesso numero nella scritta **v.** in `index.html`. Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
+2. Aumenta il numero di versione in `sw.js` (la riga `const CACHE`), per esempio da `v4.0.0` a `v4.1.0`, e metti lo stesso numero nella scritta **v.** in `index.html`; quale numero aumentare è spiegato [qui sotto](#numeri-di-versione). Senza questo passaggio i tablet che hanno già installato l'app continuano a usare la versione salvata.
 3. Sul tablet chiudi e riapri l'app, eventualmente due volte, per caricare la nuova versione.
 4. Controlla la scritta **v.** in fondo al menù: dice quale versione stai giocando.
+
+### Numeri di versione
+
+La versione è scritta `x.y.z`, per esempio `4.1.2`:
+
+| Numero | Quando aumenta | Esempi |
+|---|---|---|
+| **x** | Il gioco cambia in grande | Una nuova grafica, un modo di giocare diverso |
+| **y** | C'è qualcosa di nuovo | Un percorso, un veicolo, un ostacolo, una modifica alla guida o a un percorso |
+| **z** | Si sistema quello che c'è già | Un errore corretto, un ritocco all'aspetto, un disegno più leggero |
+
+Quando un numero aumenta, quelli alla sua destra tornano a zero: dopo `4.1.2` viene `4.1.3`, `4.2.0` oppure `5.0.0`. Se una pubblicazione contiene più modifiche conta la più importante.
+
+La `v.40` corrisponde alla `4.0.0`: cambia solo il modo di numerare. La prima versione pubblicata con i numeri nuovi è la `4.1.0`. Le versioni fino alla 40, citate anche in `TODO.md`, avevano un numero solo.
 
 ## Provare in locale
 
@@ -166,6 +194,7 @@ node prove/semaforo.js     # il semaforo appeso sotto il tabellone della partenz
 node prove/giri.js         # il tempo dell'ultimo giro sopra il record
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida
+node prove/danni.js        # danni ai veicoli, che spariscono a ogni giro
 ```
 
 ## Comandi

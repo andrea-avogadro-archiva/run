@@ -1,5 +1,6 @@
 {
   "attivo": true,
   "minutiOgniOra": 20,
-  "minutiAlGiorno": 120
+  "minutiAlGiorno": 120,
+  "codiceMenu": "6791"
 }

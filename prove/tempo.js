@@ -1,4 +1,4 @@
-// Checks the limits on the playing time (tempo.json): how long can be driven, when it can be played again, and that changing the file is enough.
+// Checks the limits on the playing time (tempo.json) and the hidden menu that starts the timer again: how long can be driven, when it can be played again, and that changing the file is enough.
 // The clock of the page is moved by hand, so hours go by in a few seconds.
 // Usage: node prove/tempo.js     (needs Playwright)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
@@ -6,7 +6,10 @@ const root = path.resolve(__dirname, '..'), args = ['--use-gl=angle', '--use-ang
 const KEY = 'sterrato-webgl-giocato', type = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let bad = 0;
 const ok = (what, got, want) => { const good = want instanceof RegExp ? want.test(got) : got === want; if (!good) bad++; console.log(good ? 'ok  ' : 'BAD ', what, good ? '' : `: ${JSON.stringify(got)} instead of ${want}`); };
-const L = (hour, day, on = true) => JSON.stringify({ attivo: on, minutiOgniOra: hour, minutiAlGiorno: day });
+const L = (hour, day, on = true) => JSON.stringify({ attivo: on, minutiOgniOra: hour, minutiAlGiorno: day, codiceMenu: '2580' });
+// the hidden menu: the version number held down for some milliseconds, then the digits
+const hold = async (p, ms) => { await p.evaluate(() => document.querySelector('.ver').scrollIntoView()); const b = await p.locator('.ver').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.clock.runFor(ms); await p.mouse.up(); };
+const dial = (p, code) => p.evaluate((c) => { for (const d of c) [...document.querySelectorAll('#secK button')].find((b) => b.textContent === d).click(); }, code), shown = (p, id) => p.evaluate((i) => document.getElementById(i).getClientRects().length > 0, id);
 
 async function ready(p) { for (let i = 0; i < 400; i++) { await p.clock.runFor(50); if (await p.evaluate(() => window.GIOCO && GIOCO.state === 'menu' && !document.getElementById('go').disabled)) break; await new Promise((r) => setTimeout(r, 50)); } await p.clock.runFor(400); }
 const text = (p, id) => p.evaluate((i) => { const e = document.getElementById(i); return e.getClientRects().length ? e.textContent : ''; }, id), click = (p, id) => p.evaluate((i) => document.getElementById(i).click(), id);
@@ -88,6 +91,24 @@ const CASES = [
     T.limits = L(20, 60); p = await T.open(at, [[19, 19]]); await p.evaluate(() => { document.querySelector('[data-pm=multi]').click(); [...document.querySelectorAll('#names .name')].slice(0, 2).forEach((e, i) => { e.value = 'AB'[i]; e.dispatchEvent(new Event('input')); }); }); await click(p, 'go'); await p.clock.runFor(4500);
     await p.evaluate(() => GIOCO.put(GIOCO.TR.N - 3, 30)); await p.clock.runFor(4000); ok('first turn over', await text(p, 'next'), 'Tocca a B');
     await p.evaluate((k) => { const u = JSON.parse(localStorage.getItem(k)), m = Math.floor(Date.now() / 6e4); u[m] = 60; localStorage.setItem(k, JSON.stringify(u)); }, KEY); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await click(p, 'next'); await p.clock.runFor(500); ok('time up between two turns', await text(p, 'tpH'), 'Ci vediamo fra un’ora'); await jump(p, 62); ok('then the ranking comes back', await text(p, 'next'), 'Tocca a B'); await p.context().close();
+  },
+  async (T, p) => {
+    // the hidden menu, during the rest
+    T.limits = L(20, 60); p = await T.open(at, [[21, 20]]); await hold(p, 2000); ok('held too briefly: nothing', await shown(p, 'secP'), false); await hold(p, 3200); ok('held for 3 seconds: the keypad', await shown(p, 'secK'), true);
+    ok('ten digits', await p.evaluate(() => [...document.querySelectorAll('#secK button')].map((b) => b.textContent).filter((t) => /^\d$/.test(t)).sort().join('')), '0123456789');
+    await dial(p, '2581'); ok('wrong code: said', await text(p, 'secE'), 'Codice sbagliato'); ok('and no further', await shown(p, 'secS'), false);
+    await dial(p, '259⌫80'); ok('right code, with a digit corrected', await shown(p, 'secS'), true); ok('the rest is still on', await text(p, 'secT'), 'Tempo di pausa.');
+    await click(p, 'secR'); ok('started again', await text(p, 'secT'), 'Azzerato. Si può giocare ancora 20 minuti. Oggi ne restano 40.'); await click(p, 'secX'); ok('and on the first screen', await text(p, 'leftT'), 'Puoi giocare ancora 20 minuti, poi una pausa. Oggi ne restano 40.');
+    await p.reload(); await ready(p); ok('also after opening the game again', await text(p, 'leftT'), /ancora 20 minuti.* restano 40/); await hold(p, 3200); ok('the code is asked again', await shown(p, 'secS'), false); await click(p, 'secX');
+    await click(p, 'go'); await p.clock.runFor(2000); ok('it can be played', await p.evaluate(() => GIOCO.state), 'count');
+    // twenty minutes more, all driven after the reset: the rest comes back
+    await p.evaluate((k) => { const u = JSON.parse(localStorage.getItem(k)), m = Math.floor(Date.now() / 6e4); for (let i = 1; i <= 20; i++) u[m + i] = 60; localStorage.setItem(k, JSON.stringify(u)); }, KEY); await jump(p, 20); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); await p.reload(); await ready(p); ok('the limit still holds after it', await text(p, 'leftT'), /^Tempo di pausa: si gioca di nuovo/); await p.context().close();
+  },
+  async (T, p) => {
+    T.limits = L(20, 60); p = await T.open(at, [[300, 20], [200, 20], [21, 20]]); await hold(p, 3200); await dial(p, '2580'); await click(p, 'secR'); ok('the minutes of the day are not given back', await text(p, 'secT'), 'Azzerato. Ma i minuti di oggi sono finiti: si gioca di nuovo domani.'); await p.context().close();
+  },
+  async (T, p) => {
+    T.limits = JSON.stringify({ attivo: true, minutiOgniOra: 20, minutiAlGiorno: 60 }); p = await T.open(at); await hold(p, 3200); ok('no code in the file: it never opens', await shown(p, 'secP'), false); await p.context().close();
   },
   async (T, p) => {
     // the saved copy of the game (service worker) must not keep the old limits

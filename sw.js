@@ -1,9 +1,13 @@
 // Service worker for Ale Rally 3D: makes the game playable offline.
-// Bump the number in CACHE (x.y.z, the rule is in README.md) when you change any file, and the "v." in index.html with it.
+// Bump the number in VERSION (x.y.z, the rule is in README.md) when you change any file, and the "v." in index.html with it.
 // Any different number counts as a new version: the numbers are never compared.
 // PREFIX tells these copies from those of other pages of the same site.
 const PREFIX = 'ale-rally-webgl-';
-const CACHE = PREFIX + 'v4.1.0';
+const VERSION = '4.3.0';
+const CACHE = PREFIX + 'v' + VERSION;
+// The same names as RALLY.TRACKS and RALLY.VEHICLES in index.html: without them here the game would not start offline
+const TRACKS = ['faroe', 'islanda', 'olanda', 'parigi'];
+const VEHICLES = ['rally', 'jeep', 'pickup', 'suv'];
 const ASSETS = [
   './',
   './manifest.webmanifest',
@@ -11,10 +15,13 @@ const ASSETS = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/favicon-32.png'
+  './icons/favicon-32.png',
+  ...TRACKS.map((f) => `./percorsi/${f}.js?v=${VERSION}`),
+  ...VEHICLES.map((f) => `./veicoli/${f}.js?v=${VERSION}`)
 ];
 const FONT = 'https://fonts.googleapis.com/css2?family=Russo+One&display=swap';
-const cached = (req) => caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: new URL(req.url || req, self.location).origin === self.location.origin, ignoreVary: true }));
+// Of a script only the copy of the version asked for is good: a new page must never run with the tracks and vehicles of an old one
+const cached = (req) => { const url = new URL(req.url || req, self.location); return caches.open(CACHE).then((c) => c.match(req, { ignoreSearch: url.origin === self.location.origin && !url.pathname.endsWith('.js'), ignoreVary: true })); };
 const keep = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; };
 
 // The lettering comes from Google: save it too, so the first game without a connection already has it.
@@ -52,9 +59,12 @@ self.addEventListener('fetch', (event) => {
   if (own && url.pathname.endsWith('/tempo.json')) return;
 
   // The page: from the network, so opening the game always shows the latest version; the saved one when there
-  // is no connection, or when it hasn't answered within 4 seconds
+  // is no connection, or when it hasn't answered within 4 seconds. The new page is not saved here: the saved one has to stay
+  // together with its own tracks and vehicles, and a new version is saved all at once when it is installed.
+  // With ?salvata, that the page adds when some of its files didn't arrive, the saved copy comes first
   if (own && req.mode === 'navigate') {
-    const net = fetch(req.url, { cache: 'no-cache' }).then((res) => keep(url.origin + url.pathname, res));
+    if (url.searchParams.has('salvata')) { event.respondWith(cached('./').then((hit) => hit || fetch(req.url))); return; }
+    const net = fetch(req.url, { cache: 'no-cache' });
     const late = new Promise((_, no) => setTimeout(no, 4000));
     event.respondWith(Promise.race([net, late]).catch(async () => (await cached(req)) || (await cached('./')) || net));
     event.waitUntil(net.catch(() => {}));

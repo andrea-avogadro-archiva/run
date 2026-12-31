@@ -96,7 +96,9 @@ const CASES = [
     // the hidden menu, during the rest
     T.limits = L(20, 60); p = await T.open(at, [[21, 20]]); await hold(p, 2000); ok('held too briefly: nothing', await shown(p, 'secP'), false); await hold(p, 3200); ok('held for 3 seconds: the keypad', await shown(p, 'secK'), true);
     ok('ten digits', await p.evaluate(() => [...document.querySelectorAll('#secK button')].map((b) => b.textContent).filter((t) => /^\d$/.test(t)).sort().join('')), '0123456789');
-    await dial(p, '2581'); ok('wrong code: said', await text(p, 'secE'), 'Codice sbagliato'); ok('and no further', await shown(p, 'secS'), false);
+    await p.evaluate(() => { window.BEEPS = []; const s = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { if (this.type === 'square') BEEPS.push(this.frequency.value); return s.apply(this, a); }; });
+    await dial(p, '2581'); ok('wrong code: said', await text(p, 'secE'), 'Codice sbagliato'); ok('and no further', await shown(p, 'secS'), false); ok('a sound for each key, always the same', await p.evaluate(() => BEEPS.length + ' ' + new Set(BEEPS).size), '4 1');
+    await click(p, 'snd'); await dial(p, '1⌫'); ok('silent when the sounds are off', await p.evaluate(() => BEEPS.length), 4); await click(p, 'snd');
     await dial(p, '259⌫80'); ok('right code, with a digit corrected', await shown(p, 'secS'), true); ok('the rest is still on', await text(p, 'secT'), 'Tempo di pausa.');
     await click(p, 'secR'); ok('started again', await text(p, 'secT'), 'Azzerato. Si può giocare ancora 20 minuti. Oggi ne restano 40.'); await click(p, 'secX'); ok('and on the first screen', await text(p, 'leftT'), 'Puoi giocare ancora 20 minuti, poi una pausa. Oggi ne restano 40.');
     await p.reload(); await ready(p); ok('also after opening the game again', await text(p, 'leftT'), /ancora 20 minuti.* restano 40/); await hold(p, 3200); ok('the code is asked again', await shown(p, 'secS'), false); await click(p, 'secX');

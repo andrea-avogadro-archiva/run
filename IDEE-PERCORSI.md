@@ -1,8 +1,10 @@
 # Idee per nuovi percorsi
 
-Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
+Proposte da riprendere più avanti. Ogni percorso si potrà giocare di giorno, di notte e sulla neve, con gli ostacoli a sorpresa che cambiano a ogni giro.
 
 ## Percorsi già fatti
+
+Bosco, Canyon e Montagna sono stati tolti dal gioco nella v.4.2.0: si trovano nel ramo `old-paths`.
 
 - **Bosco**: tornanti nel bosco, fango e un guado da attraversare piano.
 - **Canyon** (nel codice `salti`): canyon di roccia rossa con un cantiere vicino al fango e una strettoia tra alte rocce sulla salita prima del ponte; tre rampe, un ponte di legno (prima sotto, poi sopra), curve strette e una curva parabolica sopraelevata.
@@ -28,6 +30,7 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potr�
 
 ## Note per quando li faremo
 
+- Nel gioco 3D ogni percorso ha il suo file in `percorsi/`: come aggiungerne uno è spiegato nel README. Le note qui sotto valgono per la versione canvas.
 - I percorsi sono nell'oggetto `TRACKS` in `index.html`. Ogni percorso è un elenco di pezzi `[entrata, tenuta, uscita, curva, salita]`, con:
   - `shape()`, che segna la strada (guado, fango, rampe, ponte, sopraelevata);
   - `dress()`, che aggiunge gli oggetti a bordo strada;
@@ -36,4 +39,4 @@ Proposte da riprendere più avanti. Ogni percorso, come Bosco e Canyon, si potr�
 - Già pronti da riusare: rampe e dossi (`addRamp`, con `hump` per un dosso di terra), fianco della montagna e strapiombo con guardrail (`seg.wall`, `seg.cliff`), fango (`addMud`), ponte (sotto e sopra), curva sopraelevata (`seg.bk`), ombra (`seg.shade`).
 - Per mostrare il nuovo percorso nel menù serve un pulsante con la sua icona (`drawTrackIcons`).
 - I record si salvano da soli, separati per ogni percorso.
-- Ricordarsi di aumentare la versione (un percorso nuovo aumenta il secondo numero, per esempio da `4.0.0` a `4.1.0`; scritta **v.** in `index.html` e `CACHE` in `sw.js`) e di aggiornare il README.
+- Ricordarsi di aumentare la versione (un percorso nuovo aumenta il secondo numero, per esempio da `4.0.0` a `4.1.0`; scritta **v.** in `index.html` e `VERSION` in `sw.js`) e di aggiornare il README.

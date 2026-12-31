@@ -169,7 +169,7 @@ La versione è scritta `x.y.z`, per esempio `4.1.2`:
 
 Quando un numero aumenta, quelli alla sua destra tornano a zero: dopo `4.1.2` viene `4.1.3`, `4.2.0` oppure `5.0.0`. Se una pubblicazione contiene più modifiche conta la più importante.
 
-La `4.0.0` viene subito dopo la `v.40`: è lo stesso gioco, cambia solo il modo di numerare. Le versioni fino alla 40, citate anche in `TODO.md`, avevano un numero solo.
+La `v.40` corrisponde alla `4.0.0`: cambia solo il modo di numerare. La prima versione pubblicata con i numeri nuovi è la `4.1.0`. Le versioni fino alla 40, citate anche in `TODO.md`, avevano un numero solo.
 
 ## Provare in locale
 

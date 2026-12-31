@@ -72,6 +72,10 @@ Il pulsante **🔧 Garage**, accanto a «Partenza», apre un'officina, con attre
 
 Con più giocatori ognuno prepara il suo, tutti prima della partenza; il veicolo è lo stesso per tutti. Le scelte valgono anche per «Rivincita»; quando si torna alla schermata iniziale i veicoli sono di nuovo di serie. Chi gioca da solo invece ritrova il suo veicolo come l'ha preparato anche dopo la gara e sugli altri percorsi, finché non preme «Auto di serie» o chiude il gioco. I record sono gli stessi, qualunque sia la preparazione.
 
+### Danni
+
+Chi urta un bordo, un albero o un ostacolo rovina il veicolo dalla parte del colpo: prima graffi e ammaccature, poi un fanale rotto, che non si accende più in frenata; dopo altri colpi si incrina il lunotto e dal motore esce vapore. Balle di fieno e pecore non fanno danni. È solo un effetto: la guida non cambia, e a ogni giro il veicolo torna nuovo.
+
 ### Tempo di gioco
 
 Si può giocare al massimo **20 minuti ogni ora** e **120 minuti al giorno**. I due numeri stanno in `tempo.json`:
@@ -108,7 +112,7 @@ La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad
 | `icons/` | Icone dell'app (Home, Android, favicon) |
 | `splash/` | Immagini mostrate dall'iPad mentre l'app si apre, una per ogni misura di schermo |
 | `percorsi/` | Immagini e mappe dei percorsi per questo README; il gioco non le usa |
-| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
+| `prove/` | Programmi di prova: `urti.js` controlla che l'auto non attraversi niente, `fotogrammi.js` confronta quanto pesa disegnare i percorsi, `tempo.js` controlla i limiti sul tempo di gioco, `ostacoli.js` gli ostacoli, `veicoli.js` guida, fango, nome sul vetro e record di ogni veicolo, `garage.js` le scelte del garage, `danni.js` i danni ai veicoli, `semaforo.js` le luci alla partenza, `giri.js` il tempo dell'ultimo giro |
 | `.nojekyll` | Dice a GitHub Pages di pubblicare i file così come sono |
 | `IDEE-PERCORSI.md` | Idee per i prossimi percorsi, da riprendere più avanti |
 | `TODO.md` | Lavori da fare |
@@ -166,6 +170,7 @@ node prove/semaforo.js     # il semaforo appeso sotto il tabellone della partenz
 node prove/giri.js         # il tempo dell'ultimo giro sopra il record
 node prove/ostacoli.js     # dove sono gli ostacoli e cosa succede a prenderli
 node prove/garage.js       # scelte del garage, quanto durano ed effetto sulla guida
+node prove/danni.js        # danni ai veicoli, che spariscono a ogni giro
 ```
 
 ## Comandi

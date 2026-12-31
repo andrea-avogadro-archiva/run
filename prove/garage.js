@@ -38,7 +38,7 @@ const CASES = {
         G.auto(false); out.laps = laps; return out; });
       console.log('     ', track, JSON.stringify(r.laps), JSON.stringify(r.rally));
       for (const [n, [t]] of Object.entries(r.laps)) ok(`${track}: a whole lap, ${n}`, t > 30 && t < 390);
-      for (const v of ['rally', 'jeep', 'pickup']) { const q = r[v], say = (t, w) => ok(`${track}, ${v}: ${t}`, w), std = q['eng mid']; ok(`${track}, ${v}: untouched, it drives as before the garage`, q.same); say('the looks change nothing', q.looks);
+      for (const v of ['rally', 'jeep', 'pickup', 'suv']) { const q = r[v], say = (t, w) => ok(`${track}, ${v}: ${t}`, w), std = q['eng mid']; ok(`${track}, ${v}: untouched, it drives as before the garage`, q.same); say('the looks change nothing', q.looks);
         say('the quick engine starts faster and goes less far', q['eng quick'].to80 < std.to80 && q['eng quick'].top < std.top); say('the fast one the other way round', q['eng fast'].to80 > std.to80 && q['eng fast'].top > std.top);
         say('mud tyres are faster on the grass, asphalt tyres slower', q['tyre mud'].grass > std.grass && q['tyre road'].grass < std.grass);
         if (road === 'tar') { say('asphalt tyres turn best, mud tyres worst', q['tyre road'].turn > std.turn && std.turn > q['tyre mud'].turn); say('stiff turns better than soft', q['susp stiff'].turn > std.turn && std.turn > q['susp soft'].turn); }

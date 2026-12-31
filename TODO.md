@@ -33,11 +33,12 @@ Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e
 
 - [x] Jeep (v.15)
 - [x] Pickup (v.15)
+- [x] SUV, ispirato alla Dacia Duster (v.4.3.0): non c'era nella versione canvas
 - [ ] Monster truck
 
 Per ognuno sistemare anche il rumore del motore e la guida. I valori di partenza sono in `VEH`, in `canvas/index.html` del ramo `canvas`. L'auto da rally c'è già. Nel gioco 3D i veicoli sono in `VEHS`, in `index.html`.
 
-- [ ] Provare jeep e pickup sull'iPad: guida, rumore del motore, fotogrammi al secondo
+- [ ] Provare jeep, pickup e SUV sull'iPad: guida, rumore del motore, fotogrammi al secondo
 
 ## 3. Ostacoli
 

@@ -24,11 +24,12 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 
 Le mappe sono tutte nella stessa scala; la lineetta gialla è la partenza.
 
-I veicoli sono tre, ognuno con la sua guida, il suo motore e i suoi record:
+I veicoli sono quattro, ognuno con la sua guida, il suo motore e i suoi record:
 
 - **Rally**: la più veloce su strada (160 km/h), ma soffre erba, fango e guado.
 - **Jeep**: più lenta (136 km/h), ma passa quasi senza rallentare sull'erba, nel fango e nell'acqua; motore profondo e borbottante.
 - **Pickup**: una via di mezzo (149 km/h).
+- **SUV**: tra la rally e il pickup (154 km/h): quasi veloce come la prima, ma su erba, fango e guado rallenta meno. È ispirato alla Dacia Duster, senza marchi.
 
 Il fango sporca il veicolo e il guado (Bosco e Islanda) lo ripulisce; a ogni partenza è di nuovo pulito.
 

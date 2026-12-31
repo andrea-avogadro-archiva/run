@@ -4,7 +4,7 @@ Gioco di guida su strada sterrata per il browser del tablet, in vero 3D. Si può
 
 La prima versione del gioco, disegnata con canvas, non è più online: una copia completa è nel ramo **`canvas`** ([come rivederla](#la-versione-canvas)).
 
-Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
+Sette percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insieme al veicolo:
 
 - **Isole Faroe**: tre isole, due tunnel e tre ponti sul mare, un dosso dopo la partenza e un tratto di buche sullo sterrato a nord.
 - **Bosco**: tornanti tra abeti, querce e betulle, cinque tratti di fango e un guado da passare piano; una chicane tra le cataste di tronchi dopo la partenza, due dossi prima del guado e una S dopo il terzo fango.
@@ -12,6 +12,7 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 - **Montagna**: una frana che stringe la strada, quattro tornanti fino al passo, la strada di cresta con una doppia S e una discesa veloce con due dossi e due chicane; nel paese prima del traguardo le case sono baite di tronchi, con i balconi fioriti.
 - **Islanda**: il monte Kirkjufell con la sua cascata, una strettoia lungo il fiordo, dove la strada si restringe tra due guard rail, la valle di Landmannalaugar con le sue montagne colorate e una pista piena di buche, un passo tra muri di neve, una discesa ghiacciata dove si scivola molto e serve molto più spazio per frenare, il ghiacciaio con la laguna degli iceberg, un ponte sospeso bianco, una strada che passa dietro una cascata come a Seljalandsfoss e la spiaggia nera con i faraglioni e un guado; nei recinti, tra le pecore, pascolano branchi di cavalli islandesi; un po' asfalto e un po' sterrato.
 - **Olanda**: le vie di Amsterdam in mattoni, con le case alte e strette da un lato, i canali dall'altro, con i vecchi barconi ormeggiati (tjalk a vela con le derive laterali e luxe motor con la timoneria), i ponti ad arco e i vasi di fiori sulle ringhiere; poi un ponte levatoio bianco, i prati con le mucche e le balle di fieno rotonde, due curve strette intorno alle fattorie, i campi di tulipani, uno slalom tra cinque mulini a vento, una lunga diga con l'acqua da entrambi i lati, una chicane tra le barriere e un viale di pioppi sterrato con buche e fango.
+- **Parigi**: gli Champs-Élysées con i palazzi chiari dai tetti di zinco, i balconi di ferro e i negozi; il giro intorno all'Arco di Trionfo; i giardini del Trocadéro, il ponte sulla Senna e la torre Eiffel, che si attraversa passandoci sotto; gli sterrati del Campo di Marte e delle Tuileries, tra alberi, fontane e aiuole fiorite; il lungosenna con le bancarelle dei libri, Notre-Dame e l'isola; il cortile del Louvre con la piramide di vetro e l'obelisco di piazza della Concordia. Sui marciapiedi ci sono delle persone, ma l'auto non può raggiungerle. Le distanze tra i monumenti sono accorciate.
 
 | Percorso | Lunghezza di un giro | In gara | Mappa |
 |---|---|---|---|
@@ -21,6 +22,7 @@ Sei percorsi disegnati con WebGL 2, solo di giorno. Si scelgono nel menù, insie
 | **Montagna** | 5,58 km | <img src="percorsi/montagna.jpg" width="320" alt="Montagna: il percorso visto in gara"> | <img src="percorsi/montagna-mappa.svg" width="320" alt="Montagna: la mappa del percorso"> |
 | **Islanda** | 4,41 km | <img src="percorsi/islanda.jpg" width="320" alt="Islanda: il percorso visto in gara"> | <img src="percorsi/islanda-mappa.svg" width="320" alt="Islanda: la mappa del percorso"> |
 | **Olanda** | 4,88 km | <img src="percorsi/olanda.jpg" width="320" alt="Olanda: il percorso visto in gara"> | <img src="percorsi/olanda-mappa.svg" width="320" alt="Olanda: la mappa del percorso"> |
+| **Parigi** | 4,58 km | <img src="percorsi/parigi.jpg" width="320" alt="Parigi: il percorso visto in gara"> | <img src="percorsi/parigi-mappa.svg" width="320" alt="Parigi: la mappa del percorso"> |
 
 Le mappe sono tutte nella stessa scala; la lineetta gialla è la partenza.
 
@@ -43,6 +45,7 @@ A ogni giro ci sono da uno a quattro **ostacoli a sorpresa**, sempre in posti di
 - **Bosco** e **Canyon**: balle di fieno, pile di pneumatici che si sparpagliano, bidoni che rotolano via e massi.
 - **Montagna**: massi e pietre cadute.
 - **Olanda**: biciclette lasciate per strada in città, che volano via e restano a terra, e mucche in campagna. Una mucca rallenta molto il veicolo: viene spinta di lato, muggisce e se ne va nel prato.
+- **Parigi**: per ora solo biciclette lasciate per strada, come nelle vie di Amsterdam.
 
 Chi prende un ostacolo che si rompe perde velocità (la jeep meno dell'auto da rally); un masso ferma l'auto.
 
@@ -108,14 +111,14 @@ Il codice è `codiceMenu` in `tempo.json`, tra virgolette; si cambia come gli al
 
 **Il gioco è pensato per i tablet e non verrà usato sui telefoni cellulari. Si sterza sempre con le frecce.**
 
-La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda è ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
+La nitidezza è fissa al 116% (133% sono tutti i pixel dello schermo): sull'iPad A16, dentro il browser, dà almeno 54 fotogrammi al secondo (senza ostacoli) sui primi cinque percorsi, mentre l'Olanda e Parigi sono ancora da misurare, e non cambia mai durante la guida. Il valore è `SHARP` in `index.html`. Aggiungendo `?misura` all'indirizzo la macchina guida da sola per circa 45 secondi sull'ultimo percorso scelto e mostra quanti fotogrammi al secondo si ottengono a ogni livello di nitidezza e, nell'ultima riga, con gli ostacoli sulla strada; con `?misura&pista=bosco` (oppure `canyon`, `montagna`, `faroe`, `islanda`, `olanda`) si sceglie il percorso.
 
 ## Contenuto del repository
 
 | File | A cosa serve |
 |---|---|
 | `index.html` | Il gioco: disegno, guida, menù, suoni e tutto ciò che percorsi e veicoli hanno in comune |
-| `percorsi/*.js` | I percorsi, un file ciascuno: `faroe`, `bosco`, `canyon`, `montagna`, `islanda`, `olanda` |
+| `percorsi/*.js` | I percorsi, un file ciascuno: `faroe`, `bosco`, `canyon`, `montagna`, `islanda`, `olanda`, `parigi` |
 | `veicoli/*.js` | I veicoli, un file ciascuno: `rally`, `jeep`, `pickup`, `suv` |
 | `tempo.json` | Quanto si può giocare, ogni ora e ogni giorno, e il codice del menù segreto |
 | `manifest.webmanifest` | Nome, icone e modalità a schermo intero dell'app |
@@ -181,7 +184,7 @@ Ogni percorso ha il suo file in `percorsi/`, con la strada, il terreno, i colori
 2. Aggiungi il suo nome in due elenchi: `RALLY` in `index.html`, nell'ordine del menù, e `TRACKS` o `VEHICLES` in `sw.js`. Senza il secondo il gioco non parte offline: `node prove/offline.js` lo controlla.
 3. Aumenta la versione, come sopra.
 
-In `index.html` restano gli effetti che la scheda grafica fa solo per alcuni percorsi (l'acqua e la neve dell'Islanda, i mattoni e i tulipani dell'Olanda), perché fanno parte di programmi unici per tutto il disegno.
+In `index.html` restano gli effetti che la scheda grafica fa solo per alcuni percorsi (l'acqua e la neve dell'Islanda, i mattoni e i tulipani dell'Olanda, le finestre e le ringhiere di Parigi), perché fanno parte di programmi unici per tutto il disegno.
 
 ## Provare in locale
 

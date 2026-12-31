@@ -3,10 +3,10 @@
 // Any different number counts as a new version: the numbers are never compared.
 // PREFIX tells these copies from those of other pages of the same site.
 const PREFIX = 'ale-rally-webgl-';
-const VERSION = '4.1.1';
+const VERSION = '4.3.0';
 const CACHE = PREFIX + 'v' + VERSION;
 // The same names as RALLY.TRACKS and RALLY.VEHICLES in index.html: without them here the game would not start offline
-const TRACKS = ['faroe', 'bosco', 'canyon', 'montagna', 'islanda', 'olanda'];
+const TRACKS = ['faroe', 'bosco', 'canyon', 'montagna', 'islanda', 'olanda', 'parigi'];
 const VEHICLES = ['rally', 'jeep', 'pickup', 'suv'];
 const ASSETS = [
   './',

@@ -33,7 +33,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <title>Ale Rally 3D</title>
 <style>
-/* Six tracks drawn in real 3D with WebGL 2, no libraries, no downloads. Each track is in a file of percorsi/, each vehicle in one of veicoli/.
+/* Seven tracks drawn in real 3D with WebGL 2, no libraries, no downloads. Each track is in a file of percorsi/, each vehicle in one of veicoli/.
    The look of the Faroe Islands comes from photos; forest, canyon and mountain are redrawn from the tracks of the original game, the one drawn with canvas, kept in the "canvas" branch.
    Iceland is made up of real places brought close together: the shape of Kirkjufell comes from elevation data, the colours of Landmannalaugar from a satellite image.
    Made for tablets: it is not going to be used on phones, and the car is always steered with the arrows.
@@ -149,7 +149,7 @@ button.alt{font-family:inherit;cursor:pointer}
   <p class="note" id="leftT" hidden></p>
   <p class="note keys">Tastiera: Z accelera, X frena, frecce ← → per sterzare.</p>
   <div class="row"><button class="alt" id="recB">🏆 Record</button></div>
-  <div class="ver">v.4.1.1</div><!-- keep the version in step with VERSION in sw.js; the files of tracks and vehicles are asked for with this number -->
+  <div class="ver">v.4.3.0</div><!-- keep the version in step with VERSION in sw.js; the files of tracks and vehicles are asked for with this number -->
 </div>
 <div class="card" id="garP" hidden>
   <h1>GARAGE</h1>
@@ -199,7 +199,7 @@ button.alt{font-family:inherit;cursor:pointer}
 <script>
 // The tracks and the vehicles are in files of their own, loaded here in the order of the menu. Their address ends with the version written above, so that an old copy is never used with a new page.
 // They are ordinary scripts and not modules, so the game also opens as a file, without a server
-const RALLY={TRACKS:['faroe','bosco','canyon','montagna','islanda','olanda'],VEHICLES:['rally','jeep','pickup','suv'],tracks:{},vehicles:{}};
+const RALLY={TRACKS:['faroe','bosco','canyon','montagna','islanda','olanda','parigi'],VEHICLES:['rally','jeep','pickup','suv'],tracks:{},vehicles:{}};
 {const v=document.querySelector('.ver').textContent.slice(2);for(const[dir,l]of[['percorsi',RALLY.TRACKS],['veicoli',RALLY.VEHICLES]])for(const f of l)document.write('<script src="'+dir+'/'+f+'.js?v='+v+'"><\/script>')}
 </script>
 <script>
@@ -233,7 +233,7 @@ function fbm(x,y,n){let s=0,a=.5;for(let o=0;o<n;o++){s+=a*gn(x,y);x=x*2.03+7.1;
 // behind, where the road goes behind a waterfall; land(), what is cut into the land once the road is there (what it returns is added to K);
 // scene(), what stands along the road. It is called only for the chosen track, when K is complete, and answers with: build(R), then plant(), the trees, and far(), the horizon; and, for those that need them,
 // after(), what comes after the guardrails; details(R), the small things drawn apart; farms(), those on the sea; clouds(R), the caps of cloud. R gives numbers by chance, always the same: calling it in another order changes the whole track.
-// A new track is a new file, with its name in RALLY.TRACKS above and in TRACKS in sw.js. What the shaders do only for one track is still here, under FAR, ICE and NL.
+// A new track is a new file, with its name in RALLY.TRACKS above and in TRACKS in sw.js. What the shaders do only for one track is still here, under FAR, ICE, NL and PAR (CITY: both Holland and Paris).
 // Only one track is built each time the page is loaded: the menu saves the choice and loads the page again, so the tablet's memory holds one world.
 const LOOK={// Faroe; the other tracks change what is different
   t1:'vec3(.062,.135,.018)',t2:'vec3(.175,.235,.045)',t3:'vec3(.24,.22,.08)',high:'g*=mix(1.,.72,smoothstep(60.,210.,vP.y));',
@@ -252,7 +252,7 @@ const WIND=(a,b,A,w)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(l/21
 const K={CELL,NH,NW,WIND,X0,Z0,clamp,fbm,gn,inside,lerp,sst,toLine};
 // every track is read, for its name in the menu and for its records; the land and the scene are made only for the chosen one
 const TRACKS=Object.fromEntries(RALLY.TRACKS.map(id=>[id,RALLY.tracks[id](K)]));
-const TKEY='sterrato-webgl-track',TID=(()=>{let t=QS.get('pista');try{t=t||localStorage.getItem(TKEY)}catch(e){}return Object.hasOwn(TRACKS,t||'')?t:'faroe'})(),TK=TRACKS[TID],LK={...LOOK,...TK.look},FAR=TID==='faroe',ICE=TID==='islanda',NL=TID==='olanda',SEA=FAR||ICE||NL,REG=ICE||NL/* the ground is not all grass: see region and regionN */,PTS=TK.pts;if(TK.sun){const[az,el]=TK.sun;SUN.splice(0,3,Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el))}// SEA: open water up to the horizon
+const TKEY='sterrato-webgl-track',TID=(()=>{let t=QS.get('pista');try{t=t||localStorage.getItem(TKEY)}catch(e){}return Object.hasOwn(TRACKS,t||'')?t:'faroe'})(),TK=TRACKS[TID],LK={...LOOK,...TK.look},FAR=TID==='faroe',ICE=TID==='islanda',NL=TID==='olanda',PAR=TID==='parigi',CITY=NL||PAR,SEA=FAR||ICE||NL,REG=ICE||CITY/* the ground is not all grass: see region and regionN */,PTS=TK.pts;if(TK.sun){const[az,el]=TK.sun;SUN.splice(0,3,Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el))}// SEA: open water up to the horizon
 const TR=(()=>{const n=PTS.length,P=[],at=[];// a dense closed Catmull-Rom curve through the points
   for(let i=0;i<n;i++){const[a,b,c,d]=[-1,0,1,2].map(k=>PTS[(i+k+n)%n]);at.push(P.length);
     for(let k=0;k<100;k++){const t=k/100,q=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);P.push([q(0),q(1),lerp(b[2],c[2],t)])}}
@@ -309,12 +309,12 @@ const HOLES=[];// where the tunnels open
       if(d<na[c])na[c]=d;
       if(kd===1){const e=Math.max(0,d-8),a=y-2.6+.8*e;if(a<up[c])up[c]=a}
       else if(kd===2&&Math.abs(dx*TX[s]+dz*TZ[s])<1.6){const b=y+8.6-1.1*Math.max(0,d-9.5);if(b>lt[c])lt[c]=b}}}
-  for(let c=0;c<n;c++){let h=HG[c];if(lo[c]<=up[c]){const q=Math.max(16-Math.abs(h-up[c]),0)/16*sst(12,40,nd[c]);h=Math.max(lo[c],Math.min(h,up[c])-q*q*(NL?0:4))}else h=(lo[c]+up[c])/2;if(nd[c]<E+.6)h=nh[c];else h=rough(h,X0+c%NW*CELL,Z0+(c/NW|0)*CELL,sst(8,46,na[c]));HG[c]=lt[c]>-1e8?Math.max(h,lt[c]):h}
+  for(let c=0;c<n;c++){let h=HG[c];if(lo[c]<=up[c]){const q=Math.max(16-Math.abs(h-up[c]),0)/16*sst(12,40,nd[c]);h=Math.max(lo[c],Math.min(h,up[c])-q*q*(CITY?0:4))}else h=(lo[c]+up[c])/2;if(nd[c]<E+.6)h=nh[c];else h=rough(h,X0+c%NW*CELL,Z0+(c/NW|0)*CELL,sst(8,46,na[c]));HG[c]=lt[c]>-1e8?Math.max(h,lt[c]):h}
 })();
 function ground(x,z){const u=clamp((x-X0)/CELL,0,GW-.001),v=clamp((z-Z0)/CELL,0,GH-.001),i=u|0,j=v|0,f=u-i,g=v-j,c=j*NW+i;return lerp(lerp(HG[c],HG[c+1],f),lerp(HG[c+NW],HG[c+NW+1],f),g)}
 // What a track does to the land once the road is in it (Holland digs its canals), and what the rest of the game asks about it. TOWN: is this part of the road among the houses; HB: the heights on which the shadows are laid;
 // region, regionN: what the ground is made of, for the tracks where it is not all grass (REG)
-K.HG=HG;const LAND=TK.land?TK.land():{},{TOWN=()=>false,HB=HG,regionN}=LAND,region=TK.region;Object.assign(K,LAND);
+Object.assign(K,{HG,road});const LAND=TK.land?TK.land():{},{TOWN=()=>false,HB=HG,regionN}=LAND,region=TK.region;Object.assign(K,LAND);
 // ---------- end of world ----------
 // ---------- shaders ----------
 const HEAD=`#version 300 es
@@ -357,18 +357,18 @@ vec3 landC(vec3 p,vec3 n,vec3 g,vec4 m,float st,vec4 n1,vec4 n2){float k=(n1.b-.
   if(m.x>.01){float d=smoothstep(.58,.74,texture(uN,p.xz*.013+.2).b*.6+n1.b*.4);vec3 s=mix(vec3(.74,.80,.87),vec3(.60,.64,.68),d*.6)*(.93+.12*n2.a);g=mix(g,s,smoothstep(.42,.58,m.x+k*.8)*(1.-smoothstep(.30,.42,st+k*.2)*(1.-m.w)));}
   if(m.w>.01){float b=texture(uN,vec2(p.x*.004+p.z*.003,p.y*.05+p.z*.006)).b,f=smoothstep(.10,.42,st+k*.2);vec3 s=mix(vec3(.66,.76,.83),mix(vec3(.13,.36,.50),vec3(.40,.64,.75),n1.b),f);s=mix(s,vec3(.055,.058,.064),smoothstep(.60,.68,b+(n2.b-.5)*.12)*.75);vec2 w=n.zx*n.zx;w/=w.x+w.y+.001;float t=texture(uN,vec2(p.x*.13,p.y*.045)).b*w.x+texture(uN,vec2(p.z*.13,p.y*.045)).b*w.y;s*=mix(.80+.34*n2.a,.62+.72*t,f);g=mix(g,s,smoothstep(.4,.6,m.w));}
   return g;}`:''}
-${NL?`uniform sampler2D uG;// what the ground is made of: city, tulips, stones of the dam, stubble (see regionN)
-vec4 regs(vec3 p){return textureLod(uG,(p.xz-uWB.xy)*uWB.zw,0.);}
-// the colour of the tulips at p: bands of one colour each, along the road, or across it on its south side
+${CITY?`uniform sampler2D uG;// what the ground is made of (see regionN): in Holland city, tulips, stones of the dam, stubble; in Paris pavements, sand, setts
+vec4 regs(vec3 p){return textureLod(uG,(p.xz-uWB.xy)*uWB.zw,0.);}`:''}
+${NL?`// the colour of the tulips at p: bands of one colour each, along the road, or across it on its south side
 vec3 tulC(vec2 p){float i=floor((p.y>96.?p.x/11.:p.y/5.2)+.5*step(p.y,20.)),k=mod(i*3.+floor(i/7.)*2.,7.);return k<1.?vec3(.62,.012,.018):k<2.?vec3(.86,.55,.012):k<3.?vec3(.80,.17,.33):k<4.?vec3(.80,.76,.66):k<5.?vec3(.80,.19,.012):k<6.?vec3(.26,.035,.36):vec3(.72,.03,.14);}
 `:''}
 vec3 lit(vec3 alb,vec3 n,float sh){float nl=max(dot(n,uSun),0.);vec3 amb=mix(${LK.amb},vec3(.40,.53,.72),n.y*.5+.5);return alb*(SUNC*nl*sh+amb);}
 `;
-// only for the pixels, in Holland: bricks, and the ground that is not grass
-const PIX=NL?`// bricks laid flat or in a wall: u along the rows, v across them, in metres; far away only their mean colour is left. x: how light each one is, y: 1 on the joints
+// only for the pixels, in Holland and in Paris: bricks, and the ground that is not grass
+const PIX=(CITY?`// bricks laid flat or in a wall: u along the rows, v across them, in metres; far away only their mean colour is left. x: how light each one is, y: 1 on the joints
 vec2 brick(vec2 q,vec2 b,float j){vec2 u=q/b;float r=floor(u.y);u.x+=.5*mod(r,2.);vec2 i=floor(u),f=fract(u),w=fwidth(q/b),e=j/b;float fa=smoothstep(.9,.25,max(w.x,w.y)),h=fract(sin(dot(i,vec2(12.99,78.23)))*43758.5);
   vec2 k=1.-smoothstep(e,e+w,f)+smoothstep(1.-e-w,1.-e,f);return vec2(mix(.5,h,fa),min(1.,max(k.x,k.y))*fa+(1.-fa)*.12);}
-vec3 landC(vec3 p,vec3 n,vec3 g,vec4 m,float st,vec4 n1,vec4 n2){float k=(n1.b-.5)*.25;
+`:'')+(NL?`vec3 landC(vec3 p,vec3 n,vec3 g,vec4 m,float st,vec4 n1,vec4 n2){float k=(n1.b-.5)*.25;
   {vec2 f=vec2((p.x-50.)/125.,(p.z-2.5)/62.5);float h=fract(sin(dot(floor(f),vec2(12.7,31.1)))*437.5);g*=mix(vec3(.88,.93,.80),vec3(1.16,1.06,1.05),h);}// each field its own green
   if(m.w>.01){float s=sin(p.z*1.5+(n1.x-.5)*2.)*.5+.5;vec3 c=mix(vec3(.30,.27,.075),vec3(.46,.37,.135),s*.6+n2.a*.5)*(.62+.6*n2.a);g=mix(g,c,smoothstep(.4,.6,m.w+k)*.86);}
   if(m.x>.01){vec2 b=brick(p.xz,vec2(.22,.11),.008);g=mix(g,mix(vec3(.17,.125,.10),vec3(.25,.19,.155),b.x)*(1.-.4*b.y)*(.75+.5*n1.a),smoothstep(.4,.6,m.x));}
@@ -376,7 +376,13 @@ vec3 landC(vec3 p,vec3 n,vec3 g,vec4 m,float st,vec4 n1,vec4 n2){float k=(n1.b-.
     vec3 t=tulC(p.xz)*(.50+.75*n2.a),s=mix(vec3(.040,.085,.016),vec3(.10,.075,.045),.35+.5*path);t=mix(mix(s,t,r*(.55+.6*n2.b)),mix(s,t,.68),far);t=mix(t,s,path*.8);g=mix(g,t,smoothstep(.45,.55,m.y));}
   if(m.z>.01){float q=smoothstep(3.2,2.6,p.y+(n1.b-.5)*.5);vec4 r=texture(uN,p.xz*.31),r2=texture(uN,p.xz*.093);vec3 s=mix(vec3(.085,.085,.085),vec3(.30,.295,.28),r.b*.6+r2.b*.4)*(.45+1.*r.a);s*=mix(.4,1.,smoothstep(.1,.8,p.y));g=mix(g,s,q*smoothstep(.4,.6,m.z));}
   return g;}
-`:'';
+`:PAR?`vec3 setts(vec2 p,vec4 n1,vec4 n2){vec2 b=brick(p,vec2(.20,.13),.012);return mix(vec3(.115,.112,.110),vec3(.235,.225,.215),b.x*.7+n1.b*.3)*(.72+.45*n2.a)*(1.-.45*b.y);}// small cubes of granite
+vec3 landC(vec3 p,vec3 n,vec3 g,vec4 m,float st,vec4 n1,vec4 n2){float k=(n1.b-.5)*.2;g*=.90+.16*step(.5,fract(p.x*.16));// the lawns, with the stripes of the mower
+  if(m.y>.01)g=mix(g,mix(vec3(.42,.35,.25),vec3(.56,.48,.36),n1.b)*(.72+.45*n2.a),smoothstep(.4,.6,m.y+k));
+  if(m.x>.01){vec2 b=brick(p.xz,vec2(1.0,.6),.012);g=mix(g,mix(vec3(.30,.285,.26),vec3(.37,.355,.325),b.x)*(1.-.35*b.y)*(.78+.4*n1.a),smoothstep(.4,.6,m.x));}
+  if(m.z>.01)g=mix(g,setts(p.xz,n1,n2)*1.25,smoothstep(.4,.6,m.z));
+  return g;}
+`:'');
 const TVS=COMMON+`layout(location=0)in vec3 aG;layout(location=1)in vec2 aO;uniform sampler2D uH;out vec3 vP;out vec4 vH;out vec2 vT;${REG?'out vec4 vM;':''}// vH: haze, vT: clouds and large patches of turf. They change slowly, so the corners are enough
 void main(){ivec2 c=ivec2(aO+aG.xy);float h=texelFetch(uH,c,0).r;vP=vec3(uWB.x+(float(c.x)+.5)*${CELL.toFixed(1)},h-aG.z,uWB.y+(float(c.y)+.5)*${CELL.toFixed(1)});gl_Position=uVP*vec4(vP,1.);
   vec3 v=vP-uCam;float d=length(v)+.01;v/=d;vH=vec4(sky(vec3(v.x,.03+max(v.y,0.)*.6,v.z))*${LK.haze},1.-exp(-pow(d*.00036,1.3)));vT=vec2(clouds(vP.xz),textureLod(uN,vP.xz*.0021,1.).b);${REG?'vM=regs(vP);':''}}`;
@@ -419,7 +425,8 @@ ${TK.bumps?`float bu=smoothstep(${TR.pl[TK.bumps[0]]}.,${TR.pl[TK.bumps[0]]+50}.
     float wear=smoothstep(.22,.5,n2.b+.25);float dash=smoothstep(.0,.04,.5-abs(fract(vU.y/9.)-.5)-.33);
     float ln=max(line(ax-4.02,.075)*smoothstep(0.,.03,.5-abs(fract(vU.y/2.4)-.5)-.2),line(x,.07)*dash);${NL?`float tw=max(smoothstep(${TR.pl.x0-8}.,${TR.pl.x0-7}.,vU.y),1.-smoothstep(${TR.pl.riv0-1}.,${TR.pl.riv0}.,vU.y)),fj=0.;
     if(tw<1.){float r=smoothstep(3.02,3.06,ax);as=mix(as,vec3(.235,.058,.042)*(.62+.45*n3.a+.35*n1.b),r*.92);ln=line(ax-3.04,.06)*smoothstep(0.,.03,.5-abs(fract(vU.y/3.)-.5)-.17);}
-    if(tw>0.){vec2 b=brick(vec2(x,vU.y),vec2(.21,.105),.007),b2=brick(vec2(vU.y,x),vec2(.21,.105),.007);float e=smoothstep(3.72,3.74,ax);b=mix(b,b2,e);fj=b.y;vec3 c=mix(vec3(.105,.058,.044),vec3(.235,.128,.092),b.x)*(.62+.5*n1.b+.35*n2.a);c=mix(c,vec3(.125,.120,.118)*(.7+.6*b.x),e);c*=1.-.5*b.y;as=mix(as,c,tw);ln*=1.-tw;}`:''}as=mix(as,vec3(.62,.62,.58),ln*wear*.9);
+    if(tw>0.){vec2 b=brick(vec2(x,vU.y),vec2(.21,.105),.007),b2=brick(vec2(vU.y,x),vec2(.21,.105),.007);float e=smoothstep(3.72,3.74,ax);b=mix(b,b2,e);fj=b.y;vec3 c=mix(vec3(.105,.058,.044),vec3(.235,.128,.092),b.x)*(.62+.5*n1.b+.35*n2.a);c=mix(c,vec3(.125,.120,.118)*(.7+.6*b.x),e);c*=1.-.5*b.y;as=mix(as,c,tw);ln*=1.-tw;}`:''}${PAR?`// the avenue, the star, and the court of the Louvre are paved with setts; the other streets are asphalt, with no line at the edges
+    ln=line(x,.07)*dash;{float tw=max(max(1.-smoothstep(${TR.pl.eto1+10}.,${TR.pl.eto1+11}.,vU.y),smoothstep(${TR.pl.tui1+8}.,${TR.pl.tui1+9}.,vU.y)),smoothstep(${TR.pl.gate-16}.,${TR.pl.gate-15}.,vU.y)*(1.-smoothstep(${TR.pl.tui0}.,${TR.pl.tui0+1}.,vU.y)));if(tw>0.){as=mix(as,setts(vec2(x,vU.y),n1,n2)*(1.-.22*exp(-pow((ax-1.5)/.6,2.))),tw);ln*=1.-tw;}}`:''}as=mix(as,vec3(.62,.62,.58),ln*wear*.9);
     a=mix(as,gr,vM.x);vec3 dn=vec3(n2.x-.5,0.,n2.y-.5)*.7+vec3(n3.x-.5,0.,n3.y-.5)*.9;${TK.bumps?'dn+=vec3(hb.x-.5,0.,hb.y-.5)*1.5*bu;':''}n=normalize(n-dn*mix(.22,1.,vM.x));
     vec3 g=turf(vP.xz);${REG?'g=landC(vP,vec3(0.,1.,0.),g,vG,0.,n1,n2);':''}float ed=mix(smoothstep(4.5,4.62,ax+(n2.b-.5)*.2),smoothstep(4.05,4.9,e),vM.x);if(vM.w<.5)a=mix(a,g,ed);gl=(1.-vM.x)*(1.-ed);
     if(TUN==0&&vM.y>0.){float m=smoothstep(.25,.6,vM.y+(n1.b-.5)*.8)*smoothstep(4.9,3.4,ax-(n2.b-.5)*1.5);a=mix(a,vec3(.060,.038,.022)*(.6+.8*n2.b),m*.92);float pu=m*smoothstep(.5,.62,n1.b*.6+n2.b*.4);n=normalize(mix(n,vec3(0,1,0),pu));gl=max(gl,m*.35+pu*1.4);}
@@ -477,9 +484,12 @@ ${TID==='montagna'?`if(part==30||part==31){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-
 ${ICE?`if(part==23)a=mix(a,vec3(.60,.57,.52),smoothstep(.47,.53,vE.z));
   if(part==15){vec3 w=abs(n);w/=w.x+w.y+w.z;vec4 q=texture(uN,vP.zy*vec2(.07,.16))*w.x+texture(uN,vP.xy*vec2(.07,.16))*w.z+texture(uN,vP.xz*.09)*w.y;float k=smoothstep(.45,.62,texture(uN,vP.xz*.021+vP.y*.013).b+n.y*.35);
     a=vC.r*(mix(${LK.r1},${LK.r2},q.b)*(.55+.9*q.a)*1.5);a=mix(a,turf(vP.xz+vP.y*.4)*vC.r*1.5,k*smoothstep(-.25,.35,n.y)*vC.g);n=normalize(n-vec3(q.x-.5,(q.y-.5)*.8,q.x-.5)*.9);}`:''}// the rock over the road behind the waterfall, the same as in the cliffs
-${NL?`  if(part==16){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);vec2 b=brick(vec2(dot(vP.xz,h),vP.y),vec2(.22,.068),.007);a*=(.72+.5*b.x)*(1.-.10*b.y);a=mix(a,vec3(.36,.33,.29),b.y*.30);a*=.80+.42*texture(uN,vec2(dot(vP.xz,h),vP.y)*.05).b;a*=mix(.42,1.,smoothstep(.15,.9,vP.y));}// bricks; dark and wet near the water
+${CITY?`  if(part==16){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);vec2 b=brick(vec2(dot(vP.xz,h),vP.y),vec2(.22,.068),.007);a*=(.72+.5*b.x)*(1.-.10*b.y);a=mix(a,vec3(.36,.33,.29),b.y*.30);a*=.80+.42*texture(uN,vec2(dot(vP.xz,h),vP.y)*.05).b;a*=mix(.42,1.,smoothstep(.15,.9,vP.y));}// bricks; dark and wet near the water
   if(part==17){vec2 b=brick(vP.xz,vec2(.30,.15),.006);a*=(.75+.45*b.x)*(1.-.35*b.y)*(.75+.5*texture(uN,vP.xz*.05).b);}// a pavement
   if(part==18){vec2 q=vec2(vP.x+vP.z,vP.y);a*=.62+.75*texture(uN,q*vec2(.55,.10)).a;}// thatch
+`:''}${PAR?`  if(part==32||part==33){vec2 h=normalize(vec2(-vN.z,vN.x)+1e-5);float u=dot(vP.xz,h);
+    if(part==32){vec2 q=vec2(u/2.75,vP.y/3.15),w=fwidth(q),f=abs(fract(q)-vec2(.5,.52)),e=smoothstep(vec2(.21,.34)+w,vec2(.21,.34)-w,f);float fa=smoothstep(1.1,.35,max(w.x,w.y)),k=mix(.26,e.x*e.y,fa),b=smoothstep(.05+w.y,.05-w.y,abs(fract(q.y)-.06))*fa;a*=.80+.35*texture(uN,vec2(u,vP.y)*.05).b;a*=1.-.22*b;a=mix(a,vec3(.030,.040,.050),k*.88);gl=k*.5*fa;}// a house across the river: rows of windows
+    else{vec2 q=vec2(u/.24,vP.y/.48),w=fwidth(q),f=abs(fract(q)-.5);float d=abs(length((fract(q)-.5)*vec2(1.,1.6))-.34),v=max(w.x,w.y),fa=smoothstep(1.2,.4,v),i=max(smoothstep(.09+w.x,.09-w.x,f.x-.0),smoothstep(.09+v,.09-v,d));a=mix(a,vec3(.014,.017,.018),mix(.50,i*.93,fa));}}// a railing of wrought iron before a wall
 `:''}  float mud=0.;if(uOwn>.5&&uDirt>.01){vec3 l=(uCarI*vec4(vP,1.)).xyz;vec2 q=abs(n.y)>.8?l.xz:vec2(l.x+l.z,l.y);float s=textureLod(uN,q*.61,0.).b*.4+textureLod(uN,q*1.9+.37,0.).b*.6,h=1.-smoothstep(.2,uMudH,l.y),d=sqrt(uDirt),k=.86-d*(.20+.27*h);
     mud=max(smoothstep(k-.03,k+.05,s),d*(1.-smoothstep(.38,.86,l.y+(s-.5)*.9)))*.95;// splashes everywhere, more of them low down, where it is also coated all over
     a=mix(a,vec3(.080,.048,.024)*(.6+.8*s),mud);}
@@ -519,7 +529,7 @@ void main(){float c=cos(aI.w),s=sin(aI.w);vec3 p=aP*aJ.x;p.x+=p.y*p.y*.00035*sin
   if(aE.z>.5)k+=a*vec3(.9,1.1,.3)*pow(max(dot(normalize(p-uCam),uSun),0.),3.)*w*.7;// leaves against the sun
   vC=tone(haze(k,p));gl_Position=distance(aI.xz,uCam.xz)<1.1*aJ.x?vec4(2.,2.,2.,1.):uVP*vec4(p,1.);}`;
 const NFS=HEAD+`in vec3 vC;out vec4 o;void main(){o=vec4(vC,1.);}`;
-const WVS=COMMON+`layout(location=0)in vec2 aP;out vec3 vP;void main(){vP=${SEA?'vec3(uCam.x+aP.x*16000.,0.,uCam.z+aP.y*16000.)':'vec3(aP.x*1200.,0.,aP.y*1200.)'};gl_Position=uVP*vec4(vP,1.);}`;
+const WVS=COMMON+`layout(location=0)in vec2 aP;out vec3 vP;void main(){vP=${SEA||PAR?'vec3(uCam.x+aP.x*16000.,0.,uCam.z+aP.y*16000.)':'vec3(aP.x*1200.,0.,aP.y*1200.)'};gl_Position=uVP*vec4(vP,1.);}`;
 const WFS=COMMON+`in vec3 vP;out vec4 o;
 void main(){vec3 v=vP-uCam;float d=length(v);v/=d;vec2 x=vP.xz;vec4 a=texture(uN,x*.0135+vec2(uT*.011,uT*.004)),b=texture(uN,x*.047-vec2(uT*.018,-uT*.021)),e=texture(uN,x*.21+vec2(-uT*.05,uT*.06)),g=texture(uN,x*.0021+uT*.0009);
   vec3 n=normalize(vec3(((a.x-.5)*.55+(b.x-.5)*.6+(e.x-.5)*.35)*${LK.wave},1.,((a.y-.5)*.55+(b.y-.5)*.6+(e.y-.5)*.35)*${LK.wave}));
@@ -707,7 +717,7 @@ function worldTex(){const out=new Uint8Array(NW*NH*4),A=(i,j)=>HG[clamp(j,0,NH-1
 function bakeShadows(){const BW=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)),BH=Math.round(BW*NH/NW),kx=SUN[0]/SUN[1],kz=SUN[2]/SUN[1],TN=14,TM=12,bx=X0-CELL/2,bz=Z0-CELL/2,wx=NW*CELL,wz=NH*CELL,pB=prog(KVS0,BFS);
   tB=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tB);gl.texStorage2D(gl.TEXTURE_2D,Math.floor(Math.log2(BW))+1,gl.RG8,BW,BH);const P=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);P(gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);P(gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);P(gl.TEXTURE_MAG_FILTER,gl.LINEAR);P(gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tB,0);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,null);
-  [[2,shTex],[3,NL?tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HB,{near:1}):tH]].forEach(([i,x])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
+  [[2,shTex],[3,CITY?tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HB,{near:1}):tH]].forEach(([i,x])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x)});gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
   for(let j=0;j<TM;j++)for(let i=0;i<TN;i++){const x0=bx+wx*i/TN,x1=bx+wx*(i+1)/TN,z0=bz+wz*j/TM,z1=bz+wz*(j+1)/TM;let lo=1e9,hi=-1e9;
     for(let b=Math.max(0,Math.floor((z0-Z0)/CELL));b<=Math.min(NH-1,Math.ceil((z1-Z0)/CELL));b++)for(let a=Math.max(0,Math.floor((x0-X0)/CELL));a<=Math.min(NW-1,Math.ceil((x1-X0)/CELL));a++){const h=Math.max(0,HG[b*NW+a]);if(h<lo)lo=h;if(h>hi)hi=h}
     const span=(a,b,k,u,v)=>[a-Math.max(k*u,k*v),b-Math.min(k*u,k*v)],[u0,u1]=span(x0,x1,kx,lo,hi+1),[v0,v1]=span(z0,z1,kz,lo,hi+1);let top=hi+1;
@@ -757,7 +767,7 @@ function roadMesh(){const N=TR.N,L0=[-6.2,-5,-2.5,0,2.5,5,6.2],Y0=[-.62,-.02,.04
   // where the road gets narrower its edges move inwards with their white lines, and the grass comes after them: the shader paints by U, so U runs ahead of the metres there
   const tight=s=>PINCH.some(q=>s>q.a-26&&s<q.b+26),row9=S=>[-6.2,-5,-1,-.5,0,.5,1,5,6.2].map((x,i)=>{const g=x<0?-1:1,k=less(S,g),a=Math.abs(x)===1?RAIL-1.44-k:Math.abs(x),y=a>5?-.62:a>2.5?lerp(.04,-.02,(a-2.5)/2.5):lerp(.07,.04,a/2.5);return[g*a,y,g*(a>.6?a+k:a)]});
   for(let s0=0;s0<N;s0+=100){const M=new Strip();for(let s=s0;s<Math.min(N,s0+100);s+=ST){const e=Math.min(N,s+ST),A=road(s),B=road(e%N),ka=TR.kind[s],nr=tight(s),row=(P,S)=>{const R9=nr&&row9(S),L=R9?R9.map(q=>q[0]):L0,Yk=R9?R9.map(q=>q[1]):Y0;const k=TR.kind[S%N],w=k===1||k===2||tunIn(S)>0?1:0,l=Math.hypot(1,P.g);return L.map((x,i)=>{const X=w?clamp(x,-5.35,5.35):x;return[[P.x-P.tz*X,(Math.abs(X)>6&&TK.ramps?TR.Y0[S%N]:P.y)+P.b*X+(w?Math.max(Yk[i],-.02):Yk[i]),P.z+P.tx*X],[(-P.tx*P.g+P.tz*P.b)/l,1/l,(-P.tz*P.g-P.tx*P.b)/l],R9?R9[i][2]:X,S,[P.surf,FAR?tunIn(S):TR.mud[S%N],0,w]]})},a=row(A,s),b=row(B,e);
-      if(!SEA&&ka===1)continue;for(let i=0;i<a.length-1;i++)M.q(a[i],a[i+1],b[i+1],b[i])}if(M.a.length)roads.push(M.done())}
+      if(!SEA&&!PAR&&ka===1)continue;for(let i=0;i<a.length-1;i++)M.q(a[i],a[i+1],b[i+1],b[i])}if(M.a.length)roads.push(M.done())}
   for(const[a,b]of TR.tunnels)for(let s0=a-4.5;s0<b+4.5;s0+=100){const M=new Strip(),ring=S=>{const P=road(S),t=tunIn(S);return ARCH.map(([x,y],i)=>{const edge=S<a||S>b,k=edge?0:.42*gn(S*.33,i*.9+a)+.2*gn(S*.9,i*1.7),X=x*(1+k*.13),Y=y*(1+(y>0?k*.12:0)),q=(i/14*2-1)*Math.PI/2,nx=-Math.sin(q)*.9,ny=-Math.cos(q)*.9;return[[P.x-P.tz*X,P.y+Y,P.z+P.tx*X],[-P.tz*nx,ny,P.tx*nx],i*1.15,S,[0,t,1,1]]})};
       for(let s=s0;s<Math.min(b+4.5,s0+100)-.01;s+=2.5){const p=ring(s),q=ring(Math.min(b+4.5,s+2.5));for(let i=0;i<14;i++)M.q(p[i],p[i+1],q[i+1],q[i])}const r=M.done();r.tun=true;roads.push(r)}}
 
@@ -815,11 +825,11 @@ function bridge(k){const[a,b]=TR.bridges[k],hang=ICE&&k===1,P=s=>road(s),pt=(s,d
       if(i>4&&i<19&&i%2)M.tube(pt(S(t),-5.3,y(t)),pt(S(t),5.3,y(t)),.2,.2,'#eceeec',{g:.35},7)}}
   if(k===1)for(let s=a+14;s<b-6;s+=30){const p=P(s),M=cell(p.x,p.z);for(const g of[1])  {M.tube(pt(s,5.5*g,-.4),pt(s,5.5*g,7),.11,.07,'#c9cfd0',{g:.3},6);M.tube(pt(s,5.5*g,7),pt(s,3.6*g,7.5),.06,.05,'#c9cfd0',{g:.3},5);M.tube(pt(s,3.9*g,7.4),pt(s,2.9*g,7.5),.13,.1,'#eef0ee',{g:.3},6)}}}
 function rails(){// W-beam guardrails wherever the land falls away beside the road, and where they narrow it
-  const N=TR.N,has=[-1,1].map(g=>{const r=new Uint8Array(N);for(let s=0;s<N;s++){if(TR.kind[s]||TR.wet[s]||TR.slotAt(s)||NL&&!(s>TR.pl.mil1-6&&s<TR.pl.grv0-70)||(TK.ramps||[]).some(k=>s>TR.pl[k]-24&&s<TR.pl[k]+14))continue;const p=road(s,12*g),q=road(s,8.5*g);if(p.y-ground(p.x,p.z)>2.1||q.y-ground(q.x,q.z)>1.4)for(let k=-9;k<=9;k++)r[TR.W(s+k)]=1}for(let s=0;s<N;s++)if(TR.kind[s]||TOWN(s))r[s]=0;for(const q of PINCH){const m=Math.ceil((RAIL-q.w[g>0?1:0])/q.k)+14;for(let s=q.a-m;s<=q.b+m;s++)r[TR.W(s)]=1}return r});
+  const N=TR.N,has=[-1,1].map(g=>{const r=new Uint8Array(N);for(let s=0;s<N;s++){if(PAR||TR.kind[s]||TR.wet[s]||TR.slotAt(s)||NL&&!(s>TR.pl.mil1-6&&s<TR.pl.grv0-70)||(TK.ramps||[]).some(k=>s>TR.pl[k]-24&&s<TR.pl[k]+14))continue;const p=road(s,12*g),q=road(s,8.5*g);if(p.y-ground(p.x,p.z)>2.1||q.y-ground(q.x,q.z)>1.4)for(let k=-9;k<=9;k++)r[TR.W(s+k)]=1}for(let s=0;s<N;s++)if(TR.kind[s]||TOWN(s))r[s]=0;for(const q of PINCH){const m=Math.ceil((RAIL-q.w[g>0?1:0])/q.k)+14;for(let s=q.a-m;s<=q.b+m;s++)r[TR.W(s)]=1}return r});
   has.forEach((r,gi)=>{const g=gi*2-1;for(let s=0;s<N;s+=4){if(!r[s]||!r[TR.W(s+4)]&&!TR.kind[TR.W(s+4)])continue;const A=road(s),B=road(s+4),M=cell(A.x,A.z),y0=(P,d)=>P.y-.02,ia=railAt(s,g)-RAIL,ib=railAt(s+4,g)-RAIL,pt=(P,d,y)=>{d+=P===B?ib:ia;return[P.x-P.tz*d*g,P.y+P.b*d*g+y,P.z+P.tx*d*g]},pr=[[5.02,.42],[4.94,.5],[5.02,.58],[4.94,.66],[5.02,.76]];
       for(let i=0;i<4;i++)M.quad(pt(A,...pr[i]),pt(B,...pr[i]),pt(B,...pr[i+1]),pt(A,...pr[i+1]),i%2?'#aab0b2':'#c3c8c9',{g:.35});M.quad(pt(A,5.06,-.5),pt(A,5.2,-.5),pt(A,5.2,.72),pt(A,5.06,.72),'#8c9294');const C=road(s+.12);M.quad(pt(A,5.12,-.5),pt(C,5.12,-.5),pt(C,5.12,.72),pt(A,5.12,.72),'#8c9294');M.quad(pt(A,5.03,.6),pt(C,5.03,.6),pt(C,5.03,.7),pt(A,5.03,.7),'#d8402a',{e:.12})}});
   // reflector posts where there is no rail
-  for(let s=10;s<N;s+=20)has.forEach((r,gi)=>{if(r[s]||TR.kind[s]||TOWN(s)||tunIn(s)||TR.wet[s]||TR.slotAt(s)||free0(s,gi*2-1)<6)return;const d=(gi*2-1)*5.5,p=road(s,d);if(SIGNS.some(q=>q.k>3&&Math.abs(q.s-s)<2.5&&q.d*d>0))return;SIGNS.push({k:2+gi,s,d,w:.07,dir:1,q:[p.x,Math.max(ground(p.x,p.z),p.y-.5),p.z,Math.atan2(p.tx,p.tz),1,0,0,0]})});
+  for(let s=10;s<N;s+=20)has.forEach((r,gi)=>{if(PAR||r[s]||TR.kind[s]||TOWN(s)||tunIn(s)||TR.wet[s]||TR.slotAt(s)||free0(s,gi*2-1)<6)return;const d=(gi*2-1)*5.5,p=road(s,d);if(SIGNS.some(q=>q.k>3&&Math.abs(q.s-s)<2.5&&q.d*d>0))return;SIGNS.push({k:2+gi,s,d,w:.07,dir:1,q:[p.x,Math.max(ground(p.x,p.z),p.y-.5),p.z,Math.atan2(p.tx,p.tz),1,0,0,0]})});
   return has}
 function chevrons(){// yellow and black arrows on the outside of the tight curves
   const N=TR.N;for(let s=0;s<N;s++){const k=TR.K[s];if(Math.abs(k)<1/52||Math.abs(k)<Math.abs(TR.K[TR.W(s+1)])||Math.abs(k)<=Math.abs(TR.K[TR.W(s-1)]))continue;const g=k>0?-1:1;for(const q of[-16,-5,6,17]){const S=TR.W(s+q);if(TR.kind[S]||TR.slotAt(S)||TOWN(S))continue;const p=road(S,g*6.3),x=p.x,y=p.y-.1,z=p.z,b=road(S-9);
@@ -1259,7 +1269,7 @@ const SCENE=TK.scene(),lent=()=>{SHADE=K.SHADE||null;veil=K.veil||null};// lent:
 // ---------- put it all together ----------
 function build(){
   pTer=prog(TVS,TFS);pGra=prog(GVS,GFS);if(!FAR)pTree=prog(NVS,NFS);pRoad=prog(RVS,RFS);pSta=prog(SVS(0),SFS());pCar=prog(SVS(0),SFS(true));pGar=prog(GAVS,GAFS);pIns=prog(SVS(1),SFS());pWat=prog(WVS,WFS);if(ICE)pFal=prog(SVS(0),FFS);if(NL)pTul=prog(TUVS,GFS);pSky=prog(KVS,KFS);pPar=prog(PVS,PFS);pDep=prog(DVS(0),DFS);pDepI=prog(DVS(1),DFS);
-  tN=noiseTex();tH=tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HG,{near:1});if(REG)tG=NL?regionTexN():regionTex();
+  tN=noiseTex();tH=tex2(NW,NH,gl.R32F,gl.RED,gl.FLOAT,HG,{near:1});if(REG)tG=CITY?regionTexN():regionTex();
   shTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SHN,SHN,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   shFb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shFb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shTex,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
@@ -1273,13 +1283,13 @@ function build(){
       let d=5;for(;d<13;d+=.5){const P=road(s,sd*(d+1)),h=ground(P.x,P.z);if(Math.abs(h-P.y)>2||h<1.4||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1.2))break}L[s]=Math.max(4.2,d)}
     for(let p=0;p<2;p++)for(let i=0;i<2*N;i++){const s=p?N-1-i%N:i%N,q=TR.W(p?s+1:s-1);if(L[s]>L[q]+.12)L[s]=L[q]+.12}/* it narrows and widens gently */if(NARROW.length)for(let s=0;s<N;s++)L[s]=Math.min(L[s],Math.min(free0(s-3.2,sd),free0(s+3.2,sd))-HALF-.06)/* the nose and the tail are 2 m from the middle of the car */}
   if(SCENE.plant)SCENE.plant(RL);lent();
-  for(const M of CELLS.values()){const far=NL?bigFirst(M):null;cells.push(Object.assign(M.done(),{far}))}for(const M of FLATC.values())flats.push(M.done());
+  for(const M of CELLS.values()){const far=CITY?bigFirst(M):null;cells.push(Object.assign(M.done(),{far}))}for(const M of FLATC.values())flats.push(M.done());
   tW=worldTex();
   // sheep in small flocks, close enough to the road to be seen
   const S=[];for(let t=0;t<(ICE?9000:900)&&S.length<(ICE?150:190)&&(SEA||TID==='montagna');t++){const s=R()*N,g=R()<.5?0:1,sd=g*2-1,d=LIM[g][s|0]+2+R()**1.6*(ICE?62:42),P=road(s,sd*d),n=2+R()*4|0;if(TR.kind[s|0]||ICE&&!PADS.some(q=>inside(q,P.x,P.z)>1))continue;for(let i=0;i<n;i++){const x=P.x+(R()-.5)*11,z=P.z+(R()-.5)*11,y=ground(x,z);if(y<2||NL&&Math.max(...regionN(x,z).slice(0,3))>0||ICE&&(Math.max(...region(x,z))>.2||!PADS.some(q=>inside(q,x,z)>1))||slope(x,z,1.5)>.7||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+1)||!room(x,z,.9))continue;const[nd,at]=nearRoad(x,z);if(nd<Math.max(LIM[0][at],LIM[1][at])+(FAR?1.4:2.4))continue;const lamb=R()<.18;S.push([x,y-.03,z,R()*6.28,(lamb?.72:1.12)+R()*.2,R()*6.28,[0,0,0,1,1,2,3,3,4,5][R()*10|0],0])}}
   signs=signMeshes().map((m,k)=>{const l=SIGNS.filter(q=>q.k===k).map(q=>q.q),o=inst(m,l,1);o.all=l;return o});
   sheep=inst(sheepMesh(),S,1);sheep.all=S;gulls=inst(gullMesh(),Array.from({length:18},()=>[0,0,0,0,1,0,0,0]),1);gulls.path=Array.from({length:18},(_,i)=>({r:14+R()*50,h:9+R()*22,a:R()*6.28,w:(.10+R()*.14)*(R()<.5?-1:1),s:.9+R()*.7}));
-  const K=[];for(let t=0;t<5000&&K.length<(FAR?900:TID==='canyon'||NL?0:500);t++){const s=R()*N,sd=R()<.5?-1:1,P=road(s,sd*(LIM[sd>0?1:0][s|0]+1.5+R()**2*70)),y=ground(P.x,P.z);if(y<.4||TR.kind[s|0]&&R()<.8||ICE&&(region(P.x,P.z)[0]>.3||!room(P.x,P.z,1.6)))continue;const[nd,at]=nearRoad(P.x,P.z),k=.35+R()**3*2.4;if(nd<Math.max(LIM[0][at],LIM[1][at],4.6)+1+k*.7||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1)||!FAR&&nd<Math.max(LIM[0][at],LIM[1][at])+2.4+k)continue;K.push([P.x,y,P.z,R()*6.28,k,R(),0,0])}
+  const K=[];for(let t=0;t<5000&&K.length<(FAR?900:TID==='canyon'||CITY?0:500);t++){const s=R()*N,sd=R()<.5?-1:1,P=road(s,sd*(LIM[sd>0?1:0][s|0]+1.5+R()**2*70)),y=ground(P.x,P.z);if(y<.4||TR.kind[s|0]&&R()<.8||ICE&&(region(P.x,P.z)[0]>.3||!room(P.x,P.z,1.6)))continue;const[nd,at]=nearRoad(P.x,P.z),k=.35+R()**3*2.4;if(nd<Math.max(LIM[0][at],LIM[1][at],4.6)+1+k*.7||HOUSES.some(q=>Math.hypot(q[0]-P.x,q[1]-P.z)<q[2]+1)||!FAR&&nd<Math.max(LIM[0][at],LIM[1][at])+2.4+k)continue;K.push([P.x,y,P.z,R()*6.28,k,R(),0,0])}
   // cows in small herds on the gentler meadows of the mountain, always beyond where the car can get
   const Q=[],R2=prng(88);for(let t=0;t<3000&&Q.length<(NL?110:72)&&(NL||TID==='montagna');t++){const s=R2()*N,g=R2()<.5?0:1,P=road(s,(g*2-1)*(LIM[g][s|0]+6+R2()**(NL?2:1.5)*34)),n=3+R2()*4|0;if(TR.kind[s|0]||P.y>112||slope(P.x,P.z,5)>.34||NL&&(TOWN(s)||Math.max(...regionN(P.x,P.z))>0)||Q.some(q=>Math.hypot(q[0]-P.x,q[2]-P.z)<(NL?55:70)))continue;
     const herd=NL?R2()<.82?2:6:R2()<.45?6:R2()<.6?3:2;for(let i=0,k=0;i<24&&k<n;i++){const x=P.x+(R2()-.5)*22,z=P.z+(R2()-.5)*22,y=ground(x,z);if(y<1.2||slope(x,z,2)>.36||NL&&Math.max(...regionN(x,z))>0||HOUSES.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+2.5)||Q.some(q=>Math.hypot(q[0]-x,q[2]-z)<3)||S.some(q=>Math.hypot(q[0]-x,q[2]-z)<2)||K.some(q=>Math.hypot(q[0]-x,q[2]-z)<1.8+q[4])||TREES.list.some(p=>Math.abs(p.q[0]-x)<7&&Math.hypot(p.q[0]-x,p.q[2]-z)<1.7+Math.max(.6,KINDS[p.kind][1]*p.q[4])))continue;
@@ -1293,7 +1303,7 @@ function build(){
   // on the Faroe Islands the rocks don't stop the car, so they have to be out of its reach, also where the edge widens just before or after: those too close are moved outwards
   if(FAR)for(const q of K){const at=nearRoad(q[0],q[2])[1];let m=1e9,s=at;for(let j=-4;j<=4;j++){const i=TR.W(at+j),d=Math.hypot(TR.X[i]-q[0],TR.Z[i]-q[2]);if(d<m){m=d;s=i}}const P=road(s),g=(q[0]-P.x)*-P.tz+(q[2]-P.z)*P.tx>0?1:0;let L=0;for(let j=-7;j<=7;j++)L=Math.max(L,LIM[g][TR.W(s+j)]);const need=L+HALF+.66*q[4]+.3;if(m<need){const k=need/m;q[0]=P.x+(q[0]-P.x)*k;q[2]=P.z+(q[2]-P.z)*k;q[1]=ground(q[0],q[2])}}
   rocks=inst(rockMesh(),K);
-  const tm=tuftMesh(),TL=[];let off=0;const T=[];for(let s0=0;s0<N;s0+=60){const a=T.length;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<(TK.tufts||1300);k++){const s=s0+R()*60,sd=R()<.5?-1:1,d=5.1+R()**2.1*24;if(s>=N||TR.kind[s|0]||tunIn(s)||hollow(s)>.1)continue;const P=road(s,sd*d),y=ground(P.x,P.z);if(NL&&(TOWN(s)||d>5.6&&(g=>Math.max(g[0],g[1],g[2],g[3]*(k%3))>0)(regionN(P.x,P.z)))||y<(FAR?2.6:.35)||slope(P.x,P.z,1.5)>.62||TR.slotAt(s)||ICE&&Math.max(...region(P.x,P.z))>.3)continue;if(d>8&&nearRoad(P.x,P.z)[0]<5.2)continue;T.push([P.x,y+(d<6.4?.12:0),P.z,R()*6.28,.55+R()*.95*(d>7?1.15:.75),0,0,0]);for(const[i,v]of[P.x,y,P.z].entries()){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)}}for(let i=a;i<T.length;i++)T[i][7]=(i-a)/(T.length-a);if(T.length>a)TL.push({a,n:T.length-a,min:mn,max:mx})}
+  const tm=tuftMesh(),TL=[];let off=0;const T=[];for(let s0=0;s0<N;s0+=60){const a=T.length;const mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let k=0;k<(TK.tufts||1300);k++){const s=s0+R()*60,sd=R()<.5?-1:1,d=5.1+R()**2.1*24;if(s>=N||TR.kind[s|0]||tunIn(s)||hollow(s)>.1)continue;const P=road(s,sd*d),y=ground(P.x,P.z);if(NL&&(TOWN(s)||d>5.6&&(g=>Math.max(g[0],g[1],g[2],g[3]*(k%3))>0)(regionN(P.x,P.z)))||y<(FAR?2.6:.35)||slope(P.x,P.z,1.5)>.62||PAR&&(TOWN(s)||Math.max(...regionN(P.x,P.z))>0)||TR.slotAt(s)||ICE&&Math.max(...region(P.x,P.z))>.3)continue;if(d>8&&nearRoad(P.x,P.z)[0]<5.2)continue;T.push([P.x,y+(d<6.4?.12:0),P.z,R()*6.28,.55+R()*.95*(d>7?1.15:.75),0,0,0]);for(const[i,v]of[P.x,y,P.z].entries()){mn[i]=Math.min(mn[i],v);mx[i]=Math.max(mx[i],v)}}for(let i=a;i<T.length;i++)T[i][7]=(i-a)/(T.length-a);if(T.length>a)TL.push({a,n:T.length-a,min:mn,max:mx})}
   const ib=buf(new Float32Array(T.flat()));tufts=TL.map(t=>({...t,m:tm,vao:new Mesh().vao(tm.vb,ib,t.a*32)}));
   if(SCENE.details)({tulips,props,rotors}=SCENE.details(R));
   far=SCENE.far();if(SCENE.farms)pens=SCENE.farms();
@@ -1361,7 +1371,7 @@ function obsMeshes(){const R=prng(77),mk=f=>{const M=new Mesh();f(M);return M.do
   const drum=(c,d)=>mk(M=>{const L=[[-.52,.35,d],[-.49,.37,d],[-.46,.35,c],[-.2,.35,c],[-.17,.372,d],[-.14,.35,'#f2f2f2'],[.14,.35,'#f2f2f2'],[.17,.372,d],[.2,.35,c],[.46,.35,c],[.49,.37,d],[.52,.35,d]];
     for(let i=0;i<L.length-1;i++)M.tube([0,L[i][0],0],[0,L[i+1][0],0],L[i][1],L[i+1][1],L[i+(i%2)][2]||c,{g:.35},16);M.tube([0,.44,0],[0,.5,0],.33,.33,c,{g:.2},14);M.tube([0,-.44,0],[0,-.5,0],.33,.33,c,{g:.2},14);M.tube([.18,.5,0],[.18,.53,0],.05,.05,'#33363a',{},8)});
   const rock=(M,x,y,z,k,q)=>M.ball(x,y,z,k,k*.82,k*.9,'#8b8883',{p:7},12,9,(u,v)=>.84+.3*gn(Math.cos(u*6.2832)*1.3+v*2.6+q,Math.sin(u*6.2832)*1.3+q*3));
-  const own=NL?{bike:['#17191b','#9a211a','#2a5a6a'].map(c=>bikeMesh(c,true)),cow:['#453b35','#87502f'].map(c=>cowMesh(c))}:{};
+  const own=CITY?{bike:['#17191b','#9a211a','#2a5a6a'].map(c=>bikeMesh(c,true)),cow:['#453b35','#87502f'].map(c=>cowMesh(c))}:{};
   return{...own,sheep:[0,1,2].map(i=>sheepMesh(['#e2dccf','#cfc4ae','#5a4a3e'][i])),
     // a bale: straw pressed together, two strings round it, a few blades sticking out
     hay:mk(M=>{const X=.76,Y=.46,Z=.44,q=['#cfa964','#d6b272','#c39a55','#dcbb80','#b68d49'];for(const[a,b,o]of[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,0,1],[0,1,0],[-1,0,0]],[[0,0,-1],[0,1,0],[1,0,0]],[[1,0,0],[0,0,-1],[0,1,0]],[[1,0,0],[0,0,1],[0,-1,0]]]){const S=[X,Y,Z],P=(u,v)=>[0,1,2].map(k=>(a[k]*u+b[k]*v+o[k])*S[k]);
@@ -1377,6 +1387,7 @@ function obsFree(s,plan){if(s<200||s>TR.N-60||plan.some(o=>Math.abs(o.s-s)<160))
   for(const f of[45,70]){const E=road(s-f);for(let t=.08;t<.95;t+=.06)if(ground(lerp(E.x,P.x,t),lerp(E.z,P.z,t))>lerp(E.y+2.2,P.y+.7,t))return false}return true}
 // the ones of a lap, without laying them down
 function rollObs(){const R=Math.random,r=R(),n=r<.2?1:r<.55?2:r<.85?3:4,plan=[];for(let t=0;plan.length<n&&t<600;t++){const s=NL&&R()<.45?Math.floor(R()<.18?lerp(TR.pl.x0,TR.N-60,R()):lerp(300,TR.pl.riv0,R())):200+Math.floor(R()*(TR.N-260));if(!obsFree(s,plan))continue;
+    if(PAR){const d=(R()*2-1)*2.6;for(let i=R()<.35?2:1,g=d>0?-1:1;i--;)plan.push({n:'bike',s:s+i*1.3,d:d+g*i*.5,a:R()*6.28,c:R()*3|0,k:1});continue}// only bicycles in Paris
     if(NL){// bicycles left in the streets of the city; cows on the road among the meadows, where there is room for them to walk off
       const d=(R()*2-1)*2.6;if(TOWN(s))for(let i=R()<.35?2:1,g=d>0?-1:1;i--;)plan.push({n:'bike',s:s+i*1.3,d:d+g*i*.5,a:R()*6.28,c:R()*3|0,k:1});else if(Math.min(LIM[0][s],LIM[1][s])>6.4)plan.push({n:'cow',s,d,a:R()*6.28,c:R()<.8?0:1,k:1.02+R()*.08});continue}
     const k=OBL[R()*OBL.length|0],d=(R()*2-1)*2.9;if(k!=='sheep'){plan.push({n:k,s,d,a:R()*6.28});continue}

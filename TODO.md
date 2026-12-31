@@ -26,6 +26,7 @@ Percorsi nuovi, che nella versione canvas non ci sono:
 - [x] Cavalli islandesi in branchi nei recinti, insieme alle pecore (v.29)
 - [x] Olanda (v.29)
 - [ ] Provare l'Olanda sull'iPad: fotogrammi al secondo (`?misura&pista=olanda`), difficoltà, durata dei giri
+- [ ] Provare Parigi sull'iPad: fotogrammi al secondo (`?misura&pista=parigi` e `?auto&pista=parigi`), difficoltà, durata dei giri
 
 Mantenere le proporzioni del percorso delle Faroe, più equilibrate tra strada e veicolo: strada larga 8,8 m, auto da rally larga circa 1,8 m.
 

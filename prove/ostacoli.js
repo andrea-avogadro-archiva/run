@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), path = require('path');
 const page = 'file://' + path.resolve(__dirname, '../index.html');
 const args = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-const KINDS = { olanda: 'bike cow', faroe: 'hay sheep', islanda: 'hay sheep', montagna: 'boulder stones', bosco: 'boulder drumB drumR hay tyres', canyon: 'boulder drumB drumR hay tyres' };
+const KINDS = { olanda: 'bike cow', parigi: 'bike', faroe: 'hay sheep', islanda: 'hay sheep', montagna: 'boulder stones', bosco: 'boulder drumB drumR hay tyres', canyon: 'boulder drumB drumR hay tyres' };
 
 function check() {
   const G = GIOCO, { c, key, TR, SOFT, OBR } = G, N = TR.N, bad = [], out = {}, say = (ok, t) => { if (!ok && bad.length < 12) bad.push(t); };

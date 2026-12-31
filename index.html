@@ -246,7 +246,7 @@ function toLine(L,x,z,o={}){let m=1e9;for(let i=0;i<L.length-1;i++){const a=L[i]
 function inside(P,x,z){let m=1e9,c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)),d=(a[0]+dx*t-x)**2+(a[1]+dz*t-z)**2;if(d<m)m=d;if((a[1]>z)!==(b[1]>z)&&x<dx*(z-a[1])/dz+a[0])c=!c}return(c?1:-1)*Math.sqrt(m)}
 // points of a road that winds from a to b ([x, z, height], both left out): w waves, A metres to each side
 const WIND=(a,b,A,w)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(l/21),ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l;return Array.from({length:n-1},(_,i)=>{const t=(i+1)/n,o=A*Math.sin(t*w*2*Math.PI)*sst(0,.32,t)*sst(1,.68,t);return[lerp(a[0],b[0],t)-uz*o,lerp(a[1],b[1],t)+ux*o,lerp(a[2],b[2],t)]})};
-// Other things a track can have: at, more places with a name (metres from the start, or [another place, metres after it]); bumps, a stretch full of holes; humps;
+// Other things a track can have: paved, the stretches of setts or bricks, that sound different under the tyres; at, more places with a name (metres from the start, or [another place, metres after it]); bumps, a stretch full of holes; humps;
 // narrow, stretches with less room: [from, to, how many metres from the middle are free on the left, and on the right, what stands there, how many metres it closes in for each metre of road (.25)]; with 'rail' the road itself gets narrower, between two guardrails; ice, a slippery stretch
 // The files of the tracks (percorsi/) and of the vehicles (veicoli/) can't see what is written here: K is what they are lent. It is filled a little at a time: first what is needed to lay the road and the land
 const K={CELL,NH,NW,WIND,X0,Z0,clamp,fbm,gn,inside,lerp,sst,toLine};
@@ -285,6 +285,8 @@ const TR=(()=>{const n=PTS.length,P=[],at=[];// a dense closed Catmull-Rom curve
   const slotAt=i=>'slot0'in pl&&i>pl.slot0&&i<pl.slot1;
   return{N,X,Y,Y0,Z,TX,TZ,K,G,kind,surf,wet,mud,bank,ramp,pl,slotAt,W,bridges:runs(1),tunnels:runs(2)}})();
 K.TR=TR;
+// 1 where the road is paved with setts or bricks, for the sound of the tyres: TK.paved has the stretches, [[place, metres after it], [place, metres after it]]; one can go over the line
+const PAVED=(TK.paved||[]).map(q=>q.map(([k,m])=>TR.W(TR.pl[k]+m))),paved=s=>{let v=0;for(const[a,b]of PAVED){const l=TR.W(b-a),x=TR.W(s-a);if(x<l)v=Math.max(v,Math.min(1,x/3,(l-x)/3))}return v};
 const bumpy=s=>{if(!TK.bumps)return 0;const[a,b]=TK.bumps.map(k=>TR.pl[k]);return clamp((s-a)/45)*clamp((b-s)/45)};// how bad the road is, 0..1
 const icy=s=>{if(!TK.ice)return 0;const[a,b]=TK.ice.map(k=>TR.pl[k]);return clamp((s-a)/12)*clamp((b-s)/12)};// how slippery, 0..1
 const jumpy=s=>TK.jumpy||(TK.humps||[]).some(k=>Math.abs(s-TR.pl[k])<18);// where the car takes off easily: over a hump, and everywhere on the mountain
@@ -1650,6 +1652,9 @@ const POPS=[0,1,2,3].map(q=>{const R=prng(5+q),x=new Float32Array(SR*.16|0);burs
 // planks: a muffled tap, then the board and the empty space under it ring for a moment
 const KNOCKS=[0,1,2,3].map(q=>{const R=prng(40+q),n=SR*.3|0,y=new Float32Array(n),k=1+(q-1.5)*.07,M=[[88,.044,.75],[136,.036,1],[210,.022,.6],[340,.010,.18]];let z=0,m=0;
   for(let i=0;i<n;i++){const t=i/SR;z+=((R()*2-1)-z)*.10;let v=z*1.3*Math.exp(-t/.007)+z*.22*Math.exp(-t/.06);for(const[f,d,a]of M)v+=a*Math.sin(6.2832*f*k*t)*Math.exp(-t/(d*1.7));y[i]=v*Math.min(1,i/40);m=Math.max(m,Math.abs(y[i]))}return y.map((v,i)=>v/m*Math.min(1,(n-i)/600))});
+// tyres over setts: 208 of them, each a dull tap with a little scrape, never two the same; the back wheels follow the front ones. Made for 20 m/s: it is played slower or faster with the car
+const SETTS=(()=>{const R=prng(97),n=208,L=SR*2,g=L/n,x=new Float32Array(L);for(const[late,amp]of[[0,1],[.129,.8]])for(let k=0;k<n;k++){const at=(k+late*n/2+(R()-.5)*.34)*g,a=amp*(.35+R()*.65)*(R()<.07?1.7:1),f=88+R()*70,f2=330+R()*240;let z=0;for(let i=0;i<SR*.03;i++){const t=i/SR;z+=((R()*2-1)-z)*.34;x[(Math.floor(at)+i+L)%L]+=a*Math.min(1,i/30)*(.6*Math.sin(6.2832*f*t)*Math.exp(-t/.0075)+.7*Math.sin(6.2832*f2*t)*Math.exp(-t/.0042)+z*1.5*Math.exp(-t/.0045))}}
+  let e=0;for(const v of x)e+=v*v;e=.25/Math.sqrt(e/L);return x.map(v=>v*e)})();
 let ac=null,muted=false,A={};
 function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||window.webkitAudioContext)();
   const G=(v,to)=>{const g=ac.createGain();g.gain.value=v;if(to)g.connect(to);return g},F=(t,f,q,to)=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;b.connect(to);return b},B=(y,sr=SR)=>{const b=ac.createBuffer(1,y.length,sr);b.getChannelData(0).set(y);return b},loop=(b,to)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.connect(to);s.start();return s};
@@ -1662,6 +1667,7 @@ function startAudio(){try{if(ac)return ac.resume();ac=new(window.AudioContext||w
   A.am=G(1,A.out);A.am.connect(A.send);A.g=G(0,A.am);A.lo=[1,1.37].map(()=>{const g=G(0,A.am.gain),o=ac.createOscillator();o.connect(g);o.start();return{o,g}});A.f=F('lowpass',900,.6,A.g);A.body=F('peaking',190,.9,A.f);A.body.gain.value=2;A.sg=G(0,A.f);A.so=ac.createOscillator();A.so.type='triangle';A.so.connect(A.sg);A.so.start();A.eng=LOOPS.map(y=>{const g=G(0,A.body);return{g,s:loop(B(y),g)}});A.pop=POPS.map(y=>B(y));A.wood=KNOCKS.map(y=>B(y));
   {const y=new Float32Array(SR*2);for(let i=0;i<y.length;i++)y[i]=Math.random()*2-1;A.nb=B(y)}const N=(t,f,q)=>{const g=G(0,A.out);g.connect(A.send);const b=F(t,f,q,g);loop(A.nb,b);return{f:b,g}};
   A.gr=N('bandpass',900,.6);A.ro=N('bandpass',420,.5);A.wi=N('lowpass',420,.7);A.fa=N('lowpass',1500,.4);A.tu=N('bandpass',4000,7);A.sq=N('bandpass',900,16);A.sq2=N('bandpass',1370,20);
+  A.pv=G(0,A.out);A.pv.connect(A.send);A.pf=F('lowpass',1500,.5,A.pv);A.ps=PAVED.length?loop(B(SETTS),A.pf):null;
   // the whine of the straight-cut gears, faint
   A.wh=G(0,A.out);A.wh.connect(A.send);A.wo=ac.createOscillator();A.wo.type='triangle';A.wo.connect(A.wh);A.wo.start()}catch(e){console.error(e);ac=null}}
 // Five gears: the share of top speed at which each reaches 7000 turns a minute. The fifth is long, so the engine is calmer when flat out. E: turns, gear, time left with the power cut, how far the
@@ -1685,7 +1691,7 @@ function engine(sp,loose,run,k=0){const S=V.eng,on=drive(STEP,sp/D.top,loose,run
   q(A.so.frequency,r/60*S.pitch*D.tone);q(A.sg.gain,S.sub*.22);A.lo.forEach((l,j)=>{q(l.o.frequency,(4.5+hi*8)*(j?1.37:1));q(l.g.gain,S.lope*(j?.35:.5)*(1-.6*hi))});
   q(A.wo.frequency,E.rpm/60*11.3,.02);q(A.wh.gain,(.003+.007*on)*hi*(state==='count'||!S.turbo?0:1));q(A.tu.f.frequency,2600+E.boost*3600);q(A.tu.g.gain,E.boost*E.boost*.05*S.turbo);
   const grip=c.air?0:sst(.5,1.05,Math.abs(k)*PUSH*sp+Math.abs(c.vd)*.03)*Math.min(1,sp*3);
-  q(A.gr.g.gain,c.air?0:loose*sp*(.46+grip*.12));q(A.gr.f.frequency,560+sp*1030);q(A.ro.g.gain,c.air?0:(1-loose*.6)*sp*.2);q(A.ro.f.frequency,260+sp*380);q(A.wi.g.gain,sp*sp*.14*(1-c.in));
+  q(A.gr.g.gain,c.air?0:loose*sp*(.46+grip*.12));q(A.gr.f.frequency,560+sp*1030);const pv=A.ps&&!c.air&&Math.abs(c.d)<5?paved(c.s):0;if(A.ps){q(A.ps.playbackRate,clamp(c.v/20,.12,2.3),.03);q(A.pf.frequency,900+sp*1900);q(A.pv.gain,pv*Math.min(1,sp*4)*(.34+.32*sp),.04)}q(A.ro.g.gain,c.air?0:(1-loose*.6)*sp*.2*(1-pv*.5));q(A.ro.f.frequency,260+sp*380);q(A.wi.g.gain,sp*sp*.14*(1-c.in));
   const sq=grip*Math.max(0,1-loose*3);q(A.sq.g.gain,sq*.68);q(A.sq2.g.gain,sq*.39);q(A.sq.f.frequency,820+sq*160+Math.random()*50);q(A.sq2.f.frequency,1280+sq*220+Math.random()*70);
   if(SEL){q(A.fa.g.gain,(c.fall||0)**2*.34,.1);q(A.fa.f.frequency,700+1900*(c.fall||0)**3)}q(A.send.gain,Math.max(c.in*.55,hollow(c.s)*.3),.15)}
 function shot(buf,to,v,when,rate=1){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=buf;s.playbackRate.value=rate;g.gain.value=v;s.connect(g);g.connect(to);s.start(when);return[s,g]}
